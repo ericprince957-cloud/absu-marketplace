@@ -28,7 +28,7 @@ export async function submitChallengeProof(formData: FormData) {
   revalidatePath("/challenge");
 }
 export async function reviewChallengeSubmission(formData: FormData) {
-  await requireAdmin();
+  const admin=await requireAdmin();
   const id=String(formData.get("submission_id")??"");
   const decision=String(formData.get("decision")??"");
   const note=String(formData.get("admin_note")??"").trim().slice(0,500);
@@ -37,7 +37,6 @@ export async function reviewChallengeSubmission(formData: FormData) {
   const {data:s}=await db.from("campus_challenge_submissions").select("id,challenge_id,activity_id,status,campus_challenge_activities(points)").eq("id",id).single();
   if(!s||s.status!=="pending") return;
   const activity=Array.isArray(s.campus_challenge_activities)?s.campus_challenge_activities[0]:s.campus_challenge_activities;
-  const admin=await requireAdmin();
   await db.from("campus_challenge_submissions").update({status:decision==="approve"?"approved":"rejected",awarded_points:decision==="approve"?(activity?.points??0):0,admin_note:note||null,reviewed_by:admin.id,reviewed_at:new Date().toISOString()}).eq("id",id).eq("status","pending");
   revalidatePath("/admin/challenge"); revalidatePath("/challenge");
 }
@@ -53,7 +52,7 @@ export async function finalizeCampusChallengeAwards() {
   const winners=[...totals.entries()].sort((a,b)=>b[1]-a[1]).slice(0,3);
   if(!winners.length) return;
   const titles=["Campus Challenge Champion","Campus Challenge Runner-up","Campus Challenge Third Place"];
-  const descriptions=["First place recognition award: digital certificate, winner badge and homepage spotlight.","Second place recognition award: digital certificate and winner badge.","Third place recognition award: digital certificate and winner badge."];
+  const descriptions=["Cash prize: ₦5,000, plus digital champion certificate, winner badge and homepage spotlight. Prize payment will be arranged by the ABSU Trade team after winner verification.","Cash prize: ₦2,500, plus digital runner-up certificate and winner badge. Prize payment will be arranged by the ABSU Trade team after winner verification.","Digital third-place certificate and winner badge."];
   const {error}=await db.from("campus_challenge_awards").upsert(winners.map(([user_id],i)=>({challenge_id:event.id,user_id,place:i+1,award_title:titles[i],award_description:descriptions[i]})),{onConflict:"challenge_id,place"});
   if(error){console.error("[challenge] award finalization failed",error.message);return;}
   await db.from("campus_challenges").update({status:"finalized",updated_at:new Date().toISOString()}).eq("id",event.id);
