@@ -16,10 +16,10 @@ export default async function CampusChallengePage(){
  db.from("campus_challenge_activities").select("*").eq("challenge_id",event.id).eq("is_active",true).order("points",{ascending:false}),
  db.from("campus_challenge_participants").select("id").eq("challenge_id",event.id).eq("user_id",user.id).maybeSingle(),
  db.from("campus_challenge_submissions").select("id,status,awarded_points,admin_note,created_at,campus_challenge_activities(title)").eq("challenge_id",event.id).eq("user_id",user.id).order("created_at",{ascending:false}),
- db.from("campus_challenge_submissions").select("user_id,awarded_points,profiles(full_name)").eq("challenge_id",event.id).eq("status","approved")
+ db.from("campus_challenge_leaderboard").select("user_id,total_points,full_name").eq("challenge_id",event.id)
  ]);
  const points=(submissions??[]).reduce((n,s)=>n+s.awarded_points,0);
- const scores=new Map<string,{name:string;points:number}>();for(const r of board??[]){const p=Array.isArray(r.profiles)?r.profiles[0]:r.profiles;const old=scores.get(r.user_id)??{name:p?.full_name??"Participant",points:0};old.points+=r.awarded_points;scores.set(r.user_id,old);}
+ const scores=new Map<string,{name:string;points:number}>();for(const r of board??[]){scores.set(r.user_id,{name:r.full_name??"Participant",points:r.total_points??0});}
  const ranking=[...scores.entries()].sort((a,b)=>b[1].points-a[1].points).slice(0,10);
  const open=event.status==="open"&&Date.now()>=Date.parse(event.starts_at)&&Date.now()<=Date.parse(event.ends_at);
  return <div className="mx-auto max-w-4xl space-y-6"><Link href="/" className="text-sm font-semibold text-brand-700">← Back to ABSU Trade</Link><section className="rounded-3xl bg-brand-950 p-6 text-white sm:p-9"><p className="text-xs font-bold uppercase tracking-widest text-gold-300">First edition · 2026</p><h1 className="mt-3 text-3xl font-bold sm:text-4xl">ABSU Trade <span className="text-gold-400">Campus Challenge</span></h1><p className="mt-3 text-white/80">29 November – 3 December 2026 · Free entry · Top three earn recognition awards.</p><div className="mt-4 flex gap-3"><Badge tone="green">{event.status==="open"?(open?"Challenge live":"Registration open"):event.status}</Badge><Badge>{points} verified points</Badge></div></section>
