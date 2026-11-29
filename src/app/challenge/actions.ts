@@ -41,3 +41,21 @@ export async function reviewChallengeSubmission(formData: FormData) {
   await db.from("campus_challenge_submissions").update({status:decision==="approve"?"approved":"rejected",awarded_points:decision==="approve"?(activity?.points??0):0,admin_note:note||null,reviewed_by:admin.id,reviewed_at:new Date().toISOString()}).eq("id",id).eq("status","pending");
   revalidatePath("/admin/challenge"); revalidatePath("/challenge");
 }
+
+export async function finalizeCampusChallengeAwards() {
+  await requireAdmin();
+  const db=await createClient();
+  const {data:event}=await db.from("campus_challenges").select("id").eq("slug","campus-challenge-2026").single();
+  if(!event) return;
+  const {data:rows}=await db.from("campus_challenge_submissions").select("user_id,awarded_points").eq("challenge_id",event.id).eq("status","approved");
+  const totals=new Map<string,number>();
+  for(const row of rows??[]) totals.set(row.user_id,(totals.get(row.user_id)??0)+row.awarded_points);
+  const winners=[...totals.entries()].sort((a,b)=>b[1]-a[1]).slice(0,3);
+  if(!winners.length) return;
+  const titles=["Campus Challenge Champion","Campus Challenge Runner-up","Campus Challenge Third Place"];
+  const descriptions=["First place recognition award: digital certificate, winner badge and homepage spotlight.","Second place recognition award: digital certificate and winner badge.","Third place recognition award: digital certificate and winner badge."];
+  const {error}=await db.from("campus_challenge_awards").upsert(winners.map(([user_id],i)=>({challenge_id:event.id,user_id,place:i+1,award_title:titles[i],award_description:descriptions[i]})),{onConflict:"challenge_id,place"});
+  if(error){console.error("[challenge] award finalization failed",error.message);return;}
+  await db.from("campus_challenges").update({status:"finalized",updated_at:new Date().toISOString()}).eq("id",event.id);
+  revalidatePath("/admin/challenge"); revalidatePath("/challenge");
+}
