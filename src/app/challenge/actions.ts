@@ -49,10 +49,10 @@ export async function finalizeCampusChallengeAwards() {
   const {data:rows}=await db.from("campus_challenge_submissions").select("user_id,awarded_points").eq("challenge_id",event.id).eq("status","approved");
   const totals=new Map<string,number>();
   for(const row of rows??[]) totals.set(row.user_id,(totals.get(row.user_id)??0)+row.awarded_points);
-  const winners=[...totals.entries()].sort((a,b)=>b[1]-a[1]).slice(0,3);
-  if(!winners.length) return;
+  const winners=[...totals.entries()].filter(([,points])=>points>=45).sort((a,b)=>b[1]-a[1]).slice(0,3);
+  if(!winners.length) {\n    await db.from("campus_challenges").update({status:"finalized",updated_at:new Date().toISOString()}).eq("id",event.id);\n    revalidatePath("/admin/challenge"); revalidatePath("/challenge");\n    return;\n  }
   const titles=["Campus Challenge Champion","Campus Challenge Runner-up","Campus Challenge Third Place"];
-  const descriptions=["Cash prize: ₦5,000, plus digital champion certificate, winner badge and homepage spotlight. Prize payment will be arranged by the ABSU Trade team after winner verification.","Cash prize: ₦2,500, plus digital runner-up certificate and winner badge. Prize payment will be arranged by the ABSU Trade team after winner verification.","Digital third-place certificate and winner badge."];
+  const descriptions=["Minimum qualifying score: 45 points. Cash prize: ₦5,000, plus digital champion certificate, winner badge and homepage spotlight. Winner must submit bank details privately after final verification.","Minimum qualifying score: 45 points. Cash prize: ₦2,500, plus digital runner-up certificate and winner badge. Winner must submit bank details privately after final verification.","Minimum qualifying score: 45 points. Digital third-place certificate and winner badge."];
   const {error}=await db.from("campus_challenge_awards").upsert(winners.map(([user_id],i)=>({challenge_id:event.id,user_id,place:i+1,award_title:titles[i],award_description:descriptions[i]})),{onConflict:"challenge_id,place"});
   if(error){console.error("[challenge] award finalization failed",error.message);return;}
   await db.from("campus_challenges").update({status:"finalized",updated_at:new Date().toISOString()}).eq("id",event.id);
