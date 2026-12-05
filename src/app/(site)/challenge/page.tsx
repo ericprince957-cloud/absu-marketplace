@@ -12,6 +12,7 @@ export default async function CampusChallengePage(){
  const db=await createClient();
  const {data:event}=await db.from("campus_challenges").select("*").eq("slug","campus-challenge-2026").single();
  if(!event)return <PageHeader title="Campus Challenge" description="The challenge is being prepared."/>;
+ if(event.status!=="open")return <div className="mx-auto max-w-3xl space-y-5"><Link href="/" className="text-sm font-semibold text-brand-700">← Back to ABSU Trade</Link><PageHeader title="Campus Challenge has ended" description="The five-day ABSU Trade Campus Challenge is now closed. Entries and proof submissions are no longer being accepted. Thank you to everyone who participated."/><Card className="p-5"><p className="text-sm text-stone-600">The event is over. Final scores and prize verification will be handled by the ABSU Trade team.</p></Card></div>;
  const [{data:activities},{data:joined},{data:submissions},{data:board},{data:awards}]=await Promise.all([
   db.from("campus_challenge_activities").select("*").eq("challenge_id",event.id).eq("is_active",true).order("points",{ascending:false}),
   db.from("campus_challenge_participants").select("id").eq("challenge_id",event.id).eq("user_id",user.id).maybeSingle(),
