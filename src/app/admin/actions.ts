@@ -29,11 +29,50 @@ export async function reviewSellerApplication(formData: FormData): Promise<void>
     p_approve: decision === "approve",
     p_note: note || null,
   });
-  if (error) console.error("[admin] review_seller_application failed:", error.message);
+  if (error) {
+    console.error("[admin] review_seller_application failed:", error.message);
+    throw new Error("Could not update this seller application. Please try again.");
+  }
+
+  if (decision === "approve") {
+    try {
+      const apiKey = process.env.RESEND_API_KEY;
+      const from = process.env.RESEND_FROM_EMAIL;
+      if (!apiKey || !from) throw new Error("Resend email configuration is missing.");
+
+      const admin = createAdminClient();
+      const { data: application, error: appError } = await admin
+        .from("seller_applications").select("user_id,business_name").eq("id", id).maybeSingle();
+      if (appError || !application) throw new Error("Could not load the approved seller application.");
+
+      const [{ data: authData, error: authError }, { data: profile }] = await Promise.all([
+        admin.auth.admin.getUserById(application.user_id),
+        admin.from("profiles").select("full_name,email").eq("id", application.user_id).maybeSingle(),
+      ]);
+      if (authError || !authData.user?.email) throw new Error("Applicant email address is unavailable.");
+
+      const name = profile?.full_name?.trim() || "there";
+      const escapeHtml = (value: string) => value.replace(/[&<>"']/g, (char) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[char] ?? char);
+      const siteUrl = await getSiteUrl();
+      const response = await fetch("https://api.resend.com/emails", {
+        method: "POST",
+        headers: { Authorization: "Bearer " + apiKey, "Content-Type": "application/json" },
+        body: JSON.stringify({
+          from, to: [authData.user.email],
+          subject: "Your ABSU Trade seller application is approved!",
+          html: '<!doctype html><html><body style="margin:0;background:#f5f5f4;padding:32px 16px;font-family:Arial,sans-serif;color:#171717"><div style="max-width:560px;margin:0 auto;background:#fff;border:1px solid #e7e5e4;border-radius:16px;padding:32px"><p style="font-size:13px;font-weight:700;letter-spacing:1px;color:#166044">ABSU TRADE</p><h1 style="font-size:24px">You are approved!</h1><p>Hello ' + escapeHtml(name) + ',</p><p>Your seller application for <strong>' + escapeHtml(String(application.business_name || "your shop")) + '</strong> has been approved by the ABSU Trade team.</p><p>Your seller access is now active. Sign in to manage your shop and start listing your products or services.</p><p style="margin:28px 0"><a href="' + escapeHtml(siteUrl) + '/seller" style="display:inline-block;background:#166044;color:#fff;text-decoration:none;padding:13px 20px;border-radius:8px;font-weight:700">Open seller dashboard</a></p><p style="font-size:12px;color:#78716c">If you have questions, contact ABSU Trade support.</p></div></body></html>',
+        }),
+      });
+      if (!response.ok) throw new Error("Resend rejected the approval email: " + await response.text());
+    } catch (emailError) {
+      console.error("[admin] seller approval email failed:", emailError);
+    }
+  }
+
   revalidatePath("/admin/sellers");
   revalidatePath("/admin");
+  revalidatePath("/seller");
 }
-
 export async function moderateProduct(formData: FormData): Promise<void> {
   await requireAdmin();
   const parsed = moderationSchema.safeParse({
