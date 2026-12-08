@@ -7,7 +7,6 @@ export const metadata = { title: { default: "Admin", template: "%s | Admin" }, r
 
 const items: NavItem[] = [
   { href: "/admin", label: "Overview", icon: "overview", exact: true },
-  { href: "/admin/challenge", label: "Campus Challenge", icon: "overview" },
   { href: "/admin/users", label: "Users", icon: "users" },
   { href: "/admin/sellers", label: "Seller applications", icon: "shield" },
   { href: "/admin/reports", label: "Seller reports", icon: "mail" },
