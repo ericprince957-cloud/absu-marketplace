@@ -14,7 +14,7 @@ type SocialPost = {
   id: string;
   content: string;
   created_at: string;
-  profiles: { full_name: string | null; username: string | null; avatar_url: string | null } | null;
+  profiles: { display_name: string | null; avatar_url: string | null; bio: string | null } | null;
 };
 
 type MarketplacePost = {
@@ -49,7 +49,7 @@ export default async function ConnectPage({
   const [socialResult, productResult] = await Promise.all([
     supabase
       .from("social_posts")
-      .select("id,content,created_at,profiles!social_posts_author_id_fkey(full_name,username,avatar_url)")
+      .select("id,content,created_at,author_id")
       .order("created_at", { ascending: false })
       .limit(30),
     supabase
@@ -150,8 +150,8 @@ export default async function ConnectPage({
           ) : feed.map((item) => item.kind === "social" ? (
             <article key={`post-${item.post.id}`} className="rounded-2xl border border-stone-200 bg-white p-4 shadow-sm sm:p-5">
               <div className="flex items-center gap-3">
-                <div className="grid size-10 shrink-0 place-items-center rounded-full bg-[#eaf2ed] text-sm font-extrabold text-[#153d32]">{initials(item.post.profiles?.full_name || item.post.profiles?.username || "ABSU user")}</div>
-                <div className="min-w-0"><p className="truncate text-sm font-bold">{item.post.profiles?.full_name || "ABSU community member"}</p><p className="text-xs text-stone-400">{item.post.profiles?.username ? `@${item.post.profiles.username} · ` : ""}{timeAgo(item.post.created_at)}</p></div>
+                <div className="grid size-10 shrink-0 place-items-center rounded-full bg-[#eaf2ed] text-sm font-extrabold text-[#153d32]">{initials(item.post.profiles?.display_name || "ABSU user")}</div>
+                <div className="min-w-0"><p className="truncate text-sm font-bold">{item.post.profiles?.display_name || "ABSU community member"}</p><p className="text-xs text-stone-400">{}{timeAgo(item.post.created_at)}</p></div>
                 <span className="ml-auto rounded-full bg-[#edf5f0] px-2.5 py-1 text-[10px] font-bold uppercase tracking-wide text-[#286a53]">Community</span>
               </div>
               <p className="mt-4 whitespace-pre-wrap text-sm leading-7 text-stone-700">{item.post.content}</p>
