@@ -123,7 +123,7 @@ create table if not exists public.social_blocks (
   constraint social_blocks_not_self check (blocker_id <> blocked_id)
 );
 alter table public.social_blocks enable row level security;
-grant select on public.social_blocks to anon, authenticated;\ngrant insert, delete on public.social_blocks to authenticated;
+grant select, insert, delete on public.social_blocks to authenticated;
 drop policy if exists social_blocks_owner_all on public.social_blocks;
 create policy social_blocks_owner_all on public.social_blocks
 for all to authenticated
@@ -157,14 +157,27 @@ for select to authenticated using (
 
 -- No client-side update grants are issued for moderation status or report ownership.
 
--- Apply block filtering after the blocks table exists.
+-- Keep block lists private while still enforcing mutual blocking in feed reads.
+create schema if not exists private;
+create or replace function private.is_social_blocked(target_user_id uuid)
+returns boolean
+language sql
+stable
+security definer
+set search_path = ''
+as $
+  select (select auth.uid()) is not null and exists (
+    select 1
+    from public.social_blocks b
+    where (b.blocker_id = (select auth.uid()) and b.blocked_id = target_user_id)
+       or (b.blocker_id = target_user_id and b.blocked_id = (select auth.uid()))
+  );
+$;
+revoke all on function private.is_social_blocked(uuid) from public;
+grant usage on schema private to anon, authenticated;
+grant execute on function private.is_social_blocked(uuid) to anon, authenticated;
+
 drop policy if exists social_posts_public_read on public.social_posts;
 create policy social_posts_public_read on public.social_posts
 for select to anon, authenticated
-using (
-  not exists (
-    select 1 from public.social_blocks b
-    where (b.blocker_id = (select auth.uid()) and b.blocked_id = author_id)
-       or (b.blocker_id = author_id and b.blocked_id = (select auth.uid()))
-  )
-);
+using (not private.is_social_blocked(author_id));
