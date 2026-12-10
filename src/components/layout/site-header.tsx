@@ -48,7 +48,7 @@ export async function SiteHeader() {
 
           <div className="ml-auto flex items-center gap-1 md:hidden">
             <ThemeToggle />
-            <MobileMenu links={mainLinks} categories={categories.map((c) => ({ href: `/category/${c.slug}`, label: c.name }))} signedIn={signedIn} attention={badges.notifications + badges.sellerOrders} />
+            <MobileMenu links={[...mainLinks, { href: "/connect", label: "ABSU Connect" }]} categories={categories.map((c) => ({ href: `/category/${c.slug}`, label: c.name }))} signedIn={signedIn} attention={badges.notifications + badges.sellerOrders} />
           </div>
         </div>
 
