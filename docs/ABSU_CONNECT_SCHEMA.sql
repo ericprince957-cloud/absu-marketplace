@@ -17,13 +17,7 @@ grant insert, delete on public.social_posts to authenticated;
 drop policy if exists social_posts_public_read on public.social_posts;
 create policy social_posts_public_read on public.social_posts
 for select to anon, authenticated
-using (
-  not exists (
-    select 1 from public.social_blocks b
-    where (b.blocker_id = (select auth.uid()) and b.blocked_id = author_id)
-       or (b.blocker_id = author_id and b.blocked_id = (select auth.uid()))
-  )
-);
+using (true);
 drop policy if exists social_posts_owner_insert on public.social_posts;
 create policy social_posts_owner_insert on public.social_posts
 for insert to authenticated
@@ -162,3 +156,15 @@ for select to authenticated using (
 );
 
 -- No client-side update grants are issued for moderation status or report ownership.
+
+-- Apply block filtering after the blocks table exists.
+drop policy if exists social_posts_public_read on public.social_posts;
+create policy social_posts_public_read on public.social_posts
+for select to anon, authenticated
+using (
+  not exists (
+    select 1 from public.social_blocks b
+    where (b.blocker_id = (select auth.uid()) and b.blocked_id = author_id)
+       or (b.blocker_id = author_id and b.blocked_id = (select auth.uid()))
+  )
+);
