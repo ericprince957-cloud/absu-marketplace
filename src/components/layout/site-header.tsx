@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ChevronDown, Heart, LayoutGrid, UserRound } from "lucide-react";
+import { ChevronDown, Heart, LayoutGrid, UserRound, ArrowLeftRight } from "lucide-react";
 import { Logo } from "@/components/layout/logo";
 import { MobileMenu } from "@/components/layout/mobile-menu";
 import { ThemeToggle } from "@/components/layout/theme-toggle";
@@ -12,7 +12,6 @@ import { listCategories } from "@/lib/data/categories";
 export const mainLinks = [
   { href: "/", label: "Home" },
   { href: "/marketplace", label: "Marketplace" },
-  { href: "/connect", label: "ABSU Connect" },
   { href: "/requests", label: "Request an Item" },
   { href: "/pricing", label: "Pricing" },
   { href: "/about", label: "About" },
@@ -84,6 +83,20 @@ export async function SiteHeader() {
               </Link>
             ))}
           </nav>
+          <details className="group relative ml-auto">
+            <summary className="flex h-10 cursor-pointer list-none items-center gap-2 rounded-xl border border-stone-200 bg-white px-3.5 text-sm font-semibold text-stone-800 shadow-sm hover:border-brand-300 marker:hidden">
+              <ArrowLeftRight className="size-4" aria-hidden /> Switch page
+              <ChevronDown className="size-4 transition group-open:rotate-180" aria-hidden />
+            </summary>
+            <div className="absolute right-0 top-11 z-50 w-52 rounded-2xl border border-stone-200 bg-white p-2 shadow-xl">
+              <Link href="/marketplace" className="block rounded-xl px-3 py-2.5 text-sm font-medium text-stone-800 hover:bg-brand-50">
+                ABSU Trade <span className="ml-1 text-xs text-stone-400">Marketplace</span>
+              </Link>
+              <Link href="/connect" className="block rounded-xl px-3 py-2.5 text-sm font-medium text-stone-800 hover:bg-brand-50">
+                ABSU Connect <span className="ml-1 text-xs text-stone-400">Community</span>
+              </Link>
+            </div>
+          </details>
         </div>
       </div>
     </header>
