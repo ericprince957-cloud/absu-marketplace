@@ -123,7 +123,7 @@ create table if not exists public.social_blocks (
   constraint social_blocks_not_self check (blocker_id <> blocked_id)
 );
 alter table public.social_blocks enable row level security;
-grant select, insert, delete on public.social_blocks to authenticated;
+grant select on public.social_blocks to anon, authenticated;\ngrant insert, delete on public.social_blocks to authenticated;
 drop policy if exists social_blocks_owner_all on public.social_blocks;
 create policy social_blocks_owner_all on public.social_blocks
 for all to authenticated
