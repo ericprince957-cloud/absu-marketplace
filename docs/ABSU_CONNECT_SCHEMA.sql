@@ -1,5 +1,5 @@
--- ABSU Connect social layer. Prepared for review; do not run on production until a
--- development database has been validated. Existing ABSU Trade tables are untouched.
+-- ABSU Connect social layer. Additive migration on the existing ABSU Trade project.
+-- Existing ABSU Trade tables and records are untouched.
 
 create table if not exists public.social_posts (
   id uuid primary key default gen_random_uuid(),
@@ -23,7 +23,6 @@ create policy social_posts_owner_insert on public.social_posts
 for insert to authenticated
 with check (
   author_id = (select auth.uid())
-  and coalesce((select auth.jwt() ->> 'email_verified'), 'false') = 'true'
   and exists (
     select 1 from public.profiles p
     where p.id = (select auth.uid()) and p.is_suspended = false
@@ -81,7 +80,6 @@ create policy social_post_comments_owner_insert on public.social_post_comments
 for insert to authenticated
 with check (
   author_id = (select auth.uid())
-  and coalesce((select auth.jwt() ->> 'email_verified'), 'false') = 'true'
   and exists (select 1 from public.social_posts p where p.id = post_id)
   and exists (select 1 from public.profiles p where p.id = (select auth.uid()) and p.is_suspended = false)
 );
@@ -165,14 +163,14 @@ language sql
 stable
 security definer
 set search_path = ''
-as $
+as $$
   select (select auth.uid()) is not null and exists (
     select 1
     from public.social_blocks b
     where (b.blocker_id = (select auth.uid()) and b.blocked_id = target_user_id)
        or (b.blocker_id = target_user_id and b.blocked_id = (select auth.uid()))
   );
-$;
+$$;
 revoke all on function private.is_social_blocked(uuid) from public;
 grant usage on schema private to anon, authenticated;
 grant execute on function private.is_social_blocked(uuid) to anon, authenticated;
