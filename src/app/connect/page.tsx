@@ -60,7 +60,20 @@ export default async function ConnectPage({
       .limit(10),
   ]);
 
-  const socialPosts = (socialResult.data ?? []) as unknown as SocialPost[];
+  const rawSocialPosts = (socialResult.data ?? []) as unknown as { id: string; author_id: string; content: string; created_at: string }[];
+  const authorIds = [...new Set(rawSocialPosts.map((post) => post.author_id))];
+  const profileResult = authorIds.length
+    ? await supabase.from("seller_public").select("id,display_name,avatar_url,bio").in("id", authorIds)
+    : { data: [] };
+  const publicProfiles = new Map(
+    (profileResult.data ?? []).map((profile: { id: string; display_name: string | null; avatar_url: string | null; bio: string | null }) => [profile.id, profile]),
+  );
+  const socialPosts: SocialPost[] = rawSocialPosts.map((post) => ({
+    id: post.id,
+    content: post.content,
+    created_at: post.created_at,
+    profiles: publicProfiles.get(post.author_id) ?? null,
+  }));
   const marketplacePosts = (productResult.data ?? []) as MarketplacePost[];
   const feed = [
     ...socialPosts.map((post) => ({ kind: "social" as const, date: post.created_at, post })),
