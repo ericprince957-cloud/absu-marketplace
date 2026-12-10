@@ -42,10 +42,18 @@ export async function proxy(request: NextRequest) {
   // scripts and inline scripts rendered by Server Components.
   const requestHeaders = new Headers(request.headers);
   requestHeaders.set("x-nonce", nonce);
-  requestHeaders.set("x-pathname", request.nextUrl.pathname);
   requestHeaders.set("Content-Security-Policy", contentSecurityPolicy);
 
-  const nonceRequest = new NextRequest(request, { headers: requestHeaders });
+  // The Connect subdomain shares this Next.js deployment and Supabase session.
+  // Its root URL renders the Connect feed; all other paths remain available so
+  // users can switch back to ABSU Trade without signing in again.
+  const routedUrl = request.nextUrl.clone();
+  if (routedUrl.hostname === "connect.absutrade.com.ng" && routedUrl.pathname === "/") {
+    routedUrl.pathname = "/connect";
+  }
+  requestHeaders.set("x-pathname", routedUrl.pathname);
+
+  const nonceRequest = new NextRequest(routedUrl, { headers: requestHeaders });
   const response = await updateSession(nonceRequest);
   response.headers.set("Content-Security-Policy", contentSecurityPolicy);
   return response;
