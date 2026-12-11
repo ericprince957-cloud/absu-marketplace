@@ -17,6 +17,8 @@ export const membership = {
   /** Monthly price in naira (display) and kobo (what Paystack charges). */
   priceNaira: 1500,
   priceKobo: 150_000,
+  /** New sellers outside the first 50 receive this many free days after approval. */
+  trialDays: 60,
   /** Each successful payment extends access by this many days. */
   periodDays: 30,
   /** Paid members may renew during the last N days before expiry (prevents accidental double payment). */
