@@ -8,7 +8,7 @@ import { formatNaira } from "@/lib/utils";
 
 export const metadata: Metadata = {
   title: "Seller pricing",
-  description: "Buyers use ABSU Marketplace for free. The first 50 approved sellers get lifetime-free access; other sellers pay ₦1,500 every 30 days.",
+  description: "Buyers are free. The first 50 approved sellers get lifetime access; subsequent approved sellers get a 60-day free trial, then ₦1,500 every 30 days.",
 };
 
 const faqs = [
@@ -26,7 +26,7 @@ const faqs = [
   },
   {
     q: "How does seller payment work?",
-    a: `Approved sellers who are not among the first ${membership.freeSlotLimit} pay ${formatNaira(membership.priceNaira)} through Paystack for ${membership.periodDays} days of seller access. We verify every payment with Paystack before activating access.`,
+    a: `Approved sellers after the first ${membership.freeSlotLimit} receive ${membership.trialDays} days of free access starting on approval. After the trial, they can manually renew for ${formatNaira(membership.priceNaira)} per ${membership.periodDays} days through Paystack. No automatic charges are made.`,
   },
   {
     q: "Is the membership fee the price of products?",
@@ -39,7 +39,7 @@ export default async function PricingPage() {
 
   return (
     <>
-      <PageHeader title="Seller pricing" description="Buyers are always free. Only approved sellers pay to list and manage products." />
+      <PageHeader title="Seller pricing" description="Buyers are always free. The first 50 approved sellers get lifetime access. Every later approved seller receives 60 days free, then pays ₦1,500 per 30 days." />
       <PricingPlans slotsRemaining={slots} signedIn={Boolean(user)} />
 
       <section className="mt-14" aria-labelledby="faq">
