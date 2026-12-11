@@ -182,7 +182,7 @@ begin
     join public.user_roles r on r.user_id=e.user_id and r.role='seller'
     where e.kind='trial' and e.status='active' and e.trial_until>now()
   loop
-    days_left := floor(extract(epoch from (row.trial_until-now()))/86400)::integer;
+    days_left := ceil(extract(epoch from (row.trial_until-now()))/86400.0)::integer;
     if days_left in (14,7,2) and not exists(
       select 1 from public.notifications n where n.user_id=row.user_id
         and n.title='Seller trial ending soon'
@@ -198,3 +198,5 @@ begin
 end
 $function$;
 revoke execute on function public.notify_seller_trial_expiries() from public, anon, authenticated;
+
+grant execute on function public.notify_seller_trial_expiries() to service_role;
