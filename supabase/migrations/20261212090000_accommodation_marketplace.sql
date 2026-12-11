@@ -66,4 +66,4 @@ begin
  if not found then raise exception 'listing_not_found'; end if;
 end;
 $$;
-grant execute on function public.moderate_accommodation_listing(uuid,text,text) to authenticated;
+revoke all on function public.moderate_accommodation_listing(uuid,text,text) from public, anon;\ngrant execute on function public.moderate_accommodation_listing(uuid,text,text) to authenticated;
