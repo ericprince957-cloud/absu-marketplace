@@ -43,8 +43,8 @@ export function PricingPlans({ slotsRemaining, signedIn }: { slotsRemaining: num
             <Badge tone="blue">After first 50</Badge>
           </div>
           <p className="mt-4 font-display text-5xl font-extrabold text-stone-900">{formatNaira(membership.priceNaira)}<span className="text-lg font-semibold text-stone-500"> / 30 days</span></p>
-          <p className="mt-1 text-sm font-medium text-stone-700">Paid securely with Paystack.</p>
-          <p className="mt-3 text-sm text-stone-600">Only approved sellers outside the first 50 pay. Each successful payment activates seller access for {membership.periodDays} days.</p>
+          <p className="mt-1 text-sm font-medium text-stone-700">{membership.trialDays} days free after approval, then paid manually.</p>
+          <p className="mt-3 text-sm text-stone-600">Approved sellers after the first 50 get {membership.trialDays} days free from approval. After the trial, access costs {formatNaira(membership.priceNaira)} per {membership.periodDays} days, renewed manually with no automatic charges.</p>
           <ul className="mt-5 space-y-2.5">
             {features.map((f) => <li key={f} className="flex items-start gap-2 text-sm text-stone-700"><Check className="mt-0.5 size-4 shrink-0 text-brand-700" aria-hidden /> {f}</li>)}
           </ul>
