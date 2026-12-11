@@ -49,7 +49,7 @@ export const getProfile = cache(async (userId: string): Promise<Profile | null> 
 });
 
 export function computeMembership(row: MembershipEntitlement | null): MembershipInfo {
-  if (!row) return { state: "none", hasAccess: false, freeSlotNumber: null, paidUntil: null, canRenew: false };
+  if (!row) return { state: "none", hasAccess: false, freeSlotNumber: null, paidUntil: null, trialUntil: null, canRenew: false };
 
   if (row.kind === "free_lifetime") {
     const active = row.status === "active";
@@ -58,8 +58,15 @@ export function computeMembership(row: MembershipEntitlement | null): Membership
       hasAccess: active,
       freeSlotNumber: row.free_slot_number,
       paidUntil: null,
+      trialUntil: null,
       canRenew: false,
     };
+  }
+
+  if (row.kind === "trial") {
+    const trialExpiry = row.trial_until ? new Date(row.trial_until).getTime() : 0;
+    const active = row.status === "active" && trialExpiry > Date.now();
+    return { state: active ? "trial" : "expired", hasAccess: active, freeSlotNumber: null, paidUntil: null, trialUntil: row.trial_until, canRenew: false };
   }
 
   const expiresAt = row.paid_until ? new Date(row.paid_until).getTime() : 0;
@@ -70,6 +77,7 @@ export function computeMembership(row: MembershipEntitlement | null): Membership
     hasAccess: stillValid,
     freeSlotNumber: null,
     paidUntil: row.paid_until,
+    trialUntil: null,
     canRenew: stillValid && Date.now() >= renewFrom,
   };
 }
