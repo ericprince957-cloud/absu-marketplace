@@ -143,7 +143,7 @@ export interface Payment {
   profiles?: { full_name: string | null } | null;
 }
 
-export type MembershipKind = "free_lifetime" | "paid";
+export type MembershipKind = "free_lifetime" | "trial" | "paid";
 
 export interface MembershipEntitlement {
   user_id: string;
@@ -151,10 +151,11 @@ export interface MembershipEntitlement {
   status: "active" | "expired" | "revoked";
   free_slot_number: number | null;
   paid_until: string | null;
+  trial_until: string | null;
   created_at: string;
 }
 
-export type MembershipState = "free_lifetime" | "active" | "expired" | "none";
+export type MembershipState = "free_lifetime" | "trial" | "active" | "expired" | "none";
 
 export interface MembershipInfo {
   state: MembershipState;
@@ -162,6 +163,7 @@ export interface MembershipInfo {
   hasAccess: boolean;
   freeSlotNumber: number | null;
   paidUntil: string | null;
+  trialUntil: string | null;
   /** Paid member close enough to expiry to pay again. Always false for free members. */
   canRenew: boolean;
 }
