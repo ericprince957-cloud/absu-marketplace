@@ -11,6 +11,7 @@ const items: NavItem[] = [
   { href: "/admin/sellers", label: "Seller applications", icon: "shield" },
   { href: "/admin/reports", label: "Seller reports", icon: "mail" },
   { href: "/admin/products", label: "Products", icon: "boxes" },
+  { href: "/admin/accommodation", label: "Accommodation", icon: "boxes" },
   { href: "/admin/categories", label: "Categories", icon: "tags" },
   { href: "/admin/orders", label: "Orders", icon: "orders" },
   { href: "/admin/payments", label: "Payments", icon: "wallet" },
