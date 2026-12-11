@@ -29,6 +29,7 @@ declare
   free_limit integer;
   price_kobo integer;
   period_days integer;
+  trial_days integer;
 begin
   foreach table_name in array required_tables loop
     if to_regclass(format('public.%I', table_name)) is null then
@@ -62,6 +63,8 @@ begin
   from public.app_settings where key = 'membership_price_kobo';
   select (value #>> '{}')::integer into period_days
   from public.app_settings where key = 'membership_period_days';
+  select (value #>> '{}')::integer into trial_days
+  from public.app_settings where key = 'seller_trial_days';
 
   if free_limit is distinct from 50 then
     raise exception 'free_slot_limit expected 50, found %', free_limit;
@@ -71,6 +74,17 @@ begin
   end if;
   if period_days is distinct from 30 then
     raise exception 'membership_period_days expected 30, found %', period_days;
+  end if;
+  if trial_days is distinct from 60 then
+    raise exception 'seller_trial_days expected 60, found %', trial_days;
+  end if;
+  if not exists (select 1 from information_schema.columns where table_schema='public' and table_name='membership_entitlements' and column_name='trial_until') then
+    raise exception 'membership_entitlements.trial_until is missing';
+  end if;
+  if position('kind=''trial''' in pg_get_functiondef('public.has_active_membership(uuid)'::regprocedure)) = 0
+     or position('trial' in pg_get_functiondef('public.review_seller_application(uuid,boolean,text)'::regprocedure)) = 0
+     or to_regprocedure('public.notify_seller_trial_expiries()') is null then
+    raise exception 'Seller trial enforcement or reminder function is missing';
   end if;
   if (select value from public.app_settings where key = 'currency') is distinct from '"NGN"'::jsonb then
     raise exception 'currency setting must be NGN';
