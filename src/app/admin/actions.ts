@@ -239,3 +239,22 @@ export async function updateSellerReport(formData: FormData): Promise<void> {
   if (error) console.error("[admin] update seller report failed:", error.message);
   revalidatePath("/admin/reports");
 }
+
+export async function moderateAccommodationListing(formData: FormData): Promise<void> {
+  await requireAdmin();
+  const id = String(formData.get("listing_id") ?? "");
+  const status = String(formData.get("status") ?? "");
+  const note = String(formData.get("note") ?? "").trim().slice(0, 300);
+  if (!UUID.test(id) || !["approved", "rejected", "occupied", "archived"].includes(status)) return;
+  const supabase = await createClient();
+  const { error } = await supabase.rpc("moderate_accommodation_listing", {
+    p_listing_id: id, p_status: status, p_note: note || null,
+  });
+  if (error) {
+    console.error("[admin] moderate accommodation failed:", error.message);
+    throw new Error("Could not update this accommodation listing.");
+  }
+  revalidatePath("/admin/accommodation");
+  revalidatePath("/accommodation");
+  revalidatePath("/accommodation/" + id);
+}
