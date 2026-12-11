@@ -289,3 +289,14 @@ view `seller_public` · storage bucket `product-images`.
 
 RPC calls: `get_free_slots_remaining`, `create_pending_payment` (user), `apply_membership_payment` and `mark_payment_status` (service role),
 `place_order`, `update_order_status`, `get_seller_contact`, `review_seller_application`, `moderate_product`, `admin_set_suspended`, `admin_extend_membership`, `admin_stats`.
+
+
+## Seller membership trial policy
+
+- Buyers always use the marketplace for free.
+- The first 50 approved sellers receive lifetime-free seller access; existing founding entitlements are preserved.
+- Approved sellers after the first 50 receive a 60-day trial beginning at approval time.
+- Trial access is valid only while `trial_until > now()`; expired sellers retain their accounts and records but cannot create or manage listings until a verified manual renewal.
+- Renewal costs NGN 1,500 for 30 days through Paystack. There is no automatic billing.
+- In-app reminders are created 14, 7 and 2 days before trial expiry by the daily `/api/cron/seller-trial-reminders` job. Configure the Vercel `CRON_SECRET` environment variable before enabling the scheduled job.
+- The database remains authoritative: `has_active_membership`, `review_seller_application`, `create_pending_payment`, and `apply_membership_payment` enforce access and payment state.
