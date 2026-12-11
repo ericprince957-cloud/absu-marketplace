@@ -43,6 +43,9 @@ export async function POST(request: NextRequest) {
 
   // Never charge permanent free members, and avoid accidental double payment.
   const current = await getMembership(user.id);
+  if (current.state === "trial") {
+    return json({ error: "Your 60-day free seller trial is active. Payment is available after it expires." }, 409);
+  }
   if (current.state === "free_lifetime") {
     return json({ error: "You have lifetime-free seller access. You never need to pay." }, 409);
   }
@@ -60,6 +63,8 @@ export async function POST(request: NextRequest) {
   });
   if (pendingError) {
     if (pendingError.message.includes("already_free")) return json({ error: "You have lifetime-free seller access." }, 409);
+    if (pendingError.message.includes("trial_active")) return json({ error: "Your free seller trial is still active." }, 409);
+    if (pendingError.message.includes("membership_active")) return json({ error: "Your seller access is already active." }, 409);
     console.error("[paystack] create_pending_payment failed:", pendingError.message);
     return json({ error: "We could not start your payment. Please try again." }, 500);
   }
