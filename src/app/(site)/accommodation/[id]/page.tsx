@@ -10,7 +10,8 @@ const names:Record<string,string>={uturu:"Uturu",aba:"Aba",umuahia:"Umuahia",ful
 export default async function AccommodationDetail({params}:{params:Promise<{id:string}>}){
  const {id}=await params;if(!/^[0-9a-f-]{36}$/i.test(id))notFound();
  const supabase=await createClient();const {data,error}=await supabase.from("accommodation_listings").select("*").eq("id",id).maybeSingle();
- if(error||!data|| (data.status!=="approved"&&data.owner_id!== (await supabase.auth.getUser()).data.user?.id))notFound();
+ const viewer=(await supabase.auth.getUser()).data.user;
+ if(error||!data||(data.status!=="approved"&&data.owner_id!==viewer?.id))notFound();
  let photoUrls:string[]=[];
  if(data.image_paths?.length){const admin=createAdminClient();const {data:signed}=await admin.storage.from("accommodation-images").createSignedUrls(data.image_paths,3600);photoUrls=(signed??[]).map(item=>item.signedUrl).filter((url):url is string=>Boolean(url));}
  const wa=toWhatsAppNumber(data.contact_whatsapp||data.contact_phone);
