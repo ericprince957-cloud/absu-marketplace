@@ -26,6 +26,7 @@ export default async function NewAccommodationPage({searchParams}:{searchParams:
     <label className="text-sm font-medium text-stone-700 sm:col-span-2">Facilities (comma separated)<input name="facilities" maxLength={500} placeholder="Water, electricity, security, kitchen" className="mt-1 h-11 w-full rounded-xl border border-stone-300 px-3"/></label>
     <label className="text-sm font-medium text-stone-700 sm:col-span-2">Description<textarea name="description" required minLength={20} maxLength={2500} rows={5} placeholder="Describe the accommodation, terms, facilities and any important details." className="mt-1 w-full rounded-xl border border-stone-300 px-3 py-2"/></label>
    </div>
+    <label className="text-sm font-medium text-stone-700">Accommodation photos (up to 5)<input name="photos" type="file" accept="image/jpeg,image/png,image/webp" multiple className="mt-1 block w-full rounded-xl border border-stone-300 p-3"/><span className="mt-1 block text-xs font-normal text-stone-500">JPEG, PNG or WebP. Maximum 5 MB each. Photos are stored privately until approval.</span></label>
    <Alert tone="warning">Listings are reviewed before publication. Do not post another person's property without permission. Students should inspect the property and confirm the advertiser's authority before paying.</Alert>
    <button className="h-12 w-full rounded-xl bg-brand-900 px-5 font-semibold text-white">Submit for review</button>
   </form>}
