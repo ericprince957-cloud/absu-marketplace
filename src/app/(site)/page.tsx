@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ArrowRight, BadgeCheck, Search, ShieldCheck, Store, UserPlus } from "lucide-react";
+import { ArrowRight, BadgeCheck, BedDouble, Building2, Home, MapPin, Search, ShieldCheck, Store, UserPlus } from "lucide-react";
 import { CategoryCircles } from "@/components/product/category-nav";
 import { ProductRow } from "@/components/product/product-grid";
 import { RecentlyViewed } from "@/components/layout/recently-viewed";
@@ -61,6 +61,53 @@ export default async function HomePage() {
             <LinkButton href="/seller/apply" size="lg" variant="outline" className="bg-white">Start selling</LinkButton>
           </div>
         </div>
+      </section>
+
+      <section aria-labelledby="accommodation-heading" className="relative overflow-hidden rounded-3xl border border-brand-900/10 bg-[#173b32] px-5 py-6 text-white shadow-sm sm:px-9 sm:py-9">
+        <div aria-hidden className="absolute -right-12 -top-16 size-56 rounded-full bg-emerald-200/10 blur-3xl sm:size-72" />
+        <div aria-hidden className="absolute -bottom-20 left-1/3 size-48 rounded-full bg-amber-300/10 blur-3xl" />
+        <div className="relative grid gap-7 lg:grid-cols-[1.1fr_0.9fr] lg:items-center">
+          <div>
+            <p className="mb-3 inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/10 px-3 py-1.5 text-xs font-semibold tracking-wide text-emerald-50">
+              <Home className="size-4" aria-hidden /> NEW ON ABSU TRADE
+            </p>
+            <h2 id="accommodation-heading" className="max-w-xl text-3xl font-semibold leading-tight sm:text-4xl">
+              Your next place to stay starts <span className="text-amber-200">right here.</span>
+            </h2>
+            <p className="mt-3 max-w-xl text-sm leading-7 text-emerald-50/85 sm:text-base">
+              Find rooms, lodges, apartments and bed spaces around ABSU campuses. Compare rent, explore photos
+              and contact the advertiser directly.
+            </p>
+            <div className="mt-5 flex flex-col gap-3 min-[420px]:flex-row">
+              <LinkButton href="/accommodation" size="lg" className="bg-amber-300 text-brand-950 hover:bg-amber-200">
+                Find accommodation <ArrowRight className="ml-2 size-4" aria-hidden />
+              </LinkButton>
+              <Link href="/accommodation/new" className="inline-flex min-h-11 items-center justify-center rounded-xl border border-white/30 px-5 text-sm font-semibold text-white transition hover:bg-white/10">
+                Post a property
+              </Link>
+            </div>
+            <p className="mt-3 text-xs text-emerald-50/65">
+              Available across Uturu, Aba and Umuahia.
+            </p>
+          </div>
+          <div className="grid grid-cols-2 gap-3">
+            {[
+              { icon: Building2, title: "Lodges & apartments", detail: "Browse full properties" },
+              { icon: BedDouble, title: "Rooms & bed spaces", detail: "Find a space that fits" },
+              { icon: Home, title: "Roommate requests", detail: "Find someone to share with" },
+              { icon: MapPin, title: "Campus locations", detail: "Explore nearby areas" },
+            ].map((item) => (
+              <div key={item.title} className="rounded-2xl border border-white/15 bg-white/[0.07] p-3.5 sm:p-4">
+                <item.icon className="mb-3 size-5 text-amber-200" aria-hidden />
+                <h3 className="text-sm font-semibold leading-snug text-white">{item.title}</h3>
+                <p className="mt-1 text-xs leading-relaxed text-emerald-50/65">{item.detail}</p>
+              </div>
+            ))}
+          </div>
+        </div>
+        <p className="relative mt-6 border-t border-white/15 pt-4 text-xs leading-relaxed text-emerald-50/65">
+          Safety first: inspect the property and confirm the advertiser has authority to rent it before making any payment.
+        </p>
       </section>
 
       <section className="max-w-3xl">
