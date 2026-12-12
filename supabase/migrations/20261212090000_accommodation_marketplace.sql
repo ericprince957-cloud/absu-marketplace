@@ -56,7 +56,7 @@ create policy accommodation_update_owner_admin on public.accommodation_listings 
 using (owner_id=(select auth.uid()) or public.is_admin())
 with check (owner_id=(select auth.uid()) or public.is_admin());
 create or replace function public.moderate_accommodation_listing(p_listing_id uuid,p_status text,p_note text default null)
-returns void language plpgsql security definer set search_path=''
+returns void language plpgsql security invoker set search_path=''
 as $$
 begin
  if not public.is_admin() then raise exception 'forbidden'; end if;
