@@ -62,3 +62,14 @@ export async function reportAccommodationListing(formData:FormData):Promise<void
  revalidatePath("/admin/accommodation");
  redirect("/accommodation/"+listingId+"?reported=1");
 }
+
+export async function renewAccommodationListing(formData:FormData):Promise<void>{
+ const user=await requireUser("/accommodation/manage");
+ const id=String(formData.get("listing_id")??"");
+ if(!/^[0-9a-f-]{36}$/i.test(id))return;
+ const supabase=await createClient();
+ const expiresAt=new Date(Date.now()+45*24*60*60*1000).toISOString();
+ const {error}=await supabase.from("accommodation_listings").update({expires_at:expiresAt}).eq("id",id).eq("owner_id",user.id).eq("status","approved");
+ if(error)console.error("[accommodation] renewal failed:",error.message);
+ revalidatePath("/accommodation/manage");revalidatePath("/accommodation");
+}
