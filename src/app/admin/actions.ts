@@ -258,3 +258,15 @@ export async function moderateAccommodationListing(formData: FormData): Promise<
   revalidatePath("/accommodation");
   revalidatePath("/accommodation/" + id);
 }
+
+export async function updateAccommodationReport(formData:FormData):Promise<void>{
+ await requireAdmin();
+ const reportId=String(formData.get("report_id")??"");
+ const status=String(formData.get("status")??"");
+ const note=String(formData.get("admin_note")??"").trim().slice(0,500);
+ if(!UUID.test(reportId)||!["reviewing","resolved","dismissed"].includes(status))return;
+ const supabase=await createClient();
+ const {error}=await supabase.from("accommodation_reports").update({status,admin_note:note||null,reviewed_at:new Date().toISOString()}).eq("id",reportId);
+ if(error)console.error("[admin] accommodation report update failed:",error.message);
+ revalidatePath("/admin/accommodation/reports");
+}
