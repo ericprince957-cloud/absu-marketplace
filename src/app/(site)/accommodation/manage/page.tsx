@@ -2,14 +2,14 @@ import Link from "next/link";
 import { PageHeader, Card } from "@/components/ui/card";
 import { StatusBadge, EmptyState } from "@/components/ui/feedback";
 import { createClient } from "@/lib/supabase/server";
+import { requireUser } from "@/lib/auth";
 import { markAccommodationOccupied, renewAccommodationListing } from "@/app/(site)/accommodation/actions";
 import { formatNaira } from "@/lib/utils";
 export const metadata={title:"My accommodation listings"};
 export default async function ManageAccommodationPage(){
  const supabase=await createClient();
- const {data:userData}=await supabase.auth.getUser();
- if(!userData.user)return null;
- const {data,error}=await supabase.from("accommodation_listings").select("id,title,campus,neighbourhood,listing_type,rent_amount,payment_period,status,created_at,expires_at").eq("owner_id",userData.user.id).order("created_at",{ascending:false});
+ const user=await requireUser("/accommodation/manage");
+ const {data,error}=await supabase.from("accommodation_listings").select("id,title,campus,neighbourhood,listing_type,rent_amount,payment_period,status,created_at,expires_at").eq("owner_id",user.id).order("created_at",{ascending:false});
  if(error)console.error("[accommodation] owner listings failed:",error.message);
  const campuses:Record<string,string>={uturu:"Uturu",aba:"Aba",umuahia:"Umuahia"};
  return <div className="space-y-5"><PageHeader title="My accommodation listings" description="Track review status and update availability." actions={<Link href="/accommodation/new" className="rounded-xl bg-brand-900 px-4 py-2.5 text-sm font-semibold text-white">Post a listing</Link>}/>
