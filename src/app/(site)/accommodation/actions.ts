@@ -38,3 +38,27 @@ export async function createAccommodationListing(formData:FormData):Promise<void
  revalidatePath("/accommodation");revalidatePath("/admin/accommodation");
  redirect("/accommodation/new?submitted=1");
 }
+
+
+export async function markAccommodationOccupied(formData:FormData):Promise<void>{
+ await requireUser("/accommodation/manage");
+ const id=String(formData.get("listing_id")??"");
+ if(!/^[0-9a-f-]{36}$/i.test(id))return;
+ const supabase=await createClient();
+ const {error}=await supabase.rpc("owner_mark_accommodation_occupied",{p_listing_id:id});
+ if(error)console.error("[accommodation] owner mark occupied failed:",error.message);
+ revalidatePath("/accommodation/manage");revalidatePath("/accommodation");revalidatePath("/accommodation/"+id);
+}
+
+export async function reportAccommodationListing(formData:FormData):Promise<void>{
+ const user=await requireUser("/accommodation");
+ const listingId=String(formData.get("listing_id")??"");
+ const reason=String(formData.get("reason")??"");
+ const details=String(formData.get("details")??"").trim();
+ if(!/^[0-9a-f-]{36}$/i.test(listingId)||!["fraud","misleading","unavailable","wrong_contact","other"].includes(reason)||details.length<10||details.length>1000)redirect("/accommodation/"+listingId+"?report=invalid");
+ const supabase=await createClient();
+ const {error}=await supabase.from("accommodation_reports").insert({listing_id:listingId,reporter_id:user.id,reason,details});
+ if(error){console.error("[accommodation] report failed:",error.message);redirect("/accommodation/"+listingId+"?report=failed");}
+ revalidatePath("/admin/accommodation");
+ redirect("/accommodation/"+listingId+"?reported=1");
+}
