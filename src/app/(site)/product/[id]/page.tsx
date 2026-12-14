@@ -9,6 +9,7 @@ import { SaveButton } from "@/components/product/save-button";
 import { SellerContact } from "@/components/product/seller-contact";
 import { ReportSeller } from "@/components/product/report-seller";
 import { ProductComments } from "@/components/product/product-comments";
+import { ShareListingButton } from "@/components/product/share-listing-button";
 import { RecentlyViewed } from "@/components/layout/recently-viewed";
 import { Card } from "@/components/ui/card";
 import { Alert, Badge } from "@/components/ui/feedback";
@@ -131,7 +132,7 @@ export default async function ProductPage({ params }: { params: Params }) {
                 <p className="text-[10px] font-bold uppercase tracking-[0.16em] text-stone-500">Campus listing</p>
                 <h1 className="mt-2 text-2xl font-extrabold leading-tight text-stone-950 sm:text-3xl">{product.title}</h1>
               </div>
-              <SaveButton productId={product.id} saved={saved} signedIn={Boolean(user)} className="shrink-0 border border-stone-200" />
+              <div className="flex shrink-0 items-center gap-2"><ShareListingButton title={product.title} description={product.description.replace(/\s+/g, " ").trim().slice(0, 140)} /><SaveButton productId={product.id} saved={saved} signedIn={Boolean(user)} className="border border-stone-200" /></div>
             </div>
             <p className="mt-4 font-display text-3xl font-extrabold tracking-tight text-stone-950">{formatNaira(product.price)}</p>
             <div className="mt-4 flex flex-wrap items-center gap-2">
