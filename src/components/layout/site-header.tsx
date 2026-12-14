@@ -11,10 +11,12 @@ import { listCategories } from "@/lib/data/categories";
 
 export const mainLinks = [
   { href: "/", label: "Home" },
-  { href: "/marketplace", label: "Marketplace" },
-  { href: "/requests", label: "Request an Item" },
+  { href: "/shop", label: "Shop" },
+  { href: "/lodges", label: "Lodges" },
+  { href: "/orders", label: "My orders" },
   { href: "/pricing", label: "Pricing" },
   { href: "/about", label: "About" },
+  { href: "/connect", label: "ABSU Connect" },
   { href: "/contact", label: "Support" },
 ];
 
@@ -23,7 +25,8 @@ export const mainLinks = [
  * Desktop: one sticky header with search, icons and a nav row.
  */
 export async function SiteHeader() {
-  const [user, categories, badges] = await Promise.all([getUser(), listCategories(), getNavBadges()]);
+  const [user, categoryResults, badges] = await Promise.all([getUser(), listCategories(), getNavBadges()]);
+  const categories = categoryResults.filter((category) => category.slug !== "condoms").slice(0, 8);
   const signedIn = Boolean(user);
 
   return (

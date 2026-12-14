@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { PageHeader, Stat } from "@/components/ui/card";
 import { Alert } from "@/components/ui/feedback";
 import { membership } from "@/config/site";
@@ -10,7 +11,10 @@ export const metadata: Metadata = { title: "Overview" };
 
 export default async function AdminOverviewPage() {
   const supabase = await createClient();
-  const { data, error } = await supabase.rpc("admin_stats");
+  const [{ data, error }, pendingResult] = await Promise.all([
+    supabase.rpc("admin_stats"),
+    supabase.from("accommodation_listings").select("id,title,neighbourhood,rent_amount", { count: "exact" }).eq("status", "pending").order("created_at", { ascending: true }).limit(4),
+  ]);
   if (error) console.error("[admin] admin_stats failed:", error.message);
   const s = (Array.isArray(data) ? data[0] : data) as AdminStats | null;
 
@@ -21,6 +25,12 @@ export default async function AdminOverviewPage() {
         <Alert tone="error" title="Statistics unavailable">Could not load statistics. Check that the admin_stats() database function exists.</Alert>
       ) : (
         <div className="space-y-8">
+          {pendingResult.count ? (
+            <section className="rounded-2xl border border-amber-200 bg-amber-50 p-4 sm:p-5">
+              <div className="flex flex-wrap items-center justify-between gap-3"><div><h2 className="font-bold text-amber-950">Accommodation awaiting review</h2><p className="mt-1 text-sm text-amber-900">{pendingResult.count} pending post(s) need moderation.</p></div><Link href="/admin/accommodations" className="rounded-full bg-brand-700 px-4 py-2 text-xs font-bold text-white">Review posts</Link></div>
+              <ul className="mt-3 divide-y divide-amber-200">{(pendingResult.data ?? []).map((item) => <li key={item.id} className="flex items-center justify-between gap-3 py-2 text-sm"><span className="font-medium text-amber-950">{item.title} · {item.neighbourhood}</span><span className="shrink-0 font-semibold text-amber-900">{formatNaira(Number(item.rent_amount))}</span></li>)}</ul>
+            </section>
+          ) : null}
           {s.pending_applications > 0 ? (
             <Alert tone="warning" title="Seller applications need attention">
               {s.pending_applications} seller application(s) are waiting for your review.

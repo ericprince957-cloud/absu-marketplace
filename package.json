@@ -37,6 +37,9 @@
     "typescript": "~5.9.3",
     "vitest": "^3.2.0"
   },
+  "overrides": {
+    "cross-spawn": "^7.1.1"
+  },
   "engines": {
     "node": ">=20.9"
   }

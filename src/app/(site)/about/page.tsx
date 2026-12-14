@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { HeartHandshake, ShieldCheck, Zap } from "lucide-react";
+import { HeartHandshake, ShieldCheck, Zap, MessageCircle } from "lucide-react";
 import { LinkButton } from "@/components/ui/button";
 import { PageHeader } from "@/components/ui/card";
 
@@ -10,9 +10,10 @@ export const metadata: Metadata = {
 };
 
 const values = [
-  { icon: HeartHandshake, title: "By students, for students", text: "Built around how ABSU students actually trade: on campus, in hostels, and between friends of friends." },
-  { icon: ShieldCheck, title: "Trust first", text: "Verified emails, reviewed sellers and moderated listings help keep the marketplace safer and more genuine." },
-  { icon: Zap, title: "Simple to use", text: "Made for phones, with clear steps so anyone can buy or sell without technical knowledge." },
+  { icon: HeartHandshake, title: "Free to browse", text: "Discover products and accommodation around campus without paying a browsing fee." },
+  { icon: ShieldCheck, title: "Email-verified members", text: "Accounts use verified email addresses, and seller applications are reviewed before approval." },
+  { icon: Zap, title: "Pay in person", text: "Buyers inspect items and arrange payment directly with sellers. ABSU Trade does not hold item payments." },
+  { icon: MessageCircle, title: "Real support", text: "Reach the ABSU Trade team when you need help with your account, a listing or a report." },
 ];
 
 export default function AboutPage() {

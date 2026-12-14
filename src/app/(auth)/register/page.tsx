@@ -21,7 +21,7 @@ export default async function RegisterPage() {
   return (
     <>
       <h1 className="text-2xl font-bold">Create your account</h1>
-      <p className="mt-1 text-sm text-stone-600">Join your fellow ABSU students on the marketplace.</p>
+      <p className="mt-1 text-sm text-stone-600">One account for ABSU Trade and, later, ABSU Connect.</p>
 
       <div className="mt-5">
         {remaining !== null && remaining > 0 ? (

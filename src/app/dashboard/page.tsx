@@ -5,7 +5,7 @@ import { MembershipCard } from "@/components/membership/membership-card";
 import { Alert } from "@/components/ui/feedback";
 import { Card, PageHeader, Stat } from "@/components/ui/card";
 import { LinkButton } from "@/components/ui/button";
-import { getMembership, getProfile, requireUser } from "@/lib/auth";
+import { getMembership, getProfile, getRoles, requireUser } from "@/lib/auth";
 import { countMyOrders, countMySaved, countUnreadNotifications } from "@/lib/data/counts";
 import { getFreeSlotsRemaining } from "@/lib/data/membership";
 import { first } from "@/lib/utils";
@@ -13,11 +13,12 @@ export const metadata: Metadata = { title: "Overview" };
 export default async function DashboardPage({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
   const user = await requireUser("/dashboard");
   const sp = await searchParams;
-  const [profile, info, orders, saved, unread, slots] = await Promise.all([getProfile(user.id), getMembership(user.id), countMyOrders(user.id), countMySaved(user.id), countUnreadNotifications(user.id), getFreeSlotsRemaining()]);
+  const [profile, info, orders, saved, unread, slots, roles] = await Promise.all([getProfile(user.id), getMembership(user.id), countMyOrders(user.id), countMySaved(user.id), countUnreadNotifications(user.id), getFreeSlotsRemaining(), getRoles(user.id)]);
+  const isSeller = roles.includes("seller");
   const name = profile?.full_name?.split(" ")[0] ?? "there";
   const profileIncomplete = !profile?.phone && !profile?.whatsapp;
   return <>
-    <PageHeader title={`Hi, ${name}`} description="Your account at a glance." />
+    <PageHeader title={isSeller ? "My store" : `Hi, ${name}`} description={isSeller ? "Your campus store and account at a glance." : "Your account at a glance."} actions={isSeller ? <LinkButton href="/seller">Manage store</LinkButton> : undefined} />
     <div className="min-w-0 space-y-5 sm:space-y-6">
       {first(sp.verified) ? <Alert tone="success" title="Email verified">Your account is active. Welcome to ABSU Marketplace.</Alert> : null}
       {profileIncomplete ? <Alert tone="info" title="Add your phone number">Sellers and buyers contact each other by WhatsApp or phone. <Link href="/dashboard/profile" className="font-semibold underline">Complete your profile</Link>.</Alert> : null}

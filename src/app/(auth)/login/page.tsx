@@ -22,7 +22,7 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
   return (
     <>
       <h1 className="text-2xl font-bold">Welcome back</h1>
-      <p className="mt-1 text-sm text-stone-600">Log in to buy, sell and manage your membership.</p>
+      <p className="mt-1 text-sm text-stone-600">One account for ABSU Trade and, later, ABSU Connect.</p>
       <div className="mt-5 space-y-3">
         {first(sp.checkEmail) ? <Alert tone="success">Account created. Check your email and click the confirmation link. After confirmation, return here and log in.</Alert> : null}
         {first(sp.verified) ? <Alert tone="success">Your email has been confirmed. You can now log in.</Alert> : null}

@@ -15,7 +15,7 @@ export default async function SiteLayout({ children }: { children: ReactNode }) 
       <ConfigNotice />
       <PromoBanner />
       <SiteHeader />
-      <main id="main" className="mx-auto min-h-[60vh] max-w-6xl px-4 py-5 sm:px-6 sm:py-8">
+      <main id="main" className="mx-auto min-h-[60vh] max-w-[430px] px-4 py-5 md:max-w-6xl sm:px-6 sm:py-8">
         {children}
       </main>
       <SiteFooter />
