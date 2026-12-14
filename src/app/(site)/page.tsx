@@ -45,7 +45,7 @@ export default async function HomePage() {
       .order("created_at", { ascending: false })
       .limit(6),
   ]);
-  const lodges = lodgeResult.data ?? [];
+  const categories = categoryResults.filter((category) => category.slug !== "condoms").slice(0, 8);\n  const lodges = lodgeResult.data ?? [];
 
   return (
     <div className="space-y-9 sm:space-y-14">
