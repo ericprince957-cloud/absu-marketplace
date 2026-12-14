@@ -33,11 +33,19 @@ function SectionHeading({ id, title, href, cta = "View all" }: { id: string; tit
 }
 
 export default async function HomePage() {
-  const [categories, { products }, slots] = await Promise.all([
+  const supabase = await createClient();
+  const [categories, { products }, slots, lodgeResult] = await Promise.all([
     listCategories(),
     listProducts({ pageSize: 10 }),
     getFreeSlotsRemaining(),
+    supabase.from("accommodation_listings")
+      .select("id,title,neighbourhood,rent_amount,payment_period")
+      .eq("status", "approved")
+      .gt("expires_at", new Date().toISOString())
+      .order("created_at", { ascending: false })
+      .limit(6),
   ]);
+  const lodges = lodgeResult.data ?? [];
 
   return (
     <div className="space-y-9 sm:space-y-14">
@@ -59,8 +67,8 @@ export default async function HomePage() {
           </p>
           <SearchBox id="hero-search" className="mt-5 max-w-xl" />
           <div className="mt-4 grid grid-cols-2 gap-2.5 sm:flex sm:gap-3">
-            <LinkButton href="/shop" size="lg">Shop now</LinkButton>
-            <LinkButton href="/seller/apply" size="lg" variant="outline" className="bg-white">Start selling</LinkButton>
+            <LinkButton href="/shop" size="lg">Explore</LinkButton>
+            <LinkButton href="/login" size="lg" variant="outline" className="bg-white">Log in</LinkButton>
           </div>
         </div>
       </section>
@@ -123,7 +131,24 @@ export default async function HomePage() {
         )}
       </section>
 
-      {lodges.length > 0 ? (\n        <section aria-labelledby="lodges-heading">\n          <SectionHeading id="lodges-heading" title="Find a place to stay" href="/lodges" />\n          <div className="snap-row gap-3 pb-2">\n            {lodges.map((lodge) => (\n              <Link key={lodge.id} href={`/lodges/${lodge.id}`} className="w-[240px] overflow-hidden rounded-2xl border border-stone-200 bg-white shadow-sm transition hover:-translate-y-1 hover:border-gold-400 hover:shadow-lg">\n                <div className="grid aspect-[16/9] place-items-center bg-brand-50 text-brand-700"><Building2 className="size-9" /></div>\n                <div className="space-y-2 p-3"><p className="line-clamp-1 font-bold text-stone-900">{lodge.title}</p><p className="flex items-center gap-1 text-xs text-stone-500"><MapPin className="size-3.5" />{lodge.neighbourhood}</p><p className="font-display text-xl font-bold text-brand-900">{formatNaira(Number(lodge.rent_amount))}<span className="ml-1 font-sans text-xs font-medium text-stone-500">/{lodge.payment_period}</span></p></div>\n              </Link>\n            ))}\n          </div>\n        </section>\n      ) : null}\n      <StudentListingsSlider />
+      {lodges.length > 0 ? (\n        <section aria-labelledby="lodges-heading">\n          <SectionHeading id="lodges-heading" title="Find a place to stay" href="/lodges" />\n          <div className="snap-row gap-3 pb-2">\n            {lodges.map((lodge) => (\n              <Link key={lodge.id} href={`/lodges/${lodge.id}`} className="w-[240px] overflow-hidden rounded-2xl border border-stone-200 bg-white shadow-sm transition hover:-translate-y-1 hover:border-gold-400 hover:shadow-lg">\n                <div className="grid aspect-[16/9] place-items-center bg-brand-50 text-brand-700"><Building2 className="size-9" /></div>\n                <div className="space-y-2 p-3"><p className="line-clamp-1 font-bold text-stone-900">{lodge.title}</p><p className="flex items-center gap-1 text-xs text-stone-500"><MapPin className="size-3.5" />{lodge.neighbourhood}</p><p className="font-display text-xl font-bold text-brand-900">{formatNaira(Number(lodge.rent_amount))}<span className="ml-1 font-sans text-xs font-medium text-stone-500">/{lodge.payment_period}</span></p></div>\n              </Link>\n            ))}\n          </div>\n        </section>\n      ) : null}\n      {lodges.length > 0 ? (
+        <section aria-labelledby="lodges-heading">
+          <SectionHeading id="lodges-heading" title="Find a place to stay" href="/lodges" />
+          <div className="snap-row gap-3 pb-2">
+            {lodges.map((lodge) => (
+              <Link key={lodge.id} href={`/lodges/${lodge.id}`} className="w-[240px] overflow-hidden rounded-2xl border border-stone-200 bg-white shadow-sm transition hover:-translate-y-1 hover:border-gold-400 hover:shadow-lg">
+                <div className="grid aspect-[16/9] place-items-center bg-brand-50 text-brand-700"><Building2 className="size-9" /></div>
+                <div className="space-y-2 p-3">
+                  <p className="line-clamp-1 font-bold text-stone-900">{lodge.title}</p>
+                  <p className="flex items-center gap-1 text-xs text-stone-500"><MapPin className="size-3.5" />{lodge.neighbourhood}</p>
+                  <p className="font-display text-xl font-bold text-brand-900">{formatNaira(Number(lodge.rent_amount))}<span className="ml-1 font-sans text-xs font-medium text-stone-500">/{lodge.payment_period}</span></p>
+                </div>
+              </Link>
+            ))}
+          </div>
+        </section>
+      ) : null}
+      <StudentListingsSlider />
       <RecentlyViewed />
 
       <section aria-labelledby="how-heading">
