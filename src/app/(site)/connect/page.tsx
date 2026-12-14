@@ -1,10 +1,13 @@
 import type { Metadata } from "next";
 import { MessageCircle, Users } from "lucide-react";
+import { notFound } from "next/navigation";
+import { absuConnectPreviewEnabled } from "@/flags";
 import { createClient } from "@/lib/supabase/server";
 
 export const metadata: Metadata = { title: "ABSU Connect", robots: { index: false, follow: false } };
 
 export default async function ConnectPreviewPage() {
+  if (!(await absuConnectPreviewEnabled())) notFound();
   const supabase = await createClient();
   const { data, error } = await supabase.from("social_posts").select("id,content,media_url,created_at,profiles:author_id(full_name,avatar_url)").order("created_at", { ascending: false }).limit(20);
   if (error) console.error("[connect] preview feed failed:", error.message);
