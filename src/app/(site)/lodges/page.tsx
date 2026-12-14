@@ -22,7 +22,12 @@ export default async function LodgesPage({ searchParams }: { searchParams: Promi
   if (filters.budget && Number.isFinite(Number(filters.budget))) query = query.lte("rent_amount", Number(filters.budget));
   const { data, error } = await query;
   if (error) console.error("[lodges] list failed:", error.message);
-  const listings = data ?? [];
+  const listings = await Promise.all((data ?? []).map(async (item) => {
+    const imagePath = Array.isArray(item.image_paths) ? item.image_paths[0] : null;
+    if (!imagePath) return { ...item, coverUrl: null };
+    const { data: signed } = await supabase.storage.from("accommodation-images").createSignedUrl(imagePath, 60 * 60);
+    return { ...item, coverUrl: signed?.signedUrl ?? null };
+  }));
 
   return (
     <div className="space-y-6">
@@ -38,7 +43,7 @@ export default async function LodgesPage({ searchParams }: { searchParams: Promi
       </form>
       {listings.length ? <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
         {listings.map((item) => <Link key={item.id} href={`/lodges/${item.id}`} className="group overflow-hidden rounded-2xl border border-stone-200 bg-white shadow-sm transition hover:-translate-y-1 hover:border-gold-400 hover:shadow-lg">
-          <div className="grid aspect-[16/10] place-items-center bg-gradient-to-br from-brand-100 to-brand-50 text-brand-700"><Building2 className="size-12 opacity-60" /></div>
+          <div role="img" aria-label={item.title} className="grid aspect-[16/10] place-items-center bg-gradient-to-br from-brand-100 to-brand-50 text-brand-700" style={item.coverUrl ? { backgroundImage: `url("${item.coverUrl}")`, backgroundSize: "cover", backgroundPosition: "center" } : undefined}>{item.coverUrl ? null : <Building2 className="size-12 opacity-60" />}</div>
           <div className="space-y-3 p-4"><div className="flex flex-wrap gap-2"><span className="rounded-full bg-brand-50 px-3 py-1 text-xs font-semibold text-brand-800">{typeLabels[item.listing_type] ?? item.listing_type}</span><span className="rounded-full bg-stone-100 px-3 py-1 text-xs text-stone-600">{item.campus}</span></div>
             <h2 className="line-clamp-2 text-lg font-bold text-stone-950">{item.title}</h2><p className="flex items-center gap-1 text-sm text-stone-500"><MapPin className="size-4" />{item.neighbourhood}</p>
             <p className="font-display text-2xl font-bold text-brand-900">{formatNaira(Number(item.rent_amount))}<span className="ml-1 font-sans text-xs font-medium text-stone-500">{periodLabels[item.payment_period] ?? item.payment_period}</span></p>
