@@ -13,7 +13,8 @@ export const metadata: Metadata = { title: "Overview" };
 export default async function DashboardPage({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
   const user = await requireUser("/dashboard");
   const sp = await searchParams;
-  const [profile, info, orders, saved, unread, slots, roles] = await Promise.all([getProfile(user.id), getMembership(user.id), countMyOrders(user.id), countMySaved(user.id), countUnreadNotifications(user.id), getFreeSlotsRemaining(), getRoles(user.id)]);\n  const isSeller = roles.includes("seller");
+  const [profile, info, orders, saved, unread, slots, roles] = await Promise.all([getProfile(user.id), getMembership(user.id), countMyOrders(user.id), countMySaved(user.id), countUnreadNotifications(user.id), getFreeSlotsRemaining(), getRoles(user.id)]);
+  const isSeller = roles.includes("seller");
   const name = profile?.full_name?.split(" ")[0] ?? "there";
   const profileIncomplete = !profile?.phone && !profile?.whatsapp;
   return <>
