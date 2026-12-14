@@ -8,7 +8,7 @@ export const metadata: Metadata = { title: "Shop categories" };
 const icons = [BookOpen, Cable, Smartphone, Shirt, Utensils, BriefcaseBusiness, Wrench, FlaskConical];
 
 export default async function ShopCategoriesPage() {
-  const categories = await listCategories();
+  const categories = (await listCategories()).filter((category) => category.slug !== "condoms").slice(0, 8);
   return (
     <section className="space-y-6">
       <div>
