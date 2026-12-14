@@ -34,18 +34,10 @@ export async function generateMetadata(): Promise<Metadata> {
     appleWebApp: { capable: true, statusBarStyle: "black-translucent", title: siteConfig.shortName },
     icons: { icon: "/icons/icon.svg", apple: "/icons/icon.svg" },
     openGraph: {
-      title,
-      description: siteConfig.description,
-      siteName: siteConfig.name,
-      url: siteUrl,
-      type: "website",
-      locale: "en_NG",
+      title, description: siteConfig.description, siteName: siteConfig.name,
+      url: siteUrl, type: "website", locale: "en_NG",
     },
-    twitter: {
-      card: "summary_large_image",
-      title,
-      description: siteConfig.description,
-    },
+    twitter: { card: "summary_large_image", title, description: siteConfig.description },
   };
 }
 
@@ -56,55 +48,37 @@ export const viewport: Viewport = {
   initialScale: 1,
 };
 
-const themeScript = "(() => { try { const saved = localStorage.getItem('absu-marketplace-theme'); const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches; if (saved === 'dark' || (!saved && prefersDark)) document.documentElement.classList.add('dark'); } catch {} })();";
+const themeScript = `(() => {
+  try {
+    const saved = localStorage.getItem("absu-theme");
+    const prefersDark = window.matchMedia("(prefers-color-scheme: dark)").matches;
+    const dark = saved === "dark" || (saved !== "light" && prefersDark);
+    document.documentElement.classList.toggle("dark", dark);
+  } catch {}
+})();`;
 
 const structuredData = [
   {
-    "@context": "https://schema.org",
-    "@type": "Organization",
-    name: siteConfig.name,
-    url: siteUrl,
-    description: siteConfig.description,
-    areaServed: {
-      "@type": "Place",
-      name: "Abia State University, Uturu, Abia State, Nigeria",
-    },
-    knowsAbout: [
-      "Student marketplace",
-      "Campus buying and selling",
-      "Textbooks and study materials",
-      "Student fashion and gadgets",
-      "Food and student services",
-    ],
+    "@context": "https://schema.org", "@type": "Organization",
+    name: siteConfig.name, url: siteUrl, description: siteConfig.description,
+    areaServed: { "@type": "Place", name: "Abia State University, Uturu, Abia State, Nigeria" },
+    knowsAbout: ["Student marketplace", "Campus buying and selling", "Textbooks and study materials", "Student fashion and gadgets", "Food and student services"],
   },
   {
-    "@context": "https://schema.org",
-    "@type": "WebSite",
-    name: siteConfig.name,
-    alternateName: ["ABSU Marketplace", "ABSU Trade Nigeria"],
-    url: siteUrl,
-    description: siteConfig.description,
-    inLanguage: "en-NG",
-    potentialAction: {
-      "@type": "SearchAction",
-      target: `${siteUrl}/search?q={search_term_string}`,
-      "query-input": "required name=search_term_string",
-    },
+    "@context": "https://schema.org", "@type": "WebSite",
+    name: siteConfig.name, alternateName: ["ABSU Marketplace", "ABSU Trade Nigeria"],
+    url: siteUrl, description: siteConfig.description, inLanguage: "en-NG",
+    potentialAction: { "@type": "SearchAction", target: `${siteUrl}/search?q={search_term_string}`, "query-input": "required name=search_term_string" },
   },
 ];
 
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
   const nonce = (await headers()).get("x-nonce") ?? undefined;
-
   return (
     <html lang="en-NG" suppressHydrationWarning>
       <head>
         <script nonce={nonce} dangerouslySetInnerHTML={{ __html: themeScript }} />
-        <script
-          type="application/ld+json"
-          nonce={nonce}
-          dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData) }}
-        />
+        <script type="application/ld+json" nonce={nonce} dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData) }} />
       </head>
       <body>
         <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:left-3 focus:top-3 focus:z-[100] focus:rounded-lg focus:bg-white focus:px-4 focus:py-2 focus:shadow">
