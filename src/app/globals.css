@@ -82,6 +82,10 @@
 }
 
 .bg-white { background-color: var(--card); }
+[class~="bg-white/95"] { background-color: color-mix(in srgb, var(--card) 95%, transparent); }
+[class~="bg-white/70"] { background-color: color-mix(in srgb, var(--card) 70%, transparent); }
+.text-brand-600, .text-brand-700, .text-brand-800 { color: var(--brand-text); }
+.text-brand-900, .text-brand-950 { color: var(--text); }
 .market-product-card {
   border: 1px solid var(--border);
   border-radius: var(--radius);
