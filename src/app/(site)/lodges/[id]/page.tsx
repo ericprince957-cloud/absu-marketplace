@@ -10,7 +10,8 @@ type Params = Promise<{ id: string }>;
 export async function generateMetadata({ params }: { params: Params }): Promise<Metadata> {
   const { id } = await params; const supabase = await createClient();
   const { data } = await supabase.from("accommodation_listings").select("title,neighbourhood").eq("id", id).maybeSingle();
-  return { title: data ? `${data.title} · ${data.neighbourhood}` : "Accommodation" };
+  const description = data ? `View ${data.title} in ${data.neighbourhood} on ABSU Trade. Find accommodation around ABSU Uturu.` : "Find accommodation around ABSU Uturu on ABSU Trade.";
+  return { title: data ? `${data.title} · ${data.neighbourhood}` : "Accommodation", description, alternates: { canonical: `/lodges/${id}` }, openGraph: { title: data ? `${data.title} · ABSU Trade` : "Accommodation · ABSU Trade", description, url: `/lodges/${id}`, type: "website" } };
 }
 
 export default async function LodgeDetailPage({ params }: { params: Params }) {
