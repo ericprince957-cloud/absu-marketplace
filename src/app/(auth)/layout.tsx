@@ -7,7 +7,7 @@ export default function AuthLayout({ children }: { children: ReactNode }) {
   return (
     <div className="min-h-dvh bg-cream">
       <ConfigNotice />
-      <div className="pt-safe pb-safe mx-auto flex min-h-dvh max-w-md flex-col justify-center px-4 py-8">
+      <div className="pt-safe pb-safe mx-auto flex min-h-dvh max-w-[430px] flex-col justify-center px-4 py-8">
         <div className="mb-6 flex items-center justify-between">
           <Logo />
           <ThemeToggle />
