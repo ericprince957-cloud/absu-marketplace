@@ -1,0 +1,25 @@
+/* ABSU Trade — design tokens. Import from src/app/globals.css before other rules.
+   Convert these variables into Tailwind v4 @theme tokens. */
+:root {
+  --brand-50:#eef6f1; --brand-100:#dcebe2; --brand-200:#bcd9c7; --brand-300:#8fbfa3;
+  --brand-400:#5a9d79; --brand-500:#34805d; --brand-600:#24694b; --brand-700:#1a553c;
+  --brand-800:#144030; --brand-900:#0f3427; --brand-950:#08211a;
+  --gold:#d4af37; --gold-bright:#f0c85a;
+  --bg:#f7f5ef; --bg-soft:#efeadf; --card:#ffffff; --card-soft:#f2eee4;
+  --text:#1c1917; --text-2:#57534e; --text-3:#8a837a;
+  --border:#e8e2d4; --border-strong:#d9d0bb;
+  --shadow-sm:0 2px 10px rgb(20 20 20 / 5%);
+  --shadow-lg:0 14px 34px rgb(20 20 20 / 10%);
+  --radius:16px;
+}
+html.dark {
+  --gold:#e5c65e;
+  --bg:#0a0a0a; --bg-soft:#111111; --card:#141414; --card-soft:#1c1c1c;
+  --text:#f5f5f5; --text-2:#c7c7c7; --text-3:#8f8f8f;
+  --border:#262626; --border-strong:#3a3a3a;
+  --shadow-sm:0 2px 10px rgb(0 0 0 / 40%);
+  --shadow-lg:0 14px 34px rgb(0 0 0 / 55%);
+  color-scheme: dark;
+}
+/* Theme bootstrap: inline script in layout.tsx before paint.
+   Toggle button persists choice to localStorage key 'absu-theme'. */
