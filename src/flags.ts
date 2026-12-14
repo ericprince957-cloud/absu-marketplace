@@ -44,3 +44,15 @@ export const sellerActivationNudgeEnabled = flag<boolean>({
     { value: true, label: "Shown" },
   ],
 });
+
+/** Read-only ABSU Connect preview; enabled on previews by default and off in production. */
+export const absuConnectPreviewEnabled = flag<boolean>({
+  key: "absu-connect-preview-enabled",
+  description: "Controls the read-only ABSU Connect preview. Keep disabled in production until the social experience is ready.",
+  defaultValue: process.env.VERCEL_ENV !== "production",
+  adapter: vercelAdapter,
+  options: [
+    { value: false, label: "Hidden" },
+    { value: true, label: "Preview only" },
+  ],
+});
