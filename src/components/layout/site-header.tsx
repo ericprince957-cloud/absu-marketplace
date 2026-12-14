@@ -16,6 +16,7 @@ export const mainLinks = [
   { href: "/orders", label: "My orders" },
   { href: "/pricing", label: "Pricing" },
   { href: "/about", label: "About" },
+  { href: "/connect", label: "ABSU Connect" },
   { href: "/contact", label: "Support" },
 ];
 
