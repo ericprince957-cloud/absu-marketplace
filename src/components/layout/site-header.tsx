@@ -25,7 +25,7 @@ export const mainLinks = [
  * Desktop: one sticky header with search, icons and a nav row.
  */
 export async function SiteHeader() {
-  const [user, categories, badges] = await Promise.all([getUser(), listCategories(), getNavBadges()]);
+  const [user, categoryResults, badges] = await Promise.all([getUser(), listCategories(), getNavBadges()]);\n  const categories = categoryResults.filter((category) => category.slug !== "condoms").slice(0, 8);
   const signedIn = Boolean(user);
 
   return (
