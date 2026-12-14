@@ -42,7 +42,7 @@ export async function AppShell({
           </div>
         </div>
       </header>
-      <div className="mx-auto max-w-6xl px-4 pt-3 sm:px-6 md:grid md:grid-cols-[230px_1fr] md:gap-8 md:py-8">
+      <div className="mx-auto max-w-[430px] px-4 pt-3 sm:px-6 md:max-w-6xl md:grid md:grid-cols-[230px_1fr] md:gap-8 md:py-8">
         <aside className="md:sticky md:top-24 md:self-start"><SidebarNav items={items} /></aside>
         <main id="main" className="min-w-0 pt-2 md:pt-0">{children}</main>
       </div>
