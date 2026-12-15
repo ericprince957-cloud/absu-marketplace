@@ -1,10 +1,9 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { Bell, Heart, ReceiptText } from "lucide-react";
+import { ChevronRight } from "lucide-react";
 import { MembershipCard } from "@/components/membership/membership-card";
 import { Alert } from "@/components/ui/feedback";
-import { Card, PageHeader, Stat } from "@/components/ui/card";
-import { LinkButton } from "@/components/ui/button";
+import { PageHeader, Stat } from "@/components/ui/card";
 import { getMembership, getProfile, requireUser } from "@/lib/auth";
 import { countMyOrders, countMySaved, countUnreadNotifications } from "@/lib/data/counts";
 import { getFreeSlotsRemaining } from "@/lib/data/membership";
@@ -25,11 +24,27 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
       <div className="grid min-w-0 grid-cols-1 gap-3 min-[420px]:grid-cols-3 sm:gap-4">
         <Stat label="Orders" value={orders} /><Stat label="Saved" value={saved} /><Stat label="Unread" value={unread} />
       </div>
-      <Card className="grid min-w-0 gap-2 sm:grid-cols-3 sm:gap-3">
-        <LinkButton href="/dashboard/orders" variant="outline" className="w-full min-w-0 whitespace-normal"><ReceiptText className="size-4 shrink-0" aria-hidden /> My orders</LinkButton>
-        <LinkButton href="/dashboard/saved" variant="outline" className="w-full min-w-0 whitespace-normal"><Heart className="size-4 shrink-0" aria-hidden /> Saved products</LinkButton>
-        <LinkButton href="/dashboard/notifications" variant="outline" className="w-full min-w-0 whitespace-normal"><Bell className="size-4 shrink-0" aria-hidden /> Notifications</LinkButton>
-      </Card>
+      <MenuGroup title="Account" links={[["/dashboard/profile", "Manage profile"], ["/dashboard/membership", "Membership"], ["/dashboard/orders", "My orders"], ["/dashboard/saved", "Saved products"], ["/dashboard/notifications", "Notifications"]]} />
+      <MenuGroup title="Selling and accommodation" links={[["/seller", "Sell on ABSU Trade"], ["/accommodation/new", "Post accommodation"], ["/accommodation/manage", "My accommodation listings"]]} />
+      <MenuGroup title="Support" links={[["/about", "About ABSU Trade"], ["/contact", "Contact and support"]]} />
     </div>
   </>;
+}
+
+function MenuGroup({ title, links }: { title: string; links: [string, string][] }) {
+  return (
+    <section>
+      <h2 className="mb-2 px-1 text-[13px] font-medium text-stone-500">{title}</h2>
+      <ul className="divide-y divide-stone-100 rounded-2xl bg-white px-4">
+        {links.map(([href, label]) => (
+          <li key={href}>
+            <Link href={href} className="flex min-h-13 items-center justify-between gap-3 text-sm font-medium text-stone-900">
+              {label}
+              <ChevronRight className="size-4 text-stone-400" aria-hidden />
+            </Link>
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
 }

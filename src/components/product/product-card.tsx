@@ -1,6 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
-import { ArrowRight, ImageOff, MapPin, CalendarCheck } from "lucide-react";
+import { ImageOff, MapPin, CalendarCheck } from "lucide-react";
 import { SaveButton } from "@/components/product/save-button";
 import { PRODUCT_CONDITIONS } from "@/config/site";
 import { formatNaira, publicImageUrl } from "@/lib/utils";
@@ -18,7 +18,7 @@ export function ProductCard({ product, saved, signedIn }: { product: Product; sa
     <article className="relative flex h-full flex-col">
       <Link
         href={`/product/${product.id}`}
-        className="group flex flex-1 flex-col rounded-2xl bg-white p-2 shadow-sm ring-1 ring-stone-200 transition active:scale-[0.985] sm:hover:shadow-md"
+        className="group flex flex-1 flex-col rounded-2xl bg-white p-2.5 transition active:scale-[0.985] sm:hover:shadow-md"
       >
         <div className="relative aspect-square overflow-hidden rounded-xl bg-stone-100">
           {cover ? (
@@ -45,26 +45,21 @@ export function ProductCard({ product, saved, signedIn }: { product: Product; sa
               <span className="truncate">{product.location}</span>
             </p>
           ) : null}
-          <div className="mt-auto flex items-end justify-between gap-2 pt-2">
-            <p className="font-sans text-[17px] font-bold leading-none text-brand-900">{formatNaira(product.price)}</p>
-            <span className="grid size-8 shrink-0 place-items-center rounded-full bg-brand-900 text-white transition group-hover:bg-brand-700">
-              <ArrowRight className="size-3.5" aria-hidden />
-            </span>
-          </div>
+          <p className="mt-auto pt-2 text-base font-extrabold leading-none text-stone-950">{formatNaira(product.price)}</p>
         </div>
       </Link>
 
       {isService ? (
         <Link
           href={`/product/${product.id}#order`}
-          className="mt-2 inline-flex min-h-10 w-full items-center justify-center gap-2 rounded-xl bg-brand-900 px-3 py-2 text-xs font-bold text-white transition hover:bg-brand-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-600 focus-visible:ring-offset-2"
+          className="mt-2 inline-flex min-h-10 w-full items-center justify-center gap-2 rounded-full bg-brand-900 px-3 py-2 text-xs font-bold text-white transition hover:bg-brand-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-600 focus-visible:ring-offset-2"
         >
           <CalendarCheck className="size-4" aria-hidden />
           Book service
         </Link>
       ) : null}
 
-      <span className="pointer-events-none absolute left-3.5 top-3.5 rounded-md bg-white/95 px-2 py-1 text-[10.5px] font-semibold text-brand-900 shadow-sm ring-1 ring-stone-200">
+      <span className="pointer-events-none absolute left-3.5 top-3.5 rounded-full bg-white/95 px-2 py-1 text-[10.5px] font-semibold text-brand-900 shadow-sm ring-1 ring-stone-200">
         {isService ? "Service" : conditionLabel(product.condition)}
       </span>
       <div className="absolute right-3.5 top-3.5">

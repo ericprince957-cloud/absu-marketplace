@@ -18,7 +18,7 @@ const values = [
 export default function AboutPage() {
   return (
     <>
-      <PageHeader title="About ABSU Trade" description="A marketplace for the Abia State University community." />
+      <PageHeader title="More than a marketplace." description="ABSU Trade is a digital home for the ABSU community: shopping and accommodation in one place." />
       <div className="max-w-3xl space-y-4 text-[15px] leading-relaxed text-stone-700 sm:text-base">
         <p>
           Students at ABSU buy and sell things every day, but it often happens in scattered WhatsApp groups where good deals get buried. ABSU Trade puts student listings in one place: searchable, organised and easier to discover.
@@ -32,7 +32,7 @@ export default function AboutPage() {
       </div>
       <ul className="mt-10 grid gap-4 md:grid-cols-3">
         {values.map((v) => (
-          <li key={v.title} className="rounded-2xl border border-stone-200 bg-white p-6 shadow-sm">
+          <li key={v.title} className="rounded-2xl bg-white p-6">
             <span className="grid size-11 place-items-center rounded-xl bg-brand-50 text-brand-700">
               <v.icon className="size-5" aria-hidden />
             </span>

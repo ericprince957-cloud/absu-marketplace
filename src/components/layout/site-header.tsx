@@ -28,7 +28,7 @@ export async function SiteHeader() {
   const signedIn = Boolean(user);
 
   return (
-    <header className="sticky -top-[60px] z-[60] border-b border-stone-200 bg-cream md:top-0 md:bg-white">
+    <header className="sticky -top-[60px] z-[60] border-b border-stone-200/70 bg-cream md:top-0 md:bg-white">
       <div className="mx-auto max-w-6xl px-4 sm:px-6">
         <div className="flex h-[60px] items-center gap-4 md:h-[72px]">
           <Logo />
@@ -49,7 +49,7 @@ export async function SiteHeader() {
 
           <div className="ml-auto flex items-center gap-1 md:hidden">
             <ThemeToggle />
-            <MobileMenu links={mainLinks} categories={categories.map((c) => ({ href: `/category/${c.slug}`, label: c.name }))} signedIn={signedIn} attention={badges.notifications + badges.sellerOrders} />
+            <MobileMenu links={[...mainLinks, { href: "/seller", label: "Sell on ABSU Trade" }]} categories={categories.map((c) => ({ href: `/category/${c.slug}`, label: c.name }))} signedIn={signedIn} attention={badges.notifications + badges.sellerOrders} />
           </div>
         </div>
 
@@ -61,7 +61,7 @@ export async function SiteHeader() {
         {/* Desktop nav row */}
         <div className="hidden items-center gap-2 pb-3 md:flex">
           <details className="group relative">
-            <summary className="flex h-11 cursor-pointer list-none items-center gap-2 rounded-xl bg-brand-900 px-4 text-sm font-semibold text-white marker:hidden">
+            <summary className="flex h-11 cursor-pointer list-none items-center gap-2 rounded-full bg-brand-900 px-5 text-sm font-semibold text-white marker:hidden">
               <LayoutGrid className="size-4" aria-hidden /> All Categories
               <ChevronDown className="size-4 transition group-open:rotate-180" aria-hidden />
             </summary>

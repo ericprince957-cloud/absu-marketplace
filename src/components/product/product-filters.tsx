@@ -38,7 +38,7 @@ export function ProductFilters({
   const activeCount = [values.min, values.max, values.condition, values.campus_area, values.hostel_name, values.academic_department, values.academic_level, values.course_code, values.sort, !lockedCategory && values.category].filter(Boolean).length;
 
   return (
-    <form action={action} method="get" className="rounded-2xl bg-white p-3 shadow-sm ring-1 ring-stone-200 sm:p-4">
+    <form action={action} method="get" className="rounded-2xl bg-white p-3 sm:p-4">
       <input type="checkbox" id="filters-toggle" className="peer sr-only" aria-label="Show filters" />
 
       <div className="flex gap-2">

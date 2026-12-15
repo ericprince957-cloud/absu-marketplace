@@ -2,7 +2,7 @@ import type { ComponentProps, ReactNode } from "react";
 import { cn } from "@/lib/utils";
 
 export function Card({ className, ...props }: ComponentProps<"div">) {
-  return <div className={cn("rounded-2xl border border-stone-200 bg-white p-5 shadow-sm sm:p-6", className)} {...props} />;
+  return <div className={cn("rounded-2xl border border-stone-200/70 bg-white p-5 sm:p-6", className)} {...props} />;
 }
 
 export function PageHeader({ title, description, actions }: {
@@ -13,7 +13,7 @@ export function PageHeader({ title, description, actions }: {
   return (
     <div className="mb-5 flex flex-col gap-3 sm:mb-8 sm:flex-row sm:items-end sm:justify-between">
       <div>
-        <h1 className="text-[26px] font-semibold leading-tight text-brand-950 sm:text-4xl">{title}</h1>
+        <h1 className="text-2xl font-bold leading-tight text-brand-950 sm:text-4xl">{title}</h1>
         {description ? <p className="mt-1 max-w-2xl text-sm text-stone-600 sm:text-base">{description}</p> : null}
       </div>
       {actions ? <div className="flex flex-wrap gap-2 [&>*]:flex-1 sm:[&>*]:flex-none">{actions}</div> : null}
@@ -34,7 +34,7 @@ export function Stat({ label, value, hint }: { label: string; value: ReactNode; 
 /** Responsive table wrapper: scrolls horizontally on small screens. */
 export function TableWrap({ children }: { children: ReactNode }) {
   return (
-    <div className="overflow-x-auto rounded-2xl border border-stone-200 bg-white shadow-sm">
+    <div className="overflow-x-auto rounded-2xl border border-stone-200/70 bg-white">
       <table className="w-full min-w-[640px] text-left text-sm">{children}</table>
     </div>
   );

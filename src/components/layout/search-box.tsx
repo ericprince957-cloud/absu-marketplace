@@ -15,7 +15,7 @@ export function SearchBox({ id, className, defaultValue }: { id: string; classNa
         enterKeyHint="search"
         defaultValue={defaultValue}
         placeholder="Search products, books, phones..."
-        className="h-12 w-full rounded-full border border-stone-200 bg-white pl-5 pr-14 text-base text-stone-900 shadow-sm placeholder:text-stone-400 focus:border-brand-700 focus:outline-none focus:ring-2 focus:ring-brand-700/20"
+        className="h-12 w-full rounded-full border border-stone-200 bg-white pl-5 pr-14 text-base text-stone-900 placeholder:text-stone-400 focus:border-brand-700 focus:outline-none focus:ring-2 focus:ring-brand-700/20"
       />
       <button
         type="submit"

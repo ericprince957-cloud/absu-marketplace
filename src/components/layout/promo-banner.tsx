@@ -39,7 +39,7 @@ export async function PromoBanner() {
     <Link
       href={content.href}
       aria-label={`${content.title} ${content.action}`}
-      className="group block bg-gold-400 text-brand-950 transition hover:bg-gold-300"
+      className="group block bg-sage text-brand-950 transition"
     >
       <aside aria-label="ABSU Trade promotion" className="mx-auto flex max-w-6xl flex-col items-center justify-between gap-2 px-4 py-3 text-center sm:flex-row sm:gap-4 sm:px-6 sm:py-3">
         <p className="text-xs font-bold sm:text-sm">{content.title}</p>

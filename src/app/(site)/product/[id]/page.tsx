@@ -111,8 +111,7 @@ export default async function ProductPage({ params }: { params: Params }) {
           </nav>
           <ProductGallery images={images} title={product.title} />
 
-          <section className="mt-8 rounded-2xl bg-stone-50 p-5 sm:p-6">
-            <p className="text-[10px] font-bold uppercase tracking-[0.16em] text-stone-500">About this listing</p>
+          <section className="mt-8 rounded-2xl bg-white p-5 sm:p-6">
             <h2 className="mt-2 text-xl font-bold text-stone-950">Product description</h2>
             <p className="mt-3 whitespace-pre-line text-sm leading-7 text-stone-700">{product.description}</p>
           </section>
@@ -125,15 +124,14 @@ export default async function ProductPage({ params }: { params: Params }) {
             </Alert>
           ) : null}
 
-          <div className="rounded-[1.5rem] border border-stone-200 bg-white p-5 shadow-sm sm:p-6">
+          <div className="rounded-2xl bg-white p-5 sm:p-6">
             <div className="flex items-start justify-between gap-3">
               <div className="min-w-0">
-                <p className="text-[10px] font-bold uppercase tracking-[0.16em] text-stone-500">Campus listing</p>
                 <h1 className="mt-2 text-2xl font-extrabold leading-tight text-stone-950 sm:text-3xl">{product.title}</h1>
               </div>
               <SaveButton productId={product.id} saved={saved} signedIn={Boolean(user)} className="shrink-0 border border-stone-200" />
             </div>
-            <p className="mt-4 font-display text-3xl font-extrabold tracking-tight text-stone-950">{formatNaira(product.price)}</p>
+            <p className="mt-4 text-3xl font-extrabold tracking-tight text-stone-950">{formatNaira(product.price)}</p>
             <div className="mt-4 flex flex-wrap items-center gap-2">
               <Badge tone="green">{conditionLabel(product.condition)}</Badge>
               <Badge tone={product.quantity > 0 ? "neutral" : "red"}>

@@ -40,37 +40,37 @@ export function CookieConsent() {
 
   if (!visible) return null;
   return (
-    <aside className="fixed inset-x-3 bottom-3 z-[90] mx-auto max-w-xl rounded-2xl border border-neutral-700 bg-neutral-950 p-4 text-white shadow-2xl sm:inset-x-auto sm:bottom-5 sm:right-5 sm:p-5" aria-label="Cookie preferences">
+    <aside className="fixed inset-x-3 bottom-20 z-[90] mx-auto max-w-xl rounded-2xl border border-stone-200 bg-white p-4 text-stone-900 shadow-2xl sm:inset-x-auto sm:bottom-5 sm:right-5 sm:p-5" aria-label="Cookie preferences">
       <div className="flex items-start gap-3">
-        <span className="grid size-10 shrink-0 place-items-center rounded-xl border border-[#D4AF37]/40 bg-[#D4AF37]/10 text-[#D4AF37]"><Cookie className="size-5" aria-hidden /></span>
+        <span className="grid size-10 shrink-0 place-items-center rounded-full border border-brand-200 bg-brand-50 text-brand-900"><Cookie className="size-5" aria-hidden /></span>
         <div className="min-w-0 flex-1">
           <h2 className="font-semibold">Your privacy matters</h2>
-          <p className="mt-1 text-sm leading-5 text-neutral-300">We use essential cookies to keep sign-in and security features working. Optional analytics are currently off.</p>
+          <p className="mt-1 text-sm leading-5 text-stone-600">We use essential cookies to keep sign-in and security features working. Optional analytics are currently off.</p>
         </div>
-        <button type="button" onClick={() => setVisible(false)} aria-label="Close cookie notice" className="grid size-8 shrink-0 place-items-center rounded-lg text-neutral-400 hover:bg-neutral-800"><X className="size-4" /></button>
+        <button type="button" onClick={() => setVisible(false)} aria-label="Close cookie notice" className="grid size-8 shrink-0 place-items-center rounded-lg text-stone-500 hover:bg-stone-100"><X className="size-4" /></button>
       </div>
       {settings ? (
-        <div className="mt-4 rounded-xl border border-neutral-800 p-3">
+        <div className="mt-4 rounded-xl border border-stone-200 p-3">
           <div className="flex items-center justify-between gap-3">
-            <div><p className="text-sm font-medium">Essential cookies</p><p className="text-xs text-neutral-400">Always active for account and security.</p></div>
-            <span className="text-xs font-semibold text-[#D4AF37]">Always on</span>
+            <div><p className="text-sm font-medium">Essential cookies</p><p className="text-xs text-stone-500">Always active for account and security.</p></div>
+            <span className="text-xs font-semibold text-brand-700">Always on</span>
           </div>
-          <label className="mt-3 flex cursor-pointer items-center justify-between gap-3 border-t border-neutral-800 pt-3">
-            <span><span className="block text-sm font-medium">Optional analytics</span><span className="block text-xs text-neutral-400">No analytics provider is currently enabled.</span></span>
-            <input type="checkbox" checked={analytics} onChange={(event) => setAnalytics(event.target.checked)} className="size-5 accent-[#D4AF37]" />
+          <label className="mt-3 flex cursor-pointer items-center justify-between gap-3 border-t border-stone-200 pt-3">
+            <span><span className="block text-sm font-medium">Optional analytics</span><span className="block text-xs text-stone-500">No analytics provider is currently enabled.</span></span>
+            <input type="checkbox" checked={analytics} onChange={(event) => setAnalytics(event.target.checked)} className="size-5 accent-brand-900" />
           </label>
         </div>
       ) : null}
       <div className="mt-4 flex flex-wrap gap-2">
-        <button type="button" onClick={() => choose(false)} className="min-h-10 flex-1 rounded-xl border border-neutral-700 px-3 text-sm font-semibold hover:bg-neutral-800">Reject optional</button>
+        <button type="button" onClick={() => choose(false)} className="min-h-10 flex-1 rounded-full border border-stone-300 px-3 text-sm font-semibold hover:bg-stone-100">Reject optional</button>
         {settings ? (
-          <button type="button" onClick={() => choose(analytics)} className="min-h-10 flex-1 rounded-xl bg-[#D4AF37] px-3 text-sm font-bold text-black hover:bg-[#e5c65e]">Save choices</button>
+          <button type="button" onClick={() => choose(analytics)} className="min-h-10 flex-1 rounded-full bg-brand-900 px-3 text-sm font-bold text-white hover:bg-brand-800">Save choices</button>
         ) : (
-          <button type="button" onClick={() => setSettings(true)} className="inline-flex min-h-10 items-center justify-center gap-1.5 rounded-xl border border-neutral-700 px-3 text-sm font-semibold hover:bg-neutral-800"><Settings2 className="size-4" /> Settings</button>
+          <button type="button" onClick={() => setSettings(true)} className="inline-flex min-h-10 items-center justify-center gap-1.5 rounded-full border border-stone-300 px-3 text-sm font-semibold hover:bg-stone-100"><Settings2 className="size-4" /> Settings</button>
         )}
-        <button type="button" onClick={() => choose(true)} className="min-h-10 flex-1 rounded-xl bg-[#D4AF37] px-3 text-sm font-bold text-black hover:bg-[#e5c65e]">Accept all</button>
+        <button type="button" onClick={() => choose(true)} className="min-h-10 flex-1 rounded-full bg-brand-900 px-3 text-sm font-bold text-white hover:bg-brand-800">Accept all</button>
       </div>
-      <p className="mt-3 text-[11px] text-neutral-500">Your choice is saved on this device. You can change it by clearing this site’s cookies.</p>
+      <p className="mt-3 text-[11px] text-stone-500">Your choice is saved on this device. You can change it by clearing this site’s cookies.</p>
     </aside>
   );
 }

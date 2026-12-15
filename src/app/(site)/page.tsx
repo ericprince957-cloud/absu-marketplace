@@ -1,18 +1,18 @@
 import Link from "next/link";
-import { ArrowRight, BadgeCheck, BedDouble, Building2, Home, MapPin, Search, ShieldCheck, Store, UserPlus } from "lucide-react";
+import { ArrowRight, Search, ShieldCheck, Store, UserPlus } from "lucide-react";
 import { CategoryCircles } from "@/components/product/category-nav";
 import { ProductRow } from "@/components/product/product-grid";
 import { RecentlyViewed } from "@/components/layout/recently-viewed";
-import { StudentListingsSlider } from "@/components/layout/student-listings-slider";
-import { SearchBox } from "@/components/layout/search-box";
+import { AccommodationGrid } from "@/components/accommodation/accommodation-grid";
 import { LinkButton } from "@/components/ui/button";
 import { membership } from "@/config/site";
+import { listAccommodation } from "@/lib/data/accommodation";
 import { listCategories } from "@/lib/data/categories";
 import { getFreeSlotsRemaining } from "@/lib/data/membership";
 import { listProducts } from "@/lib/data/products";
 
 const steps = [
-  { icon: UserPlus, title: "Create your account", text: "Sign up and verify your email. The first 50 students get free membership for life." },
+  { icon: UserPlus, title: "Create your account", text: "Sign up and verify your email. Buying is free. The first 50 approved sellers get free seller access for life." },
   { icon: Search, title: "Find what you need", text: "Textbooks, gadgets, fashion, food and services from students on campus." },
   { icon: Store, title: "Sell your own things", text: "Apply to become a seller, add photos and a price, and start getting orders." },
 ];
@@ -31,87 +31,90 @@ function SectionHeading({ id, title, href, cta = "View all" }: { id: string; tit
 }
 
 export default async function HomePage() {
-  const [categories, { products }, slots] = await Promise.all([
+  const [categories, { products }, slots, lodges] = await Promise.all([
     listCategories(),
     listProducts({ pageSize: 10 }),
     getFreeSlotsRemaining(),
+    listAccommodation({ limit: 3 }),
   ]);
 
   return (
     <div className="space-y-9 sm:space-y-14">
-      <section className="relative overflow-hidden rounded-3xl bg-sage px-5 pb-6 pt-7 sm:px-12 sm:py-16">
-        <div aria-hidden className="absolute -right-16 -top-16 size-56 rounded-full bg-brand-200/60 blur-2xl sm:size-80" />
-        <div aria-hidden className="absolute -bottom-20 -left-10 size-48 rounded-full bg-gold-400/20 blur-2xl" />
-        <div className="relative max-w-2xl">
+      <section className="rounded-3xl bg-brand-900 px-5 py-7 text-white sm:px-12 sm:py-16">
+        <div className="max-w-2xl">
           {slots !== null && slots > 0 ? (
-            <p className="mb-3 inline-flex items-center gap-1.5 rounded-full bg-white px-3 py-1.5 text-xs font-semibold text-brand-900 shadow-sm sm:text-sm">
-              <BadgeCheck className="size-4 text-brand-600" aria-hidden />
-              {slots} of {membership.freeSlotLimit} free lifetime spots left
-            </p>
+            <p className="mb-3 text-xs font-medium text-brand-100 sm:text-sm">{slots} of {membership.freeSlotLimit} free lifetime seller spots left</p>
           ) : null}
-          <h1 className="text-[34px] font-semibold leading-[1.08] text-brand-950 sm:text-6xl">
-            Buy &amp; sell with <span className="italic text-brand-700">fellow ABSU</span> students.
-          </h1>
-          <p className="mt-3 max-w-lg text-[15px] leading-relaxed text-stone-700 sm:text-lg">
-            The campus marketplace made for Uturu. Find affordable deals close to you, or turn what you have into cash.
+          <h1 className="text-[30px] font-bold leading-[1.12] sm:text-5xl">Buy &amp; sell with fellow ABSU students.</h1>
+          <p className="mt-3 max-w-lg text-sm leading-relaxed text-brand-100 sm:text-lg">
+            The campus marketplace made for Uturu. Find deals close to you, a place to stay, or turn what you have into cash.
           </p>
-          <SearchBox id="hero-search" className="mt-5 max-w-xl" />
-          <div className="mt-4 grid grid-cols-2 gap-2.5 sm:flex sm:gap-3">
-            <LinkButton href="/marketplace" size="lg">Shop now</LinkButton>
-            <LinkButton href="/seller/apply" size="lg" variant="outline" className="bg-white">Start selling</LinkButton>
+          <div className="mt-5 flex flex-wrap gap-3">
+            <Link href="/marketplace" className="inline-flex h-12 items-center rounded-full bg-white px-6 text-sm font-bold text-[#0f3427]">Shop now →</Link>
+            <Link href="/seller/apply" className="inline-flex h-12 items-center rounded-full border border-white/50 px-6 text-sm font-bold text-white">Start selling</Link>
           </div>
         </div>
       </section>
 
-      <section aria-labelledby="accommodation-heading" className="relative overflow-hidden rounded-3xl border border-brand-900/10 bg-[#173b32] px-5 py-6 text-white shadow-sm sm:px-9 sm:py-9">
-        <div aria-hidden className="absolute -right-12 -top-16 size-56 rounded-full bg-emerald-200/10 blur-3xl sm:size-72" />
-        <div aria-hidden className="absolute -bottom-20 left-1/3 size-48 rounded-full bg-amber-300/10 blur-3xl" />
-        <div className="relative grid gap-7 lg:grid-cols-[1.1fr_0.9fr] lg:items-center">
-          <div>
-            <p className="mb-3 inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/10 px-3 py-1.5 text-xs font-semibold tracking-wide text-emerald-50">
-              <Home className="size-4" aria-hidden /> NEW ON ABSU TRADE
+      {categories.length > 0 ? (
+        <section aria-labelledby="cat-heading">
+          <SectionHeading id="cat-heading" title="Shop by category" />
+          <CategoryCircles categories={categories} />
+        </section>
+      ) : null}
+
+      <section aria-labelledby="latest-heading">
+        <SectionHeading id="latest-heading" title="Fresh on campus" href="/marketplace" />
+        {products.length > 0 ? (
+          <ProductRow products={products} />
+        ) : (
+          <div className="rounded-2xl border border-dashed border-stone-300 bg-white px-6 py-10 text-center">
+            <p className="font-semibold">Nothing listed yet</p>
+            <p className="mx-auto mt-1 max-w-md text-sm text-stone-600">
+              Be one of the first sellers on ABSU Trade. Apply in minutes and list your first product.
             </p>
-            <h2 id="accommodation-heading" className="max-w-xl text-3xl font-semibold leading-tight sm:text-4xl">
-              Your next place to stay starts <span className="text-amber-200">right here.</span>
-            </h2>
-            <p className="mt-3 max-w-xl text-sm leading-7 text-emerald-50/85 sm:text-base">
-              Find rooms, lodges, apartments and bed spaces around ABSU campuses. Compare rent, explore photos
-              and contact the advertiser directly.
-            </p>
-            <div className="mt-5 flex flex-col gap-3 min-[420px]:flex-row">
-              <LinkButton href="/accommodation" size="lg" className="bg-amber-300 text-brand-950 hover:bg-amber-200">
-                Find accommodation <ArrowRight className="ml-2 size-4" aria-hidden />
-              </LinkButton>
-              <Link href="/accommodation/new" className="inline-flex min-h-11 items-center justify-center rounded-xl border border-white/30 px-5 text-sm font-semibold text-white transition hover:bg-white/10">
-                Post a property
-              </Link>
-            </div>
-            <p className="mt-3 text-xs text-emerald-50/65">
-              Available across Uturu, Aba and Umuahia.
-            </p>
+            <LinkButton href="/seller/apply" className="mt-5">Become a seller</LinkButton>
           </div>
-          <div className="grid grid-cols-2 gap-3">
-            {[
-              { icon: Building2, title: "Lodges & apartments", detail: "Browse full properties" },
-              { icon: BedDouble, title: "Rooms & bed spaces", detail: "Find a space that fits" },
-              { icon: Home, title: "Roommate requests", detail: "Find someone to share with" },
-              { icon: MapPin, title: "Campus locations", detail: "Explore nearby areas" },
-            ].map((item) => (
-              <div key={item.title} className="rounded-2xl border border-white/15 bg-white/[0.07] p-3.5 sm:p-4">
-                <item.icon className="mb-3 size-5 text-amber-200" aria-hidden />
-                <h3 className="text-sm font-semibold leading-snug text-white">{item.title}</h3>
-                <p className="mt-1 text-xs leading-relaxed text-emerald-50/65">{item.detail}</p>
+        )}
+      </section>
+
+      <section aria-labelledby="stay-heading">
+        <SectionHeading id="stay-heading" title="Find a place to stay" href="/accommodation" />
+        {lodges.length > 0 ? (
+          <AccommodationGrid listings={lodges} />
+        ) : (
+          <div className="rounded-2xl bg-white px-6 py-8 text-center">
+            <p className="font-semibold">Rooms, lodges and bed spaces</p>
+            <p className="mx-auto mt-1 max-w-md text-sm text-stone-600">No property is listed yet. Have a room or need a roommate around Uturu, Aba or Umuahia?</p>
+            <LinkButton href="/accommodation/new" className="mt-4">Post accommodation</LinkButton>
+          </div>
+        )}
+      </section>
+
+      <RecentlyViewed />
+
+      <section aria-labelledby="how-heading">
+        <SectionHeading id="how-heading" title="How it works" />
+        <ol className="grid gap-3 md:grid-cols-3 md:gap-4">
+          {steps.map((s, i) => (
+            <li key={s.title} className="flex items-start gap-4 rounded-2xl bg-white p-4 md:block md:p-6">
+              <span className="grid size-12 shrink-0 place-items-center rounded-full bg-stone-100 text-brand-900">
+                <s.icon className="size-5" aria-hidden />
+              </span>
+              <div>
+                <h3 className="font-sans text-base font-bold text-stone-900 md:mt-4">{i + 1}. {s.title}</h3>
+                <p className="mt-1 text-sm leading-relaxed text-stone-600">{s.text}</p>
               </div>
-            ))}
-          </div>
-        </div>
-        <p className="relative mt-6 border-t border-white/15 pt-4 text-xs leading-relaxed text-emerald-50/65">
-          Safety first: inspect the property and confirm the advertiser has authority to rent it before making any payment.
+            </li>
+          ))}
+        </ol>
+        <p className="mt-4 flex items-center justify-center gap-2 text-center text-xs text-stone-500">
+          <ShieldCheck className="size-4 text-brand-600" aria-hidden /> Meet on campus, inspect the item, then pay the seller in person.
         </p>
       </section>
 
       <section className="max-w-3xl">
-        <details className="group rounded-2xl border border-stone-200 bg-white px-4 py-3 shadow-sm sm:px-5">
+        <details className="group rounded-2xl bg-white px-4 py-3 sm:px-5">
           <summary className="flex cursor-pointer list-none items-center justify-between gap-3 text-sm font-semibold text-brand-900 marker:hidden [&::-webkit-details-marker]:hidden">
             <span>About ABSU Trade</span>
             <span aria-hidden className="grid size-7 shrink-0 place-items-center rounded-full bg-sage text-brand-900 transition-transform group-open:rotate-180">
@@ -146,50 +149,6 @@ export default async function HomePage() {
         </details>
       </section>
 
-      {categories.length > 0 ? (
-        <section aria-labelledby="cat-heading">
-          <SectionHeading id="cat-heading" title="Shop by category" />
-          <CategoryCircles categories={categories} />
-        </section>
-      ) : null}
-
-      <section aria-labelledby="latest-heading">
-        <SectionHeading id="latest-heading" title="Fresh on campus" href="/marketplace" />
-        {products.length > 0 ? (
-          <ProductRow products={products} />
-        ) : (
-          <div className="rounded-2xl border border-dashed border-stone-300 bg-white px-6 py-10 text-center">
-            <p className="font-semibold">Nothing listed yet</p>
-            <p className="mx-auto mt-1 max-w-md text-sm text-stone-600">
-              Be one of the first sellers on ABSU Trade. Apply in minutes and list your first product.
-            </p>
-            <LinkButton href="/seller/apply" className="mt-5">Become a seller</LinkButton>
-          </div>
-        )}
-      </section>
-
-      <StudentListingsSlider />
-      <RecentlyViewed />
-
-      <section aria-labelledby="how-heading">
-        <SectionHeading id="how-heading" title="How it works" />
-        <ol className="grid gap-3 md:grid-cols-3 md:gap-4">
-          {steps.map((s, i) => (
-            <li key={s.title} className="flex items-start gap-4 rounded-2xl bg-white p-4 shadow-sm ring-1 ring-stone-200 md:block md:p-6">
-              <span className="grid size-12 shrink-0 place-items-center rounded-full bg-sage text-brand-800">
-                <s.icon className="size-5" aria-hidden />
-              </span>
-              <div>
-                <h3 className="font-sans text-base font-bold text-stone-900 md:mt-4">{i + 1}. {s.title}</h3>
-                <p className="mt-1 text-sm leading-relaxed text-stone-600">{s.text}</p>
-              </div>
-            </li>
-          ))}
-        </ol>
-        <p className="mt-4 flex items-center justify-center gap-2 text-center text-xs text-stone-500">
-          <ShieldCheck className="size-4 text-brand-600" aria-hidden /> Meet on campus, inspect the item, then pay the seller in person.
-        </p>
-      </section>
     </div>
   );
 }

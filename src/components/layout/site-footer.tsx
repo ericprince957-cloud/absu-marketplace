@@ -15,6 +15,7 @@ const columns = [
     title: "Shop",
     links: [
       { href: "/marketplace", label: "All products" },
+      { href: "/accommodation", label: "Accommodation" },
       { href: "/search", label: "Search" },
       { href: "/dashboard/saved", label: "Saved items" },
       { href: "/dashboard/orders", label: "My orders" },
@@ -43,7 +44,7 @@ export function SiteFooter() {
   return (
     <footer className="mt-14">
       <div className="mx-auto max-w-6xl px-4 sm:px-6">
-        <ul className="grid grid-cols-2 gap-3 rounded-3xl bg-white p-4 shadow-sm ring-1 ring-stone-200 sm:p-6 md:grid-cols-4">
+        <ul className="grid grid-cols-2 gap-3 rounded-3xl bg-white p-4 sm:p-6 md:grid-cols-4">
           {trust.map(({ Icon, title, text }) => (
             <li key={title} className="flex items-center gap-3">
               <span className="grid size-11 shrink-0 place-items-center rounded-full bg-brand-50 text-brand-900">

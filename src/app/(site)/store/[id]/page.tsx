@@ -35,8 +35,8 @@ export default async function StorefrontPage({ params }: { params: Params }) {
       <Link href="/marketplace" className="inline-flex min-h-10 items-center gap-2 text-sm font-semibold text-stone-600 hover:text-stone-950">
         <ArrowLeft className="size-4" /> Back to marketplace
       </Link>
-      <section className="overflow-hidden rounded-[1.75rem] border border-stone-200 bg-white">
-        <div className="h-24 bg-[#171717] sm:h-32" />
+      <section className="overflow-hidden rounded-3xl bg-white">
+        <div className="h-24 bg-brand-900 sm:h-32" />
         <div className="px-5 pb-6 sm:px-8">
           <div className="-mt-10 flex flex-col gap-4 sm:-mt-12 sm:flex-row sm:items-end">
             <div className="grid size-20 shrink-0 place-items-center rounded-[1.5rem] border-4 border-white bg-stone-100 font-display text-2xl font-extrabold text-stone-800 shadow-sm sm:size-24">

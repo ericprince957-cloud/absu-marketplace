@@ -43,7 +43,7 @@ export function PwaInstallPrompt() {
   if (installed || (!promptEvent && !ios)) return null;
   return (
     <>
-      <button type="button" onClick={install} className="fixed bottom-24 right-4 z-[70] inline-flex min-h-11 items-center gap-2 rounded-full border border-[#e5c65e] bg-neutral-950 px-4 text-sm font-bold text-[#e5c65e] shadow-xl transition hover:bg-neutral-800 sm:bottom-6 sm:right-6">
+      <button type="button" onClick={install} className="fixed bottom-24 right-4 z-[70] inline-flex min-h-11 items-center gap-2 rounded-full bg-brand-900 px-4 text-sm font-bold text-white shadow-lg transition hover:bg-brand-800 sm:bottom-6 sm:right-6">
         <Download className="size-4" /> Install app
       </button>
       {showIosHelp ? (

@@ -17,7 +17,7 @@ const variants: Record<Variant, string> = {
 const sizes: Record<Size, string> = {
   sm: "h-10 px-3.5 text-sm",
   md: "h-11 px-5 text-sm",
-  lg: "h-12 px-6 text-base",
+  lg: "h-13 px-6 text-base",
 };
 
 export function buttonStyles({
@@ -26,7 +26,7 @@ export function buttonStyles({
   className,
 }: { variant?: Variant; size?: Size; className?: string } = {}) {
   return cn(
-    "inline-flex items-center justify-center gap-2 rounded-xl font-semibold transition active:scale-[0.98]",
+    "inline-flex items-center justify-center gap-2 rounded-full font-semibold transition active:scale-[0.98]",
     "disabled:pointer-events-none disabled:opacity-50 whitespace-nowrap",
     variants[variant],
     sizes[size],
