@@ -14,7 +14,7 @@ import { createClient } from "@/lib/supabase/server";
 import { formatNaira } from "@/lib/utils";
 
 const steps = [
-  { icon: UserPlus, title: "Create your account", text: "Sign up and verify your email. The first 50 students get free membership for life." },
+  { icon: UserPlus, title: "Create your account", text: "Sign up and verify your email. The first 50 approved sellers get free membership for life." },
   { icon: Search, title: "Find what you need", text: "Textbooks, gadgets, fashion, food and services from students on campus." },
   { icon: Store, title: "Sell your own things", text: "Apply to become a seller, add photos and a price, and start getting orders." },
 ];
