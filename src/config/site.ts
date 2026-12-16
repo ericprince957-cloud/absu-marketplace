@@ -15,8 +15,8 @@ export const membership = {
   /** The first N approved sellers get lifetime-free seller access. Buyers never use these slots. */
   freeSlotLimit: 50,
   /** Monthly price in naira (display) and kobo (what Paystack charges). */
-  priceNaira: 1500,
-  priceKobo: 150_000,
+  priceNaira: 850,
+  priceKobo: 85_000,
   /** Each successful payment extends access by this many days. */
   periodDays: 30,
   /** Paid members may renew during the last N days before expiry (prevents accidental double payment). */

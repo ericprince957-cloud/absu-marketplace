@@ -16,7 +16,7 @@ Source: "ABSU trade redesign" PDF (18 screens). Rebuild all screens to this spec
 4. Product detail — image, ₦ price, condition/location badges, approved-seller card, safety notice, report link, sticky Ask seller / Order item.
 5. Lodges — Accommodation header + Post, filter chips, rent cards.
 6. Lodge detail — ₦rent/period, meta line, description, facilities, escrow disclaimer, sticky Call / WhatsApp.
-7. Seller landing — 50 free lifetime spots (11 left), ₦1,500 / 30 days after, Paystack disclaimer, 3 steps, Apply.
+7. Seller landing — 50 free lifetime spots (11 left), ₦850 / 30 days after, Paystack disclaimer, 3 steps, Apply.
 8. My store — membership, + List a product, listings (edit), accommodation (pending / Mark occupied / Renew), analytics planned.
 9. Post accommodation — full form, submissions pending until admin approval; agents must be approved sellers.
 10. My orders — status badges, Request an item form.

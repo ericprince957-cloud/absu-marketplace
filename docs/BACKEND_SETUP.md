@@ -29,7 +29,7 @@ The live backend has these 15 public tables:
 14. `notifications`
 15. `support_messages`
 
-RLS is enabled on all 15 tables. The project also has the `product-images` storage bucket, the `seller_public` view, membership/payment/order/seller/admin RPCs, and auth triggers. The configured membership is NGN 1,500 (150,000 kobo) for 30 days, with 50 lifetime free allocations assigned after email verification.
+RLS is enabled on all 15 tables. The project also has the `product-images` storage bucket, the `seller_public` view, membership/payment/order/seller/admin RPCs, and auth triggers. The configured membership is NGN 850 (150,000 kobo) for 30 days, with 50 lifetime free allocations assigned after email verification.
 
 Seven active categories were seeded: Textbooks and Notes, Electronics, Phones and Accessories, Fashion, Food and Snacks, Hostel Essentials, and Services. The app settings contain the free-slot limit, membership price, duration and currency. No fake users, products, orders or payments were seeded.
 

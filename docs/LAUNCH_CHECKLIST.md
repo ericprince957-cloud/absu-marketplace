@@ -49,7 +49,7 @@ Use this checklist as the release gate. Do not announce a public launch until ev
 - [ ] Redeploy after adding the environment variable.
 - [ ] Use a test account that is eligible for paid membership (do not charge a free lifetime member).
 - [ ] Start checkout and complete a Paystack test transaction.
-- [ ] Confirm Paystack reports the correct NGN 1,500 amount.
+- [ ] Confirm Paystack reports the correct NGN 850 amount.
 - [ ] Confirm the app verifies the transaction server-to-server and activates 30 days of membership.
 - [ ] Resend the same webhook and confirm the membership is not extended a second time.
 - [ ] Test an abandoned checkout and confirm it grants no access.
@@ -62,7 +62,7 @@ Use this checklist as the release gate. Do not announce a public launch until ev
 - [ ] Replace the Paystack test secret with the live secret in Vercel Sensitive environment variables.
 - [ ] Confirm the production webhook URL in Paystack.
 - [ ] Redeploy and verify the production deployment is healthy.
-- [ ] Make one controlled real NGN 1,500 payment and reconcile it in Paystack and the app.
+- [ ] Make one controlled real NGN 850 payment and reconcile it in Paystack and the app.
 - [ ] Confirm support contact details and a person is ready to handle payment reconciliation and user reports.
 - [ ] Announce the marketplace to students only after the full student-to-seller-to-order journey has passed.
 

@@ -1,6 +1,6 @@
 # Paystack payment flow
 
-Seller access is NGN 1,500 per 30 days for approved sellers outside the first 50. Buyers never pay, and lifetime-free founding sellers never see a pay button.
+Seller access is NGN 850 per 30 days for approved sellers outside the first 50. Buyers never pay, and lifetime-free founding sellers never see a pay button.
 
 ## The only thing you must add
 
@@ -44,7 +44,7 @@ Both the callback and the webhook call `processMembershipPayment()` in `src/lib/
 
 | Risk | Defence |
 | --- | --- |
-| User edits the price in the browser | The browser never sends a price. The server sets 150000 kobo and the database function re-checks it. |
+| User edits the price in the browser | The browser never sends a price. The server sets 85000 kobo and the database function re-checks it. |
 | User "returns" from checkout without paying | The callback grants nothing by itself. It asks Paystack's server for the real status. |
 | Fake webhook | HMAC-SHA512 of the **raw body** with the secret key, constant-time compared. Bad or missing signature = 401, nothing processed. |
 | Same payment processed twice (callback + webhook, or retries) | `apply_membership_payment` is idempotent per `reference` (row lock + `status = success` check). Second call returns `duplicate`. |

@@ -65,7 +65,7 @@ The following entries were read from the production migration ledger. "Ledger on
 4. For the delivery-address migration, compare the file against `pg_get_functiondef`, `information_schema.columns`, and constraints before deciding whether its version should be marked applied.
 5. Apply Phase 0 as a new additive migration only after backup confirmation. Its migration version must be `20261125110000`, matching the file name, and the production ledger must be checked immediately afterwards.
 6. Restore a canonical, complete migration history in the repository in a separate reviewed PR. Reconstruct missing historical files from audited production definitions or retain clearly labelled archival SQL; never invent SQL from migration names.
-7. Keep the first-50-free-sellers rule and NGN 1,500 / 30-day price unchanged.
+7. Keep the first-50-free-sellers rule and NGN 850 / 30-day price unchanged.
 
 ## Operational caution
 

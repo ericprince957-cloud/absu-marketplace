@@ -101,7 +101,7 @@ Admin access must be controlled through secure server-side role checks. Never us
 The membership model is:
 
 - First 50 eligible registered users: permanently free.
-- After the first 50: ₦1,500 per month.
+- After the first 50: ₦850 per month.
 - Paystack handles paid membership transactions.
 
 Important:

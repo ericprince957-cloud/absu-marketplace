@@ -6,6 +6,8 @@ import { PageHeader, TableWrap, Td, Th } from "@/components/ui/card";
 import { getMembership, getRoles, requireUser } from "@/lib/auth";
 import { getFreeSlotsRemaining } from "@/lib/data/membership";
 import { listMyPayments } from "@/lib/data/payments";
+import { processMembershipPayment } from "@/lib/paystack/process";
+import { isPaystackConfigured } from "@/lib/paystack/client";
 import { first, formatDateTime, formatNaira, koboToNaira } from "@/lib/utils";
 
 export const metadata: Metadata = { title: "Membership" };
@@ -25,6 +27,13 @@ export default async function MembershipPage({ searchParams }: { searchParams: P
   if (!roles.includes("seller")) redirect("/seller/apply");
   const flag = first((await searchParams).payment);
   const banner = flag ? banners[flag] : undefined;
+
+  // Self-heal without a webhook: if a payment is still "pending" (e.g. the tab was closed
+  // right after paying), ask Paystack's server about it now. Verified + idempotent.
+  if (isPaystackConfigured()) {
+    const stuck = (await listMyPayments(user.id)).filter((p) => p.status === "pending").slice(0, 3);
+    await Promise.all(stuck.map((p) => processMembershipPayment(p.reference).catch(() => null)));
+  }
 
   const [info, slots, payments] = await Promise.all([getMembership(user.id), getFreeSlotsRemaining(), listMyPayments(user.id)]);
 

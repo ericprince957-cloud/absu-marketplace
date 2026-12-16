@@ -66,8 +66,8 @@ begin
   if free_limit is distinct from 50 then
     raise exception 'free_slot_limit expected 50, found %', free_limit;
   end if;
-  if price_kobo is distinct from 150000 then
-    raise exception 'membership_price_kobo expected 150000, found %', price_kobo;
+  if price_kobo is distinct from 85000 then
+    raise exception 'membership_price_kobo expected 85000, found %', price_kobo;
   end if;
   if period_days is distinct from 30 then
     raise exception 'membership_period_days expected 30, found %', period_days;

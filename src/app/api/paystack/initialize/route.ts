@@ -74,7 +74,7 @@ export async function POST(request: NextRequest) {
       cancelUrl: `${siteUrl}/dashboard/membership?payment=cancelled`,
       userId: user.id,
     });
-    return json({ authorization_url: init.authorization_url, reference });
+    return json({ authorization_url: init.authorization_url, access_code: init.access_code, reference });
   } catch (err) {
     console.error("[paystack] initialize failed:", err instanceof Error ? err.message : err);
     return json({ error: "Paystack is unavailable right now. Please try again in a moment." }, 502);

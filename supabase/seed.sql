@@ -5,7 +5,7 @@
 insert into public.app_settings (key, value)
 values
   ('free_slot_limit', '50'::jsonb),
-  ('membership_price_kobo', '150000'::jsonb),
+  ('membership_price_kobo', '85000'::jsonb),
   ('membership_period_days', '30'::jsonb),
   ('currency', '"NGN"'::jsonb)
 on conflict (key) do update

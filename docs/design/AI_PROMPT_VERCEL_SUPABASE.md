@@ -28,7 +28,7 @@ Build/redo each route to match exactly, keeping all existing data fetching:
 4. `/listing/[id]`: large image, title, naira price, condition + location badges, seller card (avatar, "Approved seller", View store), safety notice, "Report this listing", sticky CTA bar: Ask seller / Order item (writes an order row, pay-in-person default).
 5. `/lodges`: Accommodation header + "+ Post", filter chips (campus, type, max budget, payment period), grid of approved accommodations with rent/period.
 6. `/lodges/[id]`: photo, title, rent/period, meta line (type - neighbourhood - spaces - available date - expiry), description, facility badges, escrow disclaimer, Report, sticky Call / WhatsApp bar.
-7. Seller landing — "Sell to your campus": stats (spots left / naira 1,500 per 30 days), Paystack disclaimer, 3-step how-it-works, Apply button (Paystack checkout after approval).
+7. Seller landing — "Sell to your campus": stats (spots left / naira 850 per 30 days), Paystack disclaimer, 3-step how-it-works, Apply button (Paystack checkout after approval).
 8. Dashboard — "My store": membership status, + List a product, My listings (edit), My accommodation (pending badge, Mark occupied, Renew), note that analytics are planned.
 9. Post accommodation form: title, type (Single room/Bed space/Full lodge), campus (ABSU Uturu), neighbourhood, rent, payment period, facilities, spaces. Creates a row with status pending. Agents must be approved sellers (enforce in RLS + route guard).
 10. My orders: status badges + "Request an item" form (writes an item request).
