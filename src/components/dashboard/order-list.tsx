@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { updateOrderStatus } from "@/app/dashboard/actions";
+import { OrderTracker } from "@/components/dashboard/order-tracker";
 import { Card } from "@/components/ui/card";
 import { StatusBadge } from "@/components/ui/feedback";
 import { SubmitButton } from "@/components/ui/submit-button";
@@ -33,6 +34,8 @@ export function OrderList({ orders, as }: { orders: Order[]; as: "buyer" | "sell
               <StatusBadge status={o.status} />
             </div>
 
+            <OrderTracker status={o.status} />
+
             <ul className="divide-y divide-stone-100 rounded-xl border border-stone-100">
               {(o.order_items ?? []).map((it) => (
                 <li key={it.id} className="flex items-center justify-between gap-3 px-3.5 py-2.5 text-sm">
@@ -52,7 +55,10 @@ export function OrderList({ orders, as }: { orders: Order[]; as: "buyer" | "sell
             {o.delivery_address ? <p className="rounded-xl bg-stone-50 p-3 text-sm text-stone-700"><span className="font-medium">Delivery / pickup address:</span> {o.delivery_address}</p> : null}\n            {o.note ? <p className="rounded-xl bg-stone-50 p-3 text-sm text-stone-700"><span className="font-medium">Note:</span> {o.note}</p> : null}
 
             <div className="flex flex-wrap items-center justify-between gap-3">
-              <p className="font-display text-lg font-bold">Total {formatNaira(o.total)}</p>
+              <div>
+                <p className="font-display text-lg font-bold">Total {formatNaira(o.total)}</p>
+                {as === "buyer" ? <Link href={`/dashboard/orders/${o.id}`} className="text-sm font-medium text-brand-700 hover:underline">Track order →</Link> : null}
+              </div>
               <div className="flex flex-wrap gap-2">
                 {as === "buyer" && o.status === "pending" ? <StatusForm orderId={o.id} status="cancelled" label="Cancel order" variant="outline" /> : null}
                 {as === "seller" && o.status === "pending" ? (
