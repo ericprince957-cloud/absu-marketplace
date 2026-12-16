@@ -15,7 +15,7 @@ Source of truth for business rules: `src/config/site.ts` (frontend) and `app_set
 | Free lifetime slots | First **50 approved sellers**, in approval order. Buyers and ordinary registrations never consume slots. Never charged, never expires. |
 | When assigned | Atomically inside `review_seller_application` immediately after an admin approves the seller. Never on registration or email verification. |
 | Atomicity | Assignment runs under a transaction-level advisory lock; `free_slot_number` is UNIQUE with CHECK 1..50. 60 simultaneous seller approvals must still yield exactly 50 free rows. |
-| Paid membership | **NGN 1,500 (150000 kobo) = 30 days.** Each successful payment extends `paid_until` by 30 days from `max(now, current paid_until)`. |
+| Paid membership | **NGN 850 (85000 kobo) = 30 days.** Each successful payment extends `paid_until` by 30 days from `max(now, current paid_until)`. |
 | Renewal model | **Manual renewal.** The seller pays again (allowed in the last 7 days before expiry, or after expiry). There is no card-on-file auto-debit in v1. |
 | What seller access unlocks | Creating/editing product listings and uploading photos. Buyers browse, search, contact sellers and buy for free, including guest WhatsApp checkout. |
 | Item payments | Not handled by the platform. Buyer pays seller in person. Orders are requests. |
@@ -32,7 +32,7 @@ Table `app_settings(key text primary key, value jsonb not null)` seeded with:
 | key | value |
 | --- | --- |
 | `free_slot_limit` | `50` |
-| `membership_price_kobo` | `150000` |
+| `membership_price_kobo` | `85000` |
 | `membership_period_days` | `30` |
 | `currency` | `"NGN"` |
 
@@ -199,7 +199,7 @@ Moving to `cancelled` restores the item quantities to the product (only if the o
 ### Seller, moderation, admin
 **`get_seller_contact(p_product_id uuid) returns table(whatsapp text, phone text, full_name text)`** : `anon`, `authenticated`. Returns only the seller's WhatsApp number (phone output is NULL) and display name for an approved product whose seller is not suspended. This is intentionally public so buyers can contact sellers without accounts or fees. Never exposes email.
 
-**`review_seller_application(p_application_id uuid, p_approve boolean, p_note text) returns void`**  : `is_admin()` else `forbidden`. Only `pending` applications. Updates status, `admin_note`, `reviewed_by/at`. On approve: insert the `seller` role and call `claim_free_slot` in the same transaction. The first 50 approved sellers get lifetime-free access; later sellers pay NGN 1,500 per 30 days. Notify the applicant with the correct seller-access status.
+**`review_seller_application(p_application_id uuid, p_approve boolean, p_note text) returns void`**  : `is_admin()` else `forbidden`. Only `pending` applications. Updates status, `admin_note`, `reviewed_by/at`. On approve: insert the `seller` role and call `claim_free_slot` in the same transaction. The first 50 approved sellers get lifetime-free access; later sellers pay NGN 850 per 30 days. Notify the applicant with the correct seller-access status.
 
 **`moderate_product(p_product_id uuid, p_status text, p_note text) returns void`**  : `is_admin()`. `p_status` in `approved | rejected | archived`. Rejecting requires a non-empty note (`note_required`). Stores `moderation_note`. Notifies the seller (link `/seller/products`).
 

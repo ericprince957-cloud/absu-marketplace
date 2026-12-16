@@ -14,7 +14,7 @@ const tx = (over: Record<string, unknown> = {}) => ({
   id: 99,
   status: "success",
   reference: REF,
-  amount: 150000,
+  amount: 85000,
   currency: "NGN",
   paid_at: "2026-11-18T10:00:00Z",
   metadata: { user_id: "u1" },
@@ -34,7 +34,7 @@ describe("processMembershipPayment", () => {
     expect(await processMembershipPayment(REF)).toBe("applied");
     expect(rpc).toHaveBeenCalledWith(
       "apply_membership_payment",
-      expect.objectContaining({ p_reference: REF, p_amount_kobo: 150000, p_currency: "NGN", p_metadata_user_id: "u1" }),
+      expect.objectContaining({ p_reference: REF, p_amount_kobo: 85000, p_currency: "NGN", p_metadata_user_id: "u1" }),
     );
   });
 

@@ -31,7 +31,7 @@ const tx = (over: Partial<PaystackTransaction> = {}): PaystackTransaction => ({
   id: 1,
   status: "success",
   reference: "ABSU-x",
-  amount: 150000,
+  amount: 85000,
   currency: "NGN",
   ...over,
 });

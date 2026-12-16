@@ -8,7 +8,7 @@ import { formatNaira } from "@/lib/utils";
 
 export const metadata: Metadata = {
   title: "Seller pricing",
-  description: "Buyers use ABSU Marketplace for free. The first 50 approved sellers get lifetime-free access; other sellers pay ₦1,500 every 30 days.",
+  description: "Buyers use ABSU Marketplace for free. The first 50 approved sellers get lifetime-free access; other sellers pay ₦850 every 30 days.",
 };
 
 const faqs = [
