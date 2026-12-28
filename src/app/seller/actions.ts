@@ -133,6 +133,11 @@ export async function saveProduct(id: string | null, formData: FormData): Promis
   const parsed = productSchema.safeParse(formToObject(formData));
   if (!parsed.success) return validationFailure(parsed.error);
   const d = parsed.data;
+  const publicListingText = [d.title, d.description, d.location ?? "", d.hostel_name ?? ""].join(" ");
+  const publicDigits = publicListingText.replace(/\D/g, "");
+  if (publicDigits.length >= 10 || /[\w.+-]+@[\w.-]+\.[A-Za-z]{2,}/.test(publicListingText) || /(https?:\/\/|www\.|wa\.me|whatsapp|telegram|call me|text me|dm me|contact me)/i.test(publicListingText)) {
+    return fail("Keep personal phone numbers, email addresses, WhatsApp and external contact links out of public product listings. ABSU Trade keeps seller contact details private.");
+  }
 
   const fields = {
     title: d.title,
