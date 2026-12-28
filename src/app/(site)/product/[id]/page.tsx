@@ -141,15 +141,15 @@ export default async function ProductPage({ params }: { params: Params }) {
               <Badge tone={product.quantity > 0 ? "neutral" : "red"}>
                 {product.quantity > 0 ? `${product.quantity} in stock` : "Sold out"}
               </Badge>
-              {product.campus_area ? <Badge tone="neutral">{product.campus_area}</Badge> : null}
+              {product.campus_area ? <Badge tone="neutral">{sanitizePublicListingText(product.campus_area)}</Badge> : null}
               {publicHostelName ? <Badge tone="neutral">{publicHostelName}</Badge> : null}
               {publicLocation ? (
                 <span className="inline-flex items-center gap-1 rounded-full bg-stone-100 px-3 py-1.5 text-xs font-medium text-stone-600">
-                  <MapPin className="size-3.5" aria-hidden /> {product.location}
+                  <MapPin className="size-3.5" aria-hidden /> {publicLocation}
                 </span>
               ) : null}
             </div>
-            {product.course_code ? <p className="mt-3 text-sm font-semibold text-brand-800">{product.course_code} · {product.academic_department} · {product.academic_level}</p> : null}
+            {product.course_code ? <p className="mt-3 text-sm font-semibold text-brand-800">{sanitizePublicListingText(product.course_code)} · {sanitizePublicListingText(product.academic_department)} · {sanitizePublicListingText(product.academic_level)}</p> : null}
             <p className="mt-3 text-xs text-stone-500">Listed {formatDate(product.created_at)}</p>
           </div>
 
