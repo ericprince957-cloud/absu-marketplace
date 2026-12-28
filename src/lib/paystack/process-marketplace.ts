@@ -47,6 +47,31 @@ export async function processMarketplacePayment(reference: string, expectedUserI
     return "pending";
   }
 
+  const { data: payout } = await admin.from("seller_payout_accounts")
+    .select("paystack_subaccount_code")
+    .eq("user_id", payment.seller_id).maybeSingle();
+  if (!payout?.paystack_subaccount_code) return "rejected";
+
+  const expectedCommission = Math.round(Number(payment.product_subtotal_kobo) * 0.10);
+  const expectedSellerShare = Number(payment.product_subtotal_kobo) - expectedCommission;
+  if (tx.subaccount?.subaccount_code && tx.subaccount.subaccount_code !== payout.paystack_subaccount_code) {
+    console.error("[marketplace] Paystack subaccount mismatch:", reference);
+    return "rejected";
+  }
+  if (tx.subaccount?.percentage_charge !== undefined && Number(tx.subaccount.percentage_charge) !== 10) {
+    console.error("[marketplace] Paystack platform percentage mismatch:", reference);
+    return "rejected";
+  }
+  if (tx.fees_split?.subaccount !== undefined && Number(tx.fees_split.subaccount) !== expectedSellerShare) {
+    console.error("[marketplace] Paystack seller split amount mismatch:", reference);
+    return "rejected";
+  }
+  if (tx.fees_split?.integration !== undefined && tx.fees_split?.paystack !== undefined &&
+      Number(tx.fees_split.integration) + Number(tx.fees_split.paystack) !== expectedCommission) {
+    console.error("[marketplace] Paystack platform split / fee mismatch:", reference);
+    return "rejected";
+  }
+
   const metadataUserId = tx.metadata?.user_id ?? null;
   const metadataOrderId = tx.metadata?.order_id ?? null;
   if (tx.amount !== payment.amount_kobo || tx.currency !== "NGN" ||
@@ -64,7 +89,7 @@ export async function processMarketplacePayment(reference: string, expectedUserI
     p_paid_at: tx.paid_at ?? new Date().toISOString(),
     p_metadata_user_id: metadataUserId,
     p_metadata_order_id: metadataOrderId,
-    p_paystack_fee_kobo: Number(tx.fees ?? 0),
+    p_paystack_fee_kobo: Number(tx.fees_split?.paystack ?? tx.fees ?? 0),
     p_raw: tx,
   });
   if (error) {

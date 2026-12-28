@@ -9,6 +9,8 @@ export interface PaystackTransaction {
   currency: string;
   paid_at?: string | null;
   fees?: number | null;
+  subaccount?: { subaccount_code?: string; percentage_charge?: number } | null;
+  fees_split?: { paystack?: number; integration?: number; subaccount?: number } | null;
   metadata?: { user_id?: string; purpose?: string; order_id?: string } | null;
 }
 
