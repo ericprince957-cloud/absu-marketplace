@@ -1,12 +1,14 @@
 import type { Metadata } from "next";
-import { createClient } from "@/lib/supabase/server";
+import { createAdminClient } from "@/lib/supabase/admin";
+import { requireAdmin } from "@/lib/auth";
 import { formatNaira } from "@/lib/utils";
 import { moderateAccommodation } from "./actions";
 
 export const metadata: Metadata = { title: "Accommodation moderation" };
 
 export default async function AdminAccommodationsPage() {
-  const supabase = await createClient();
+  await requireAdmin();
+  const supabase = createAdminClient();
   const { data, error } = await supabase.from("accommodation_listings").select("id,title,description,campus,neighbourhood,listing_type,rent_amount,payment_period,contact_phone,created_at,spaces").eq("status", "pending").order("created_at", { ascending: true });
   if (error) console.error("[admin] pending accommodation query failed:", error.message);
   const items = data ?? [];
