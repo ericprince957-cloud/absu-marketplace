@@ -15,6 +15,7 @@ import { LinkButton } from "@/components/ui/button";
 import { getRoles, getUser } from "@/lib/auth";
 import { getProduct, getSavedProductIds } from "@/lib/data/products";
 import { formatDate, formatNaira, publicImageUrl } from "@/lib/utils";
+import { createAdminClient } from "@/lib/supabase/admin";
 
 type Params = Promise<{ id: string }>;
 
@@ -51,6 +52,9 @@ export default async function ProductPage({ params }: { params: Params }) {
   const user = await getUser();
   const roles = user ? await getRoles(user.id) : [];
   const saved = user ? (await getSavedProductIds(user.id, [product.id])).has(product.id) : false;
+  const admin = createAdminClient();
+  const { data: payoutAccount } = await admin.from("seller_payout_accounts").select("status").eq("user_id", product.seller_id).maybeSingle();
+  const sellerPayoutReady = payoutAccount?.status === "active";
 
   // Count a genuine product detail visit; the database excludes the seller and fires milestones.
   if (product.status === "approved" && product.quantity > 0) {
@@ -168,7 +172,7 @@ export default async function ProductPage({ params }: { params: Params }) {
               <>
                 <h2 className="font-semibold text-stone-950">Interested in this item?</h2>
                 <p className="text-sm leading-6 text-stone-600">Complete secure Paystack checkout with your preferred pickup or delivery address. The seller receives the paid order in ABSU Trade, and updates stay in your account.</p>
-                {user ? (
+                {isOwner && !sellerPayoutReady ? <p className="rounded-xl bg-amber-50 p-3 text-sm text-amber-900">Complete your payout setup before buyers can order this product. <Link href="/seller/settings/payouts" className="font-bold underline">Add bank details</Link></p> : !sellerPayoutReady ? <p className="rounded-xl bg-amber-50 p-3 text-sm text-amber-900">This seller is completing payout setup. Checkout will become available when their Paystack account is ready.</p> : user ? (
                   <div className="border-t border-stone-100 pt-4">
                     <p className="mb-2 text-sm font-medium text-stone-700">Place an order</p>
                     <OrderForm productId={product.id} maxQuantity={product.quantity} />
