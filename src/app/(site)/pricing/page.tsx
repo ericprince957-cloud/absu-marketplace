@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { BadgeCheck, House, ShoppingBag } from "lucide-react";
 import { PageHeader } from "@/components/ui/card";
+import { getRoles, getUser } from "@/lib/auth";
 
 export const metadata: Metadata = {
   title: "ABSU Trade pricing",
@@ -16,7 +17,11 @@ const faqs = [
   { q: "Can buyers contact sellers directly?", a: "No. Seller personal contact details remain private. Buyers use ABSU Trade order and support workflows. Hux Agents can choose which professional contact details to display." },
 ];
 
-export default function PricingPage() {
+export default async function PricingPage() {
+  const user = await getUser();
+  const roles = user ? await getRoles(user.id) : [];
+  const sellerHref = !user ? "/register?role=seller" : roles.includes("seller") ? "/seller" : "/seller/apply";
+  const huxHref = !user ? "/register?role=hux_agent" : roles.includes("hux_agent") ? "/hux/dashboard" : "/hux/apply";
   return (
     <>
       <PageHeader title="Simple, transparent pricing" description="Buyers browse for free. Sellers earn from sales. Hux Agents pay for professional accommodation tools." />
@@ -26,14 +31,14 @@ export default function PricingPage() {
           <h2 className="mt-4 text-2xl font-bold text-brand-950">Seller</h2>
           <p className="mt-2 text-3xl font-extrabold text-brand-900">Free to join</p>
           <p className="mt-2 text-sm leading-6 text-brand-900">ABSU Trade receives 10% commission on successful product sales. Sellers keep 90%; Paystack fees come from the platform share.</p>
-          <Link href="/register?role=seller" className="mt-5 inline-flex h-11 items-center rounded-full bg-brand-800 px-5 text-sm font-bold text-white">Become a seller</Link>
+          <Link href={sellerHref} className="mt-5 inline-flex h-11 items-center rounded-full bg-brand-800 px-5 text-sm font-bold text-white">Become a seller</Link>
         </article>
         <article className="rounded-3xl border border-stone-200 bg-white p-6">
           <House className="size-8 text-brand-800" />
           <h2 className="mt-4 text-2xl font-bold text-stone-950">Hux Agent</h2>
           <p className="mt-2 text-3xl font-extrabold text-stone-950">₦1,500 <span className="text-sm font-semibold text-stone-500">/ 30 days</span></p>
           <p className="mt-2 text-sm leading-6 text-stone-600">Verified public profile, accommodation listings, availability reminders, enquiries, viewing requests and performance analytics.</p>
-          <Link href="/register?role=hux_agent" className="mt-5 inline-flex h-11 items-center rounded-full bg-brand-800 px-5 text-sm font-bold text-white">Become a Hux Agent</Link>
+          <Link href={huxHref} className="mt-5 inline-flex h-11 items-center rounded-full bg-brand-800 px-5 text-sm font-bold text-white">Become a Hux Agent</Link>
         </article>
       </div>
       <section className="mt-12" aria-labelledby="faq">
