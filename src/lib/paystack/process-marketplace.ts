@@ -21,6 +21,16 @@ export async function processMarketplacePayment(reference: string, expectedUserI
   if (paymentError || !payment || payment.purpose !== "marketplace_order") return "rejected";
   if (expectedUserId && payment.user_id !== expectedUserId) return "rejected";
   if (payment.status === "success") return "duplicate";
+  if ((payment.status === "failed" || payment.status === "abandoned") && tx.status === "success") {
+    const { data: admins } = await admin.from("user_roles").select("user_id").eq("role", "admin");
+    if (admins?.length) await admin.from("notifications").insert(admins.map((row: { user_id: string }) => ({
+      user_id: row.user_id,
+      title: "Late Paystack payment needs review",
+      body: "A marketplace payment succeeded after its order reservation was released. Review reference " + reference + " and arrange a refund if required.",
+      link: "/admin/payments",
+    })));
+    return "rejected";
+  }
 
   if (tx.status === "failed" || tx.status === "abandoned" || tx.status === "reversed") {
     const failure = tx.status === "abandoned" ? "abandoned" : "failed";

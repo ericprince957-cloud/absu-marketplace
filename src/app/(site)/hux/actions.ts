@@ -95,7 +95,7 @@ export async function requestPropertyViewing(_prev: ActionState, formData: FormD
   const listingId = String(formData.get("listing_id") ?? "");
   const requestedForRaw = String(formData.get("requested_for") ?? "");
   const note = String(formData.get("note") ?? "").trim();
-  const requestedFor = new Date(requestedForRaw);
+  const requestedFor = new Date(requestedForRaw + ":00+01:00");
   if (!/^[0-9a-f-]{36}$/i.test(listingId)) return fail("This property listing is invalid.");
   if (!Number.isFinite(requestedFor.getTime()) || requestedFor.getTime() <= Date.now()) return fail("Choose a future viewing date and time.");
 

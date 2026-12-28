@@ -77,7 +77,7 @@ export async function POST(request: NextRequest) {
     expires_at: expiresAt,
   });
   if (paymentError) {
-    await admin.rpc("release_marketplace_order", { p_reference: reference, p_failure_status: "failed", p_raw: { error: paymentError.message } });
+    await admin.rpc("release_order_reservation", { p_order_id: orderId });
     console.error("[checkout] payment row insert failed:", paymentError.message);
     return NextResponse.json({ error: "We could not start payment. Please try again." }, { status: 500 });
   }

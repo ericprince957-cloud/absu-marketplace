@@ -140,6 +140,24 @@ create index if not exists marketplace_commissions_seller_created_idx
 create index if not exists marketplace_commissions_status_created_idx
   on public.marketplace_commissions(status, created_at desc);
 
+create or replace function public.has_active_hux_subscription(uid uuid)
+returns boolean
+language sql
+stable
+security definer
+set search_path = ''
+as $function$
+  select exists (
+    select 1
+    from public.hux_agents a
+    join public.hux_agent_subscriptions s on s.user_id = a.user_id
+    where a.user_id = uid
+      and a.verification_status = 'verified'
+      and s.status = 'active'
+      and s.period_end > now()
+  );
+$function$;
+
 create table if not exists public.property_enquiries (
   id uuid primary key default gen_random_uuid(),
   listing_id uuid not null references public.accommodation_listings(id) on delete restrict,
@@ -168,6 +186,7 @@ create policy property_enquiries_customer_insert on public.property_enquiries
     and exists (
       select 1 from public.accommodation_listings l
       where l.id = listing_id and l.owner_id = agent_id and l.status = 'approved'
+        and public.has_active_hux_subscription(agent_id)
     )
   );
 drop policy if exists property_enquiries_agent_update on public.property_enquiries;
@@ -674,6 +693,31 @@ begin
   return oid;
 end
 $function$;
+
+create or replace function public.release_order_reservation(p_order_id uuid)
+returns boolean
+language plpgsql
+security definer
+set search_path = ''
+as $function$
+declare
+  order_row public.orders%rowtype;
+  item_row record;
+begin
+  select * into order_row from public.orders where id = p_order_id for update;
+  if not found or order_row.status <> 'pending' then return false; end if;
+  for item_row in
+    select product_id, quantity from public.order_items
+    where order_id = order_row.id and product_id is not null
+  loop
+    update public.products set quantity = quantity + item_row.quantity where id = item_row.product_id;
+  end loop;
+  update public.orders set status = 'cancelled', updated_at = now() where id = order_row.id;
+  return true;
+end
+$function$;
+revoke all on function public.release_order_reservation(uuid) from public, anon, authenticated;
+grant execute on function public.release_order_reservation(uuid) to service_role;
 
 create or replace function public.release_marketplace_order(
   p_reference text,

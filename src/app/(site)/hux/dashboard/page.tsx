@@ -30,7 +30,7 @@ export default async function HuxDashboardPage() {
       )}
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-3"><Stat label="My properties" value={propertyCount ?? 0} /><Stat label="Enquiries" value={enquiryCount ?? 0} /><Stat label="Viewing requests" value={viewingCount ?? 0} /></div>
       <div className="grid gap-3 sm:grid-cols-2">
-        <Link href="/lodges/new" className="rounded-2xl border border-stone-200 bg-white p-5 hover:border-brand-300"><h2 className="font-bold text-stone-950">Add accommodation</h2><p className="mt-1 text-sm text-stone-600">Publish a new room, bed space or lodge.</p></Link>
+        {subscription ? <Link href="/lodges/new" className="rounded-2xl border border-stone-200 bg-white p-5 hover:border-brand-300"><h2 className="font-bold text-stone-950">Add accommodation</h2><p className="mt-1 text-sm text-stone-600">Publish a new room, bed space or lodge.</p></Link> : <div className="rounded-2xl border border-dashed border-stone-300 p-5"><h2 className="font-bold text-stone-950">Activate subscription to publish</h2><p className="mt-1 text-sm text-stone-600">Complete your ₦1,500 / 30-day subscription first.</p></div>}
         <Link href="/hux/dashboard/settings" className="rounded-2xl border border-stone-200 bg-white p-5 hover:border-brand-300"><h2 className="font-bold text-stone-950">Agent profile & settings</h2><p className="mt-1 text-sm text-stone-600">Manage your professional details and public contact visibility.</p></Link>
       </div>
     </div>
