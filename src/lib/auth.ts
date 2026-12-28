@@ -77,14 +77,17 @@ export function computeMembership(row: MembershipEntitlement | null): Membership
 /** Membership as seen by the database (RLS: users can read only their own row). */
 export const getMembership = cache(async (userId: string): Promise<MembershipInfo> => {
   const supabase = await createClient();
-  const { data, error } = await supabase
-    .from("membership_entitlements")
-    .select("*")
-    .eq("user_id", userId)
-    .maybeSingle();
-  if (error) {
-    console.error("[auth] getMembership failed:", error.message);
-    return computeMembership(null);
+  const [{ data: sellerRole, error: roleError }, { data: profile, error: profileError }] = await Promise.all([
+    supabase.from("user_roles").select("user_id").eq("user_id", userId).eq("role", "seller").maybeSingle(),
+    supabase.from("profiles").select("is_suspended").eq("id", userId).maybeSingle(),
+  ]);
+  if (roleError || profileError) {
+    console.error("[auth] seller access lookup failed:", roleError?.message ?? profileError?.message);
+    return { state: "none", hasAccess: false, freeSlotNumber: null, paidUntil: null, canRenew: false };
   }
-  return computeMembership(data as MembershipEntitlement | null);
+  if (sellerRole && !profile?.is_suspended) {
+    return { state: "active", hasAccess: true, freeSlotNumber: null, paidUntil: null, canRenew: false };
+  }
+  // Legacy membership rows remain available for history, but no longer grant or restrict seller access.
+  return { state: "none", hasAccess: false, freeSlotNumber: null, paidUntil: null, canRenew: false };
 });

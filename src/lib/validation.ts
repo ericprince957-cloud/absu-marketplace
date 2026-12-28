@@ -26,6 +26,10 @@ export const sellerApplicationSchema = z.object({
   categories_text: optionalText(200),
   phone,
   location: z.string().trim().min(2, "Enter your hostel, street or pickup area").max(120),
+  bank_code: z.string().trim().min(2, "Choose your bank"),
+  account_number: z.string().trim().regex(/^\\d{10}$/, "Enter a valid 10-digit account number"),
+  resolved_account_name: z.string().trim().min(2, "Verify your bank account first"),
+  confirm_bank_details: z.literal("yes", { error: "Confirm your verified bank details" }),
 });
 export const orderSchema = z.object({ product_id: z.string().uuid(), quantity: z.coerce.number().int().min(1, "At least 1").max(100), delivery_address: z.string().trim().min(5, "Enter your hostel, street, landmark or preferred campus pickup point").max(250, "Keep the address under 250 characters"), note: optionalText(300) });
 export const categorySchema = z.object({ name: z.string().trim().min(2, "Name is too short").max(50), slug: z.string().trim().toLowerCase().regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/, "Lowercase letters, numbers and hyphens only"), description: optionalText(200), sort_order: z.coerce.number().int().min(0).max(1000).default(0) });

@@ -11,6 +11,7 @@ const sellerItems: NavItem[] = [
   { href: "/seller/products/new", label: "Add product", icon: "add", exact: true },
   { href: "/seller/orders", label: "Orders", icon: "orders" },
   { href: "/seller/sales", label: "Sales", icon: "sales" },
+  { href: "/seller/settings/payouts", label: "Payout account", icon: "settings" },
 ];
 
 export default async function SellerLayout({ children }: { children: ReactNode }) {
