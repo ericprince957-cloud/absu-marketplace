@@ -253,7 +253,7 @@ alter table public.accommodation_listings
   add column if not exists availability_status text,
   add column if not exists last_confirmed_at timestamptz,
   add column if not exists next_confirmation_at timestamptz,
-  add column if not exists reminder_stage smallint not null default 0,
+  add column if not exists reminder_stage smallint,
   add column if not exists rented_at timestamptz,
   add column if not exists sold_at timestamptz;
 
