@@ -36,7 +36,7 @@ export default function HuxLandingPage() {
               Explore accommodation
             </Link>
           </div>
-          <p className="mt-5 text-sm text-white/60">₦1,500 per 30 days · Verification required · No property-sale commission</p>
+          <p className="mt-5 text-sm text-white/60">₦1,500 per 30 days · Verification required · Renew monthly to keep listings active</p>
         </div>
       </section>
       <section className="grid gap-4 sm:grid-cols-2">

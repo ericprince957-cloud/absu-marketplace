@@ -83,7 +83,7 @@ export default async function LodgeDetailPage({ params }: { params: Params }) {
                 {whatsapp ? <a href={"https://wa.me/" + whatsapp} target="_blank" rel="noopener noreferrer" className="flex min-h-11 items-center justify-center gap-2 rounded-xl bg-emerald-600 px-3 text-sm font-semibold text-white"><MessageCircle className="size-4" /> WhatsApp</a> : null}
                 {agent.email ? <a href={"mailto:" + agent.email} className="flex min-h-11 items-center justify-center gap-2 rounded-xl border border-stone-200 px-3 text-sm font-semibold"><Mail className="size-4" /> Email agent</a> : null}
               </div>
-              {!phone && !whatsapp && !agent.email ? <p className="mt-3 text-sm text-stone-600">This agent prefers to keep direct contact private. Use ABSU Trade support to request assistance.</p> : null}
+              {!phone && !whatsapp && !agent.email ? <p className="mt-3 text-sm text-stone-600">This agent prefers to keep direct contact private. Send an enquiry or request a viewing using the ABSU Trade forms below.</p> : null}
             </section>
           ) : (
             <section className="rounded-2xl border border-stone-200 bg-stone-50 p-5">
