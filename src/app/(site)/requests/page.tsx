@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { Search, Send } from "lucide-react";
+import { MessageCircle, Search, Send } from "lucide-react";
 import { createItemRequest, respondToItemRequest } from "@/app/(site)/actions";
 import { PageHeader } from "@/components/ui/card";
 import { getRoles, getUser } from "@/lib/auth";
