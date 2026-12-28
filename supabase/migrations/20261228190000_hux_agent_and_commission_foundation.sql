@@ -445,6 +445,185 @@ grant select (
 ) on public.accommodation_listings to anon, authenticated;
 revoke all on function public.get_seller_contact(uuid) from public, anon, authenticated;
 
+-- Hux subscription, verification and listing access controls.
+create or replace function public.has_active_hux_subscription(uid uuid)
+returns boolean
+language sql
+stable
+security definer
+set search_path = ''
+as $function$
+  select exists (
+    select 1
+    from public.hux_agents a
+    join public.hux_agent_subscriptions s on s.user_id = a.user_id
+    where a.user_id = uid
+      and a.verification_status = 'verified'
+      and s.status = 'active'
+      and s.period_end > now()
+  );
+$function$;
+
+create or replace function public.review_hux_agent(
+  p_user_id uuid,
+  p_approve boolean,
+  p_note text default null
+)
+returns void
+language plpgsql
+security definer
+set search_path = ''
+as $function$
+begin
+  if not public.is_admin() then raise exception 'forbidden'; end if;
+  update public.hux_agents
+  set verification_status = case when p_approve then 'verified' else 'rejected' end,
+      verification_note = p_note,
+      verified_by = (select auth.uid()),
+      verified_at = case when p_approve then now() else null end,
+      updated_at = now()
+  where user_id = p_user_id
+    and verification_document_path is not null;
+  if not found then raise exception 'agent_or_document_missing'; end if;
+
+  insert into public.notifications(user_id,title,body,link)
+  values(
+    p_user_id,
+    'Hux Agent verification reviewed',
+    case when p_approve
+      then 'Your Hux Agent profile has been verified. Complete your ₦1,500 / 30-day subscription to activate your public profile and accommodation listings.'
+      else coalesce(p_note,'Your Hux Agent verification was not approved. Update your details and contact ABSU Trade support if you need help.')
+    end,
+    '/hux/onboarding'
+  );
+end
+$function$;
+
+create or replace function public.apply_hux_subscription_payment(
+  p_reference text,
+  p_amount_kobo integer,
+  p_currency text,
+  p_paystack_transaction_id text,
+  p_paid_at timestamptz,
+  p_metadata_user_id uuid,
+  p_raw jsonb
+)
+returns table(duplicate boolean)
+language plpgsql
+security definer
+set search_path = ''
+as $function$
+declare
+  payment_row public.payments%rowtype;
+  current_period_end timestamptz;
+  new_period_start timestamptz;
+  inserted_count integer;
+begin
+  select * into payment_row
+  from public.payments
+  where reference = p_reference and purpose = 'hux_subscription'
+  for update;
+
+  if not found then raise exception 'unknown_reference'; end if;
+  if payment_row.amount_kobo <> 150000 or p_amount_kobo <> 150000 or p_currency <> 'NGN' then
+    raise exception 'amount_or_currency_mismatch';
+  end if;
+  if p_metadata_user_id is not null and p_metadata_user_id <> payment_row.user_id then
+    raise exception 'user_mismatch';
+  end if;
+  if not exists (
+    select 1 from public.hux_agents a
+    where a.user_id = payment_row.user_id and a.verification_status = 'verified'
+  ) then raise exception 'agent_not_verified'; end if;
+
+  if exists (
+    select 1 from public.hux_agent_subscriptions s where s.reference = p_reference
+  ) then
+    return query select true;
+    return;
+  end if;
+
+  if payment_row.status not in ('pending','success') then
+    raise exception 'payment_not_pending';
+  end if;
+
+  select max(s.period_end) into current_period_end
+  from public.hux_agent_subscriptions s
+  where s.user_id = payment_row.user_id and s.status = 'active' and s.period_end > now();
+
+  new_period_start := greatest(now(), coalesce(current_period_end, now()));
+
+  update public.payments
+  set status = 'success',
+      paystack_transaction_id = p_paystack_transaction_id,
+      paid_at = p_paid_at,
+      raw = p_raw,
+      updated_at = now()
+  where id = payment_row.id;
+
+  insert into public.hux_agent_subscriptions(
+    user_id,payment_id,reference,amount_kobo,status,period_start,period_end,
+    paystack_transaction_id,updated_at
+  )
+  values(
+    payment_row.user_id,payment_row.id,p_reference,150000,'active',
+    new_period_start,new_period_start + interval '30 days',
+    p_paystack_transaction_id,now()
+  )
+  on conflict(reference) do nothing;
+
+  get diagnostics inserted_count = row_count;
+  return query select inserted_count = 0;
+end
+$function$;
+
+revoke all on function public.apply_hux_subscription_payment(text,integer,text,text,timestamptz,uuid,jsonb) from public, anon, authenticated;
+grant execute on function public.apply_hux_subscription_payment(text,integer,text,text,timestamptz,uuid,jsonb) to service_role;
+
+-- Only approved, verified, subscribed Hux Agents may create new accommodation listings.
+drop policy if exists accommodation_insert_owner on public.accommodation_listings;
+create policy accommodation_insert_owner on public.accommodation_listings
+  for insert to authenticated
+  with check (
+    owner_id = (select auth.uid())
+    and not coalesce((select p.is_suspended from public.profiles p where p.id = (select auth.uid())), true)
+    and advertiser_type = 'agent'
+    and public.is_hux_agent((select auth.uid()))
+    and public.has_active_hux_subscription((select auth.uid()))
+  );
+
+drop policy if exists accommodation_read_public_or_owner on public.accommodation_listings;
+create policy accommodation_read_public_or_owner on public.accommodation_listings
+  for select to anon, authenticated
+  using (
+    (
+      status = 'approved'
+      and expires_at > now()
+      and coalesce(availability_status,'available') not in ('rented','sold','unconfirmed')
+    )
+    or owner_id = (select auth.uid())
+    or public.is_admin()
+  );
+
+-- Private verification documents are only accessible to the owning agent and admins.
+drop policy if exists hux_verification_upload_own on storage.objects;
+create policy hux_verification_upload_own on storage.objects
+  for insert to authenticated
+  with check (
+    bucket_id = 'hux-agent-verification'
+    and (storage.foldername(name))[1] = (select auth.uid())::text
+  );
+drop policy if exists hux_verification_read_own_admin on storage.objects;
+create policy hux_verification_read_own_admin on storage.objects
+  for select to authenticated
+  using (
+    bucket_id = 'hux-agent-verification'
+    and (
+      (storage.foldername(name))[1] = (select auth.uid())::text
+      or public.is_admin()
+    )
+  );
+
 -- Private verification bucket; files are not publicly readable.
 insert into storage.buckets(id,name,public,file_size_limit,allowed_mime_types)
 values (
