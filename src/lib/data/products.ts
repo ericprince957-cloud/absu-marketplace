@@ -146,5 +146,5 @@ export async function listProductComments(productId: string): Promise<ProductCom
     console.error("[data] listProductComments failed:", error.message);
     return [];
   }
-  return (data ?? []).map((comment: any) => ({ ...comment, product_comment_replies: (comment.product_comment_replies ?? []).map((reply: any) => ({ ...reply, seller_name: "Seller" })) })) as ProductComment[];
+  return (data ?? []).map((comment) => ({ ...comment, product_comment_replies: (comment.product_comment_replies ?? []).map((reply) => ({ ...reply, seller_name: "Seller" })) })) as ProductComment[];
 }

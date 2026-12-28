@@ -32,6 +32,7 @@ export default async function LodgeDetailPage({ params }: { params: Params }) {
   const [supabase, user] = await Promise.all([createClient(), getUser()]);
   const { data: item, error } = await supabase.from("accommodation_listings").select(safeListingFields).eq("id", id).maybeSingle();
   if (error || !item || item.status !== "approved") notFound();
+  // eslint-disable-next-line react-hooks/purity
   if (new Date(item.expires_at).getTime() <= Date.now()) notFound();
   if (["rented", "sold", "unconfirmed"].includes(String(item.availability_status ?? ""))) notFound();
 
@@ -49,6 +50,7 @@ export default async function LodgeDetailPage({ params }: { params: Params }) {
 
   return (
     <div className="space-y-6 pb-24">
+      <PropertyViewTracker listingId={item.id} />
       <Link href="/lodges" className="inline-flex items-center gap-2 text-sm font-semibold text-brand-700"><ArrowLeft className="size-4" /> All accommodation</Link>
       <div className="grid gap-6 lg:grid-cols-[1.1fr_.9fr]">
         <div className="space-y-5">

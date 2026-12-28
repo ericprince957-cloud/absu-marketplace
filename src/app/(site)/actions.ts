@@ -5,7 +5,7 @@ import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { getRoles, getUser, requireUser } from "@/lib/auth";
 import { fail, success, type ActionState } from "@/lib/action-state";
-import { contactSchema, formToObject, orderSchema, validationFailure } from "@/lib/validation";
+import { contactSchema, formToObject, validationFailure } from "@/lib/validation";
 
 /** Save or unsave a product for the logged-in user. */
 export async function toggleSaved(productId: string): Promise<{ ok: boolean }> {

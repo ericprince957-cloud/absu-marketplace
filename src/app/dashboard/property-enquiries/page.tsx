@@ -1,4 +1,3 @@
-import { redirect } from "next/navigation";
 import { Card, PageHeader } from "@/components/ui/card";
 import { requireUser } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";

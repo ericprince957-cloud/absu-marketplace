@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { BadgeCheck, House, ShoppingBag } from "lucide-react";
+import { House, ShoppingBag } from "lucide-react";
 import { PageHeader } from "@/components/ui/card";
 import { getRoles, getUser } from "@/lib/auth";
 

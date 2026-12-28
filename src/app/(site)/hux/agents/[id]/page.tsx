@@ -27,9 +27,6 @@ export default async function PublicHuxAgentPage({ params }: { params: Params })
     .or("availability_status.is.null,availability_status.in.(available,limited,pending_inspection)")
     .order("created_at", { ascending: false });
 
-  const rawWhatsApp = String(agent.whatsapp ?? "").replace(/\\D/g, "");
-  const whatsapp = rawWhatsApp.startsWith("0") ? "234" + rawWhatsApp.slice(1) : rawWhatsApp;
-
   return (
     <div className="mx-auto max-w-5xl space-y-7">
       <section className="rounded-3xl border border-emerald-200 bg-white p-6 sm:p-9">

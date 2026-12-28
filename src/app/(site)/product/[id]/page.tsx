@@ -12,7 +12,7 @@ import { RecentlyViewed } from "@/components/layout/recently-viewed";
 import { Card } from "@/components/ui/card";
 import { Alert, Badge } from "@/components/ui/feedback";
 import { LinkButton } from "@/components/ui/button";
-import { getRoles, getUser } from "@/lib/auth";
+import { getUser } from "@/lib/auth";
 import { getProduct, getSavedProductIds } from "@/lib/data/products";
 import { formatDate, formatNaira, publicImageUrl } from "@/lib/utils";
 import { createAdminClient } from "@/lib/supabase/admin";
@@ -50,7 +50,6 @@ export default async function ProductPage({ params }: { params: Params }) {
   if (!product) notFound();
 
   const user = await getUser();
-  const roles = user ? await getRoles(user.id) : [];
   const saved = user ? (await getSavedProductIds(user.id, [product.id])).has(product.id) : false;
   const admin = createAdminClient();
   const { data: payoutAccount } = await admin.from("seller_payout_accounts").select("status").eq("user_id", product.seller_id).maybeSingle();

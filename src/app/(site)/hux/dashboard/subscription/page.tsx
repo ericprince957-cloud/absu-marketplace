@@ -18,6 +18,7 @@ export default async function HuxSubscriptionPage() {
     supabase.from("payments").select("reference,amount_kobo,status,created_at,paid_at").eq("user_id", user.id).eq("purpose", "hux_subscription").order("created_at", { ascending: false }).limit(30),
   ]);
   if (agent?.verification_status !== "verified") redirect("/hux/onboarding");
+  // eslint-disable-next-line react-hooks/purity
   const current = (subscriptions ?? []).find((item) => item.status === "active" && new Date(item.period_end).getTime() > Date.now());
   return <div className="space-y-5">
     <PageHeader title="Hux Agent subscription" description="Your Hux Agent plan costs ₦1,500 for 30 days. Renewals extend from your current expiry date, so you do not lose unused time." />
