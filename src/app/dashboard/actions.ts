@@ -85,3 +85,26 @@ export async function markNotificationsRead(): Promise<void> {
   revalidatePath("/dashboard", "layout");
   revalidatePath("/dashboard/notifications");
 }
+
+
+/** Save or unsave an accommodation listing for the logged-in customer. */
+export async function toggleSavedAccommodation(listingId: string): Promise<{ ok: boolean; saved: boolean }> {
+  const user = await getUser();
+  if (!user || !/^[0-9a-f-]{36}$/i.test(listingId)) return { ok: false, saved: false };
+  const supabase = await createClient();
+  const { data: existing } = await supabase.from("saved_accommodation_listings")
+    .select("listing_id").eq("user_id", user.id).eq("listing_id", listingId).maybeSingle();
+  if (existing) {
+    const { error } = await supabase.from("saved_accommodation_listings")
+      .delete().eq("user_id", user.id).eq("listing_id", listingId);
+    if (error) return { ok: false, saved: true };
+    revalidatePath("/dashboard/saved-accommodation");
+    return { ok: true, saved: false };
+  }
+  const { data: listing } = await supabase.from("accommodation_listings").select("id").eq("id", listingId).maybeSingle();
+  if (!listing) return { ok: false, saved: false };
+  const { error } = await supabase.from("saved_accommodation_listings").insert({ user_id: user.id, listing_id: listingId });
+  if (error) return { ok: false, saved: false };
+  revalidatePath("/dashboard/saved-accommodation");
+  return { ok: true, saved: true };
+}

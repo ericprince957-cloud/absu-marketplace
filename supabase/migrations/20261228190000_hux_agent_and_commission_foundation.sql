@@ -1051,6 +1051,24 @@ $function$;
 revoke all on function public.admin_set_commission_status(uuid,text,text) from public, anon, authenticated;
 grant execute on function public.admin_set_commission_status(uuid,text,text) to authenticated;
 
+create table if not exists public.saved_accommodation_listings (
+  user_id uuid not null references public.profiles(id) on delete cascade,
+  listing_id uuid not null references public.accommodation_listings(id) on delete cascade,
+  created_at timestamptz not null default now(),
+  primary key(user_id, listing_id)
+);
+alter table public.saved_accommodation_listings enable row level security;
+drop policy if exists saved_accommodation_owner_select on public.saved_accommodation_listings;
+create policy saved_accommodation_owner_select on public.saved_accommodation_listings
+  for select to authenticated using (user_id = (select auth.uid()));
+drop policy if exists saved_accommodation_owner_insert on public.saved_accommodation_listings;
+create policy saved_accommodation_owner_insert on public.saved_accommodation_listings
+  for insert to authenticated with check (user_id = (select auth.uid()));
+drop policy if exists saved_accommodation_owner_delete on public.saved_accommodation_listings;
+create policy saved_accommodation_owner_delete on public.saved_accommodation_listings
+  for delete to authenticated using (user_id = (select auth.uid()));
+grant select, insert, delete on public.saved_accommodation_listings to authenticated;
+
 create table if not exists public.accommodation_listing_views (
   id uuid primary key default gen_random_uuid(),
   listing_id uuid not null references public.accommodation_listings(id) on delete cascade,

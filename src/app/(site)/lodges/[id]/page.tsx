@@ -7,6 +7,7 @@ import { formatNaira } from "@/lib/utils";
 import { ShareListingButton } from "@/components/product/share-listing-button";
 import { PropertyEnquiryForm } from "@/components/hux/property-enquiry-form";
 import { PropertyViewTracker } from "@/components/hux/property-view-tracker";
+import { SaveAccommodationButton } from "@/components/hux/save-accommodation-button";
 import { PropertyViewingForm } from "@/components/hux/property-viewing-form";
 import { getUser } from "@/lib/auth";
 
@@ -36,6 +37,7 @@ export default async function LodgeDetailPage({ params }: { params: Params }) {
   if (new Date(item.expires_at).getTime() <= Date.now()) notFound();
   if (["rented", "sold", "unconfirmed"].includes(String(item.availability_status ?? ""))) notFound();
 
+  const { data: savedRow } = user ? await supabase.from("saved_accommodation_listings").select("listing_id").eq("user_id", user.id).eq("listing_id", item.id).maybeSingle() : { data: null };
   const { data: agentRows } = await supabase.rpc("get_public_hux_agent_profile", { p_user_id: item.owner_id });
   const agent = Array.isArray(agentRows) ? agentRows[0] : agentRows;
   const rawPhone = String(agent?.phone ?? "").replace(/\D/g, "");
