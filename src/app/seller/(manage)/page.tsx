@@ -7,13 +7,11 @@ import { listSellerOrders } from "@/lib/data/orders";
 import { listSellerProducts } from "@/lib/data/products";
 import { formatNaira } from "@/lib/utils";
 import { sellerActivationNudgeEnabled } from "@/flags";
-import { createClient } from "@/lib/supabase/server";
 
 export const metadata: Metadata = { title: "Overview" };
 
 export default async function SellerOverviewPage() {
   const user = await requireUser("/seller");
-  const supabase = await createClient();
   const [products, orders, showActivationNudge] = await Promise.all([
     listSellerProducts(user.id),
     listSellerOrders(user.id),

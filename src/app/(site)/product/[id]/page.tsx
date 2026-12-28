@@ -171,13 +171,13 @@ export default async function ProductPage({ params }: { params: Params }) {
             ) : (
               <>
                 <h2 className="font-semibold text-stone-950">Interested in this item?</h2>
-                <p className="text-sm leading-6 text-stone-600">Send an order request with your preferred pickup or delivery address. The seller receives it in ABSU Trade, and updates stay in your account.</p>
+                <p className="text-sm leading-6 text-stone-600">Complete secure Paystack checkout with your preferred pickup or delivery address. The seller receives the paid order in ABSU Trade, and updates stay in your account.</p>
                 {user ? (
                   <div className="border-t border-stone-100 pt-4">
                     <p className="mb-2 text-sm font-medium text-stone-700">Place an order</p>
                     <OrderForm productId={product.id} maxQuantity={product.quantity} />
                   </div>
-                ) : null}
+                ) : <Link href={"/login?next=" + encodeURIComponent("/product/" + product.id + "#order")} className="inline-flex h-11 w-full items-center justify-center rounded-xl bg-brand-800 px-4 text-sm font-bold text-white">Log in to order</Link>}
               </>
             )}
           </Card>
@@ -185,7 +185,7 @@ export default async function ProductPage({ params }: { params: Params }) {
           {!isOwner && user ? <ReportSeller sellerId={product.seller_id} productId={product.id} /> : null}
 
           <p className="rounded-xl bg-amber-50 px-4 py-3 text-xs leading-relaxed text-amber-900">
-            Safety tip: meet in a public place on campus, inspect the item before paying, and never send money in advance.
+            Safety tip: pay only through ABSU Trade checkout. Arrange handover details through the order workflow, inspect the item at handover and never pay outside the platform.
           </p>
         </div>
       </div>
