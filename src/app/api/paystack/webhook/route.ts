@@ -1,9 +1,10 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { isPaystackConfigured, getPaystackSecret } from "@/lib/paystack/client";
-import { isMembershipReference, isHuxReference } from "@/lib/paystack/reference";
+import { isMembershipReference, isHuxReference, isMarketplaceReference } from "@/lib/paystack/reference";
 import { verifyWebhookSignature } from "@/lib/paystack/signature";
 import { processMembershipPayment } from "@/lib/paystack/process";
 import { processHuxSubscriptionPayment } from "@/lib/paystack/process-hux";
+import { processMarketplacePayment } from "@/lib/paystack/process-marketplace";
 
 export const dynamic = "force-dynamic";
 
@@ -18,6 +19,11 @@ export async function POST(request: NextRequest) {
   if (event.event !== "charge.success") return NextResponse.json({ received: true, ignored: event.event ?? "unknown" });
 
   const reference = event.data?.reference;
+  if (isMarketplaceReference(reference)) {
+    const outcome = await processMarketplacePayment(reference);
+    if (outcome === "error") return NextResponse.json({ error: "temporary_failure" }, { status: 500 });
+    return NextResponse.json({ received: true, outcome });
+  }
   if (isHuxReference(reference)) {
     const outcome = await processHuxSubscriptionPayment(reference);
     if (outcome === "error") return NextResponse.json({ error: "temporary_failure" }, { status: 500 });

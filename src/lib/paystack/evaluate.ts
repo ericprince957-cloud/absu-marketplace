@@ -8,7 +8,8 @@ export interface PaystackTransaction {
   amount: number;
   currency: string;
   paid_at?: string | null;
-  metadata?: { user_id?: string; purpose?: string } | null;
+  fees?: number | null;
+  metadata?: { user_id?: string; purpose?: string; order_id?: string } | null;
 }
 
 export type Evaluation =

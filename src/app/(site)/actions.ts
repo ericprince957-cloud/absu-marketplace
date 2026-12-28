@@ -32,41 +32,6 @@ export async function toggleSaved(productId: string): Promise<{ ok: boolean }> {
   return { ok: true };
 }
 
-/** Place an in-platform order request. Buyer and seller do not exchange private contact details. */
-export async function placeOrder(_prev: ActionState, formData: FormData): Promise<ActionState> {
-  const user = await getUser();
-  if (!user) return fail("Please log in to place an order.");
-
-  const parsed = orderSchema.safeParse(formToObject(formData));
-  if (!parsed.success) return validationFailure(parsed.error);
-
-  const supabase = await createClient();
-  const { data: orderId, error } = await supabase.rpc("place_order", {
-    p_product_id: parsed.data.product_id,
-    p_quantity: parsed.data.quantity,
-    p_note: parsed.data.note ?? null,
-    p_delivery_address: parsed.data.delivery_address,
-  });
-
-  if (error) {
-    const m = error.message;
-    if (m.includes("account_suspended")) return fail("This account is currently restricted.");
-    if (m.includes("own_product")) return fail("You cannot order your own product.");
-    if (m.includes("out_of_stock")) return fail("Not enough stock available for that quantity.");
-    if (m.includes("not_available")) return fail("This product is no longer available.");
-    if (m.includes("invalid_delivery_address")) return fail("Enter a valid delivery or pickup address.");
-    console.error("[actions] place_order failed:", m);
-    return fail("We could not place your order. Please try again.");
-  }
-
-  revalidatePath("/dashboard/orders");
-  revalidatePath("/seller/orders");
-  return {
-    ok: true,
-    message: "Your order request has been sent inside ABSU Trade. Follow its status from your Orders page; seller contact details are kept private.",
-  };
-}
-
 /** Public contact form. Stored in `support_messages` (insert-only for visitors). */
 export async function submitContact(_prev: ActionState, formData: FormData): Promise<ActionState> {
   // Honeypot: real users never fill this hidden field.

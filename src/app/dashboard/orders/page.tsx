@@ -15,7 +15,7 @@ export default async function OrdersPage() {
 
   return (
     <>
-      <PageHeader title="My orders" description="Orders you have placed with sellers. You pay the seller directly when you meet." actions={<LinkButton href="/requests" variant="outline">Request an item</LinkButton>} />
+      <PageHeader title="My orders" description="Orders you have placed through ABSU Trade. Pay securely online and track order updates from your account." actions={<LinkButton href="/requests" variant="outline">Request an item</LinkButton>} />
       {orders.length === 0 ? (
         <EmptyState
           icon={<ReceiptText className="size-10" aria-hidden />}

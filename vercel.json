@@ -3,6 +3,10 @@
     {
       "path": "/api/cron/hux-availability",
       "schedule": "0 8 * * *"
+    },
+    {
+      "path": "/api/cron/marketplace-payments",
+      "schedule": "*/15 * * * *"
     }
   ]
 }

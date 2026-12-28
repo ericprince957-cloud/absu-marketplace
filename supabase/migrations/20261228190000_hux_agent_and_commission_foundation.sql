@@ -611,6 +611,205 @@ create policy accommodation_read_public_or_owner on public.accommodation_listing
     or public.is_admin()
   );
 
+-- Marketplace checkout and commission accounting.
+alter table public.payments
+  add column if not exists order_id uuid references public.orders(id) on delete restrict,
+  add column if not exists seller_id uuid references public.profiles(id) on delete restrict,
+  add column if not exists product_subtotal_kobo bigint,
+  add column if not exists expires_at timestamptz;
+
+create index if not exists payments_marketplace_expiry_idx
+  on public.payments(status, expires_at)
+  where purpose = 'marketplace_order';
+
+alter table public.marketplace_commissions
+  drop constraint if exists marketplace_commissions_net_platform_commission_kobo_check;
+
+create or replace function public.place_order(
+  p_product_id uuid,
+  p_quantity integer,
+  p_note text,
+  p_delivery_address text
+)
+returns uuid
+language plpgsql
+security definer
+set search_path = ''
+as $function$
+declare
+  uid uuid;
+  prod public.products%rowtype;
+  oid uuid;
+  address_value text;
+begin
+  uid := (select auth.uid());
+  if uid is null then raise exception 'not_authenticated'; end if;
+  if exists(select 1 from public.profiles where id = uid and is_suspended) then
+    raise exception 'account_suspended';
+  end if;
+
+  address_value := nullif(trim(p_delivery_address), '');
+  if address_value is null or length(address_value) < 5 or length(address_value) > 250 then
+    raise exception 'invalid_delivery_address';
+  end if;
+
+  select * into prod from public.products where id = p_product_id for update;
+  if not found or prod.status <> 'approved' then raise exception 'not_available'; end if;
+  if prod.seller_id = uid then raise exception 'own_product'; end if;
+  if p_quantity < 1 or p_quantity > prod.quantity then raise exception 'out_of_stock'; end if;
+  if not exists (
+    select 1 from public.seller_payout_accounts p
+    where p.user_id = prod.seller_id and p.status = 'active'
+  ) then raise exception 'seller_payout_not_ready'; end if;
+
+  -- Reserve inventory while the customer completes Paystack checkout.
+  update public.products set quantity = quantity - p_quantity where id = prod.id;
+  insert into public.orders(buyer_id, seller_id, total, note, delivery_address)
+  values(uid, prod.seller_id, prod.price * p_quantity, nullif(trim(p_note), ''), address_value)
+  returning id into oid;
+
+  insert into public.order_items(order_id, product_id, title, unit_price, quantity)
+  values(oid, prod.id, prod.title, prod.price, p_quantity);
+
+  return oid;
+end
+$function$;
+
+create or replace function public.release_marketplace_order(
+  p_reference text,
+  p_failure_status text,
+  p_raw jsonb default null
+)
+returns boolean
+language plpgsql
+security definer
+set search_path = ''
+as $function$
+declare
+  payment_row public.payments%rowtype;
+  order_row public.orders%rowtype;
+  item_row record;
+begin
+  if p_failure_status not in ('failed','abandoned') then raise exception 'invalid_failure_status'; end if;
+  select * into payment_row from public.payments
+  where reference = p_reference and purpose = 'marketplace_order'
+  for update;
+  if not found then raise exception 'unknown_reference'; end if;
+  if payment_row.status in ('success','failed','abandoned') then return false; end if;
+
+  if payment_row.order_id is not null then
+    select * into order_row from public.orders where id = payment_row.order_id for update;
+    if found and order_row.status = 'pending' then
+      for item_row in
+        select product_id, quantity from public.order_items
+        where order_id = order_row.id and product_id is not null
+      loop
+        update public.products
+        set quantity = quantity + item_row.quantity
+        where id = item_row.product_id;
+      end loop;
+      update public.orders set status = 'cancelled', updated_at = now() where id = order_row.id;
+    end if;
+  end if;
+
+  update public.payments
+  set status = p_failure_status, raw = coalesce(p_raw, raw), updated_at = now()
+  where id = payment_row.id;
+  return true;
+end
+$function$;
+
+create or replace function public.apply_marketplace_payment(
+  p_reference text,
+  p_amount_kobo bigint,
+  p_currency text,
+  p_paystack_transaction_id text,
+  p_paid_at timestamptz,
+  p_metadata_user_id uuid,
+  p_metadata_order_id uuid,
+  p_paystack_fee_kobo bigint,
+  p_raw jsonb
+)
+returns table(duplicate boolean)
+language plpgsql
+security definer
+set search_path = ''
+as $function$
+declare
+  payment_row public.payments%rowtype;
+  order_row public.orders%rowtype;
+  commission_amount bigint;
+  seller_amount bigint;
+  platform_net bigint;
+begin
+  select * into payment_row from public.payments
+  where reference = p_reference and purpose = 'marketplace_order'
+  for update;
+  if not found then raise exception 'unknown_reference'; end if;
+  if payment_row.status = 'success' and exists (
+    select 1 from public.marketplace_commissions c where c.order_id = payment_row.order_id
+  ) then
+    return query select true;
+    return;
+  end if;
+  if payment_row.amount_kobo <> p_amount_kobo or payment_row.currency <> p_currency or p_currency <> 'NGN' then
+    raise exception 'amount_or_currency_mismatch';
+  end if;
+  if p_metadata_user_id is not null and p_metadata_user_id <> payment_row.user_id then
+    raise exception 'buyer_mismatch';
+  end if;
+  if p_metadata_order_id is not null and p_metadata_order_id <> payment_row.order_id then
+    raise exception 'order_mismatch';
+  end if;
+  if payment_row.order_id is null then raise exception 'order_missing'; end if;
+
+  select * into order_row from public.orders where id = payment_row.order_id for update;
+  if not found or order_row.buyer_id <> payment_row.user_id or order_row.seller_id <> payment_row.seller_id then
+    raise exception 'order_party_mismatch';
+  end if;
+  if order_row.status <> 'pending' then raise exception 'order_not_pending'; end if;
+
+  commission_amount := round(payment_row.product_subtotal_kobo::numeric * 0.10)::bigint;
+  seller_amount := payment_row.product_subtotal_kobo - commission_amount;
+  platform_net := commission_amount - greatest(coalesce(p_paystack_fee_kobo,0),0);
+
+  update public.payments
+  set status = 'success',
+      paystack_transaction_id = p_paystack_transaction_id,
+      paid_at = p_paid_at,
+      raw = p_raw,
+      updated_at = now()
+  where id = payment_row.id;
+
+  insert into public.marketplace_commissions(
+    order_id,seller_id,buyer_id,product_subtotal_kobo,commission_rate_bps,
+    platform_commission_kobo,seller_earnings_kobo,paystack_fee_kobo,
+    net_platform_commission_kobo,status,paystack_reference,paystack_transaction_id,updated_at
+  )
+  values(
+    payment_row.order_id,order_row.seller_id,order_row.buyer_id,
+    payment_row.product_subtotal_kobo,1000,commission_amount,seller_amount,
+    greatest(coalesce(p_paystack_fee_kobo,0),0),platform_net,
+    'processing',p_reference,p_paystack_transaction_id,now()
+  )
+  on conflict(order_id) do nothing;
+
+  update public.orders set status = 'confirmed', updated_at = now() where id = order_row.id;
+
+  insert into public.notifications(user_id,title,body,link)
+  values
+    (order_row.buyer_id,'Payment successful','Your ABSU Trade order has been paid. Track its progress from My Orders.','/dashboard/orders'),
+    (order_row.seller_id,'Paid order received','A buyer has paid for an order. Open your seller dashboard to process it.','/seller/orders');
+
+  return query select false;
+end
+$function$;
+
+revoke all on function public.release_marketplace_order(text,text,jsonb) from public, anon, authenticated;
+grant execute on function public.release_marketplace_order(text,text,jsonb) to service_role;
+revoke all on function public.apply_marketplace_payment(text,bigint,text,text,timestamptz,uuid,uuid,bigint,jsonb) from public, anon, authenticated;
+grant execute on function public.apply_marketplace_payment(text,bigint,text,text,timestamptz,uuid,uuid,bigint,jsonb) to service_role;
+
 -- Private verification documents are only accessible to the owning agent and admins.
 drop policy if exists hux_verification_upload_own on storage.objects;
 create policy hux_verification_upload_own on storage.objects

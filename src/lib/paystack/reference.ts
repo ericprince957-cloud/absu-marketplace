@@ -20,3 +20,14 @@ export function generateHuxReference(): string {
 export function isHuxReference(value: unknown): value is string {
   return typeof value === "string" && HUX_REF_RE.test(value);
 }
+
+const ORDER_PREFIX = "ORD-";
+const ORDER_REF_RE = /^ORD-[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+export function generateMarketplaceReference(): string {
+  return ORDER_PREFIX + randomUUID();
+}
+
+export function isMarketplaceReference(value: unknown): value is string {
+  return typeof value === "string" && ORDER_REF_RE.test(value);
+}
