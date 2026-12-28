@@ -17,5 +17,5 @@ export default async function HuxDashboardLayout({ children }: { children: React
   const user = await requireUser("/hux/dashboard");
   const roles = await getRoles(user.id);
   if (!roles.includes("hux_agent")) redirect("/dashboard");
-  return <AppShell area="Hux Agent" items={items} switchLinks={[{ href: "/lodges", label: "Accommodation marketplace" }, { href: "/dashboard", label: "My account" }]}>{children}</AppShell>;
+  return <AppShell area="Hux Agent" items={items} switchLinks={[{ href: "/lodges", label: "Accommodation marketplace" }, ...(roles.includes("seller") ? [{ href: "/seller", label: "Seller area" }] : []), { href: "/dashboard", label: "My account" }]}>{children}</AppShell>;
 }

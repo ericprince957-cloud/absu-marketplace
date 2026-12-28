@@ -27,6 +27,7 @@ export default async function SellerLayout({ children }: { children: ReactNode }
       items={items}
       switchLinks={[
         { href: "/marketplace", label: "Marketplace" },
+        ...(roles.includes("hux_agent") ? [{ href: "/hux/dashboard", label: "Hux Agent" }] : []),
         { href: "/dashboard", label: "My account" },
       ]}
     >

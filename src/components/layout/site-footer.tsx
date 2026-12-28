@@ -16,12 +16,12 @@ const columns = [
     { href: "/dashboard/saved", label: "Saved items" }, { href: "/dashboard/orders", label: "My orders" },
   ]},
   { title: "Sell", links: [
-    { href: "/register?role=seller", label: "Become a seller" }, { href: "/seller/products/new", label: "List a product" },
+    { href: "/pricing", label: "Become a seller" }, { href: "/seller/products/new", label: "List a product" },
     { href: "/seller", label: "Seller dashboard" },
   ]},
   { title: "Hux accommodation", links: [
     { href: "/lodges", label: "Find accommodation" }, { href: "/hux", label: "Become a Hux Agent" },
-    { href: "/register?role=hux_agent", label: "Agent registration" },
+    { href: "/hux", label: "Agent registration" },
   ]},
   { title: "Company", links: [
     { href: "/about", label: "About" }, { href: "/contact", label: "Contact & support" },
