@@ -40,7 +40,7 @@ export async function updateProfile(_prev: ActionState, formData: FormData): Pro
 
 /**
  * Change an order's status. The database function decides who may do what:
- * buyers can cancel their pending orders; sellers can confirm, complete or cancel.
+ * only sellers can mark a paid order complete; admins handle cancellations and refunds.
  */
 export async function updateOrderStatus(formData: FormData): Promise<void> {
   const user = await requireUser("/dashboard/orders");
