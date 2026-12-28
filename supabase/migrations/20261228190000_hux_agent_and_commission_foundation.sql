@@ -1087,8 +1087,10 @@ begin
   select * into order_row from public.orders where id = p_order_id for update;
   if not found then raise exception 'not_found'; end if;
 
-  if public.is_admin() then
-    if p_status not in ('completed','cancelled') then raise exception 'invalid_transition'; end if;
+  if public.is_admin() and p_status = 'cancelled' then
+    null;
+  elsif public.is_admin() and order_row.status = 'confirmed' and p_status = 'completed' then
+    null;
   elsif order_row.seller_id = uid and order_row.status = 'confirmed' and p_status = 'completed' then
     null;
   else
