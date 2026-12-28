@@ -1,10 +1,9 @@
 import Link from "next/link";
-import { MessageCircle, Search, Send } from "lucide-react";
+import { Search, Send } from "lucide-react";
 import { createItemRequest, respondToItemRequest } from "@/app/(site)/actions";
 import { PageHeader } from "@/components/ui/card";
 import { getRoles, getUser } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
-import { toWhatsAppNumber } from "@/lib/utils";
 import { listCategories } from "@/lib/data/categories";
 
 export const metadata = {
@@ -30,15 +29,15 @@ export default async function RequestsPage({ searchParams }: { searchParams: Pro
 
   const requestIds = (requests ?? []).map((r) => r.id);
   const { data: responses } = user && requestIds.length > 0
-    ? await supabase.from("item_request_responses").select("id,request_id,seller_id,message,contact_whatsapp,created_at").in("request_id", requestIds)
-    : { data: [] as { id: string; request_id: string; seller_id: string; message: string; contact_whatsapp: string | null; created_at: string }[] };
+    ? await supabase.from("item_request_responses").select("id,request_id,message,created_at").in("request_id", requestIds)
+    : { data: [] as { id: string; request_id: string; message: string; created_at: string }[] };
 
   const errorMessage = params.error === "invalid" ? "Check the title, description and location fields."
     : params.error === "date" ? "Choose a valid date that is today or later."
     : params.error === "save" ? "We couldn't publish your request. Please try again."
     : params.error === "response" ? "Enter a response between 5 and 800 characters."
     : params.error === "closed" ? "This request is no longer open."
-    : params.error === "whatsapp" ? "Add your WhatsApp number to your profile before responding to requests."
+    : params.error === "contact" ? "Keep phone numbers, emails and external contact links out of request replies. Use ABSU Trade checkout and support."
     : params.error === "duplicate" ? "You have already responded to this request, or the response could not be saved."
     : null;
 
@@ -102,11 +101,7 @@ export default async function RequestsPage({ searchParams }: { searchParams: Pro
               {own ? (
                 <div className="mt-4 border-t border-stone-100 pt-3">
                   <p className="text-sm font-semibold text-stone-800">{requestResponses.length} seller response{requestResponses.length===1?"":"s"}</p>
-                  {requestResponses.map((response) => {
-                    const wa=toWhatsAppNumber(response.contact_whatsapp);
-                    const message=encodeURIComponent("Hello, I saw your response to my ABSU Trade request: "+request.title);
-                    return <div key={response.id} className="mt-3 rounded-xl bg-stone-50 p-3"><p className="text-sm text-stone-700">{response.message}</p>{wa ? <a href={`https://wa.me/${wa}?text=${message}`} target="_blank" rel="noopener noreferrer" className="mt-2 inline-flex items-center gap-2 text-sm font-semibold text-emerald-700"><MessageCircle className="size-4"/> Chat with seller on WhatsApp</a> : <p className="mt-2 text-xs text-stone-500">Seller has not provided a WhatsApp number.</p>}</div>;
-                  })}
+                  {requestResponses.map((response) => <div key={response.id} className="mt-3 rounded-xl bg-stone-50 p-3"><p className="text-xs font-bold uppercase tracking-wide text-stone-500">Seller response</p><p className="mt-1 text-sm text-stone-700">{response.message}</p></div>)}
                 </div>
               ) : user && roles.includes("seller") ? (
                 <form action={respondToItemRequest} className="mt-4 space-y-2 border-t border-stone-100 pt-3">

@@ -952,6 +952,29 @@ revoke all on function public.apply_marketplace_payment(text,bigint,text,text,ti
 grant execute on function public.apply_marketplace_payment(text,bigint,text,text,timestamptz,uuid,uuid,bigint,jsonb) to service_role;
 
 -- Seller public identity and buyer-to-seller comment channels are no longer public.
+-- Item-request replies stay in-platform. Historical WhatsApp values remain stored
+-- but are no longer selectable by buyers or sellers.
+drop policy if exists item_request_responses_insert_seller on public.item_request_responses;
+create policy item_request_responses_insert_seller on public.item_request_responses
+  for insert to authenticated
+  with check (
+    seller_id = (select auth.uid())
+    and exists (select 1 from public.user_roles ur where ur.user_id = (select auth.uid()) and ur.role = 'seller')
+    and exists (select 1 from public.profiles p where p.id = (select auth.uid()) and p.is_suspended = false)
+    and exists (
+      select 1 from public.item_requests r
+      where r.id = item_request_responses.request_id
+        and r.status = 'open'
+        and r.requester_id <> (select auth.uid())
+    )
+  );
+revoke all on public.item_request_responses from public, anon, authenticated;
+revoke select (id,request_id,seller_id,message,contact_whatsapp,created_at) on public.item_request_responses from public, anon, authenticated;
+revoke insert (request_id,seller_id,message,contact_whatsapp) on public.item_request_responses from public, anon, authenticated;
+grant select (id,request_id,message,created_at) on public.item_request_responses to authenticated;
+grant insert (request_id,seller_id,message) on public.item_request_responses to authenticated;
+
+
 revoke all on public.seller_public from public, anon, authenticated;
 revoke all on public.product_comments from public, anon, authenticated;
 revoke all on public.product_comment_replies from public, anon, authenticated;
