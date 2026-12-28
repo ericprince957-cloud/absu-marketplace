@@ -158,6 +158,8 @@ as $function$
   );
 $function$;
 
+alter table public.hux_agent_subscriptions add column if not exists renewal_reminder_sent_at timestamptz;
+
 create table if not exists public.property_enquiries (
   id uuid primary key default gen_random_uuid(),
   listing_id uuid not null references public.accommodation_listings(id) on delete restrict,
@@ -173,6 +175,8 @@ create table if not exists public.property_enquiries (
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now()
 );
+alter table public.property_enquiries add column if not exists agent_response text;
+alter table public.property_enquiries add column if not exists responded_at timestamptz;
 alter table public.property_enquiries enable row level security;
 drop policy if exists property_enquiries_participant_read on public.property_enquiries;
 create policy property_enquiries_participant_read on public.property_enquiries
@@ -940,8 +944,6 @@ where r.role='seller'
     select 1 from public.seller_payout_accounts p where p.user_id=r.user_id
   );
 
-commit;
-
 create or replace function public.admin_set_commission_status(
   p_commission_id uuid,
   p_status text,
@@ -978,3 +980,4 @@ $function$;
 revoke all on function public.admin_set_commission_status(uuid,text,text) from public, anon, authenticated;
 grant execute on function public.admin_set_commission_status(uuid,text,text) to authenticated;
 
+commit;
