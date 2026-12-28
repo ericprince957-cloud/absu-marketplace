@@ -1,0 +1,472 @@
+-- ABSU Trade Hux + commission foundation.
+-- This migration changes schema and future workflow rules only.
+-- It does NOT update/delete existing profiles, auth.users, products, images,
+-- accommodation listings, orders, order items, or historical payments.
+-- Apply only after a current recoverable production backup is verified.
+
+begin;
+
+-- Role choices are permissions, not public profile data.
+alter table public.user_roles drop constraint if exists user_roles_role_check;
+alter table public.user_roles
+  add constraint user_roles_role_check
+  check (role = any (array['student'::text, 'seller'::text, 'hux_agent'::text, 'admin'::text]));
+
+create table if not exists public.account_intents (
+  user_id uuid primary key references auth.users(id) on delete cascade,
+  requested_role text not null check (requested_role in ('seller','hux_agent')),
+  created_at timestamptz not null default now()
+);
+alter table public.account_intents enable row level security;
+drop policy if exists account_intents_select_own on public.account_intents;
+create policy account_intents_select_own on public.account_intents
+  for select to authenticated using (user_id = (select auth.uid()));
+grant select on public.account_intents to authenticated;
+revoke insert, update, delete on public.account_intents from anon, authenticated;
+
+create table if not exists public.hux_agents (
+  user_id uuid primary key references public.profiles(id) on delete cascade,
+  full_name text not null,
+  agency_name text,
+  bio text,
+  location text,
+  service_areas text[] not null default '{}',
+  phone text,
+  email text,
+  whatsapp text,
+  show_phone boolean not null default false,
+  show_email boolean not null default false,
+  show_whatsapp boolean not null default false,
+  verification_status text not null default 'pending'
+    check (verification_status in ('pending','reviewing','verified','rejected','suspended')),
+  verification_document_path text,
+  verification_note text,
+  verified_by uuid references public.profiles(id),
+  verified_at timestamptz,
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now()
+);
+alter table public.hux_agents enable row level security;
+drop policy if exists hux_agents_select_own_admin on public.hux_agents;
+create policy hux_agents_select_own_admin on public.hux_agents
+  for select to authenticated
+  using (user_id = (select auth.uid()) or public.is_admin());
+drop policy if exists hux_agents_update_own on public.hux_agents;
+create policy hux_agents_update_own on public.hux_agents
+  for update to authenticated
+  using (user_id = (select auth.uid()))
+  with check (user_id = (select auth.uid()));
+grant select on public.hux_agents to authenticated;
+grant update (full_name, agency_name, bio, location, service_areas, phone, email, whatsapp,
+              show_phone, show_email, show_whatsapp) on public.hux_agents to authenticated;
+revoke insert, delete on public.hux_agents from anon, authenticated;
+revoke update (verification_status, verification_document_path, verification_note, verified_by, verified_at, user_id)
+  on public.hux_agents from anon, authenticated;
+
+create table if not exists public.hux_agent_subscriptions (
+  id uuid primary key default gen_random_uuid(),
+  user_id uuid not null references public.hux_agents(user_id) on delete restrict,
+  payment_id uuid unique references public.payments(id) on delete restrict,
+  reference text not null unique,
+  amount_kobo integer not null default 150000 check (amount_kobo = 150000),
+  status text not null default 'pending'
+    check (status in ('pending','active','expired','failed','cancelled','refunded')),
+  period_start timestamptz,
+  period_end timestamptz,
+  paystack_transaction_id text unique,
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now()
+);
+alter table public.hux_agent_subscriptions enable row level security;
+drop policy if exists hux_subscriptions_select_own_admin on public.hux_agent_subscriptions;
+create policy hux_subscriptions_select_own_admin on public.hux_agent_subscriptions
+  for select to authenticated
+  using (user_id = (select auth.uid()) or public.is_admin());
+grant select on public.hux_agent_subscriptions to authenticated;
+revoke insert, update, delete on public.hux_agent_subscriptions from anon, authenticated;
+create index if not exists hux_agent_subscriptions_user_period_idx
+  on public.hux_agent_subscriptions(user_id, period_end desc);
+
+create table if not exists public.seller_payout_accounts (
+  user_id uuid primary key references public.profiles(id) on delete restrict,
+  bank_code text not null,
+  bank_name text not null,
+  account_name text not null,
+  account_number_last4 text not null check (account_number_last4 ~ '^[0-9]{4}$'),
+  paystack_subaccount_code text unique not null,
+  status text not null default 'active' check (status in ('pending','active','failed','disabled')),
+  verified_at timestamptz not null default now(),
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now()
+);
+alter table public.seller_payout_accounts enable row level security;
+drop policy if exists seller_payout_accounts_select_own_admin on public.seller_payout_accounts;
+create policy seller_payout_accounts_select_own_admin on public.seller_payout_accounts
+  for select to authenticated
+  using (user_id = (select auth.uid()) or public.is_admin());
+grant select on public.seller_payout_accounts to authenticated;
+revoke insert, update, delete on public.seller_payout_accounts from anon, authenticated;
+
+create table if not exists public.marketplace_commissions (
+  id uuid primary key default gen_random_uuid(),
+  order_id uuid not null unique references public.orders(id) on delete restrict,
+  seller_id uuid not null references public.profiles(id) on delete restrict,
+  buyer_id uuid not null references public.profiles(id) on delete restrict,
+  product_subtotal_kobo bigint not null check (product_subtotal_kobo >= 0),
+  commission_rate_bps integer not null default 1000 check (commission_rate_bps = 1000),
+  platform_commission_kobo bigint not null check (platform_commission_kobo >= 0),
+  seller_earnings_kobo bigint not null check (seller_earnings_kobo >= 0),
+  paystack_fee_kobo bigint not null default 0 check (paystack_fee_kobo >= 0),
+  net_platform_commission_kobo bigint not null check (net_platform_commission_kobo >= 0),
+  status text not null default 'pending'
+    check (status in ('pending','processing','paid','failed','refunded','adjusted')),
+  paystack_reference text unique,
+  paystack_transaction_id text unique,
+  settled_at timestamptz,
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now(),
+  constraint marketplace_commission_split_check
+    check (platform_commission_kobo + seller_earnings_kobo = product_subtotal_kobo)
+);
+alter table public.marketplace_commissions enable row level security;
+drop policy if exists marketplace_commissions_seller_admin_read on public.marketplace_commissions;
+create policy marketplace_commissions_seller_admin_read on public.marketplace_commissions
+  for select to authenticated
+  using (seller_id = (select auth.uid()) or public.is_admin());
+grant select on public.marketplace_commissions to authenticated;
+revoke insert, update, delete on public.marketplace_commissions from anon, authenticated;
+create index if not exists marketplace_commissions_seller_created_idx
+  on public.marketplace_commissions(seller_id, created_at desc);
+create index if not exists marketplace_commissions_status_created_idx
+  on public.marketplace_commissions(status, created_at desc);
+
+create table if not exists public.property_enquiries (
+  id uuid primary key default gen_random_uuid(),
+  listing_id uuid not null references public.accommodation_listings(id) on delete restrict,
+  agent_id uuid not null references public.hux_agents(user_id) on delete restrict,
+  customer_id uuid not null references public.profiles(id) on delete restrict,
+  message text not null check (char_length(btrim(message)) between 5 and 1500),
+  preferred_contact text not null default 'platform'
+    check (preferred_contact in ('platform','phone','email','whatsapp')),
+  status text not null default 'new'
+    check (status in ('new','responded','closed','spam')),
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now()
+);
+alter table public.property_enquiries enable row level security;
+drop policy if exists property_enquiries_participant_read on public.property_enquiries;
+create policy property_enquiries_participant_read on public.property_enquiries
+  for select to authenticated
+  using (customer_id = (select auth.uid()) or agent_id = (select auth.uid()) or public.is_admin());
+drop policy if exists property_enquiries_customer_insert on public.property_enquiries;
+create policy property_enquiries_customer_insert on public.property_enquiries
+  for insert to authenticated
+  with check (
+    customer_id = (select auth.uid())
+    and exists (
+      select 1 from public.accommodation_listings l
+      where l.id = listing_id and l.owner_id = agent_id and l.status = 'approved'
+    )
+  );
+drop policy if exists property_enquiries_agent_update on public.property_enquiries;
+create policy property_enquiries_agent_update on public.property_enquiries
+  for update to authenticated
+  using (agent_id = (select auth.uid()) or public.is_admin())
+  with check (agent_id = (select auth.uid()) or public.is_admin());
+grant select, insert, update on public.property_enquiries to authenticated;
+revoke delete on public.property_enquiries from anon, authenticated;
+create index if not exists property_enquiries_agent_created_idx
+  on public.property_enquiries(agent_id, created_at desc);
+create index if not exists property_enquiries_customer_created_idx
+  on public.property_enquiries(customer_id, created_at desc);
+
+create table if not exists public.property_viewing_requests (
+  id uuid primary key default gen_random_uuid(),
+  listing_id uuid not null references public.accommodation_listings(id) on delete restrict,
+  agent_id uuid not null references public.hux_agents(user_id) on delete restrict,
+  customer_id uuid not null references public.profiles(id) on delete restrict,
+  requested_for timestamptz not null,
+  note text,
+  status text not null default 'requested'
+    check (status in ('requested','confirmed','rescheduled','completed','cancelled','declined')),
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now()
+);
+alter table public.property_viewing_requests enable row level security;
+drop policy if exists property_viewing_requests_participant_read on public.property_viewing_requests;
+create policy property_viewing_requests_participant_read on public.property_viewing_requests
+  for select to authenticated
+  using (customer_id = (select auth.uid()) or agent_id = (select auth.uid()) or public.is_admin());
+drop policy if exists property_viewing_requests_customer_insert on public.property_viewing_requests;
+create policy property_viewing_requests_customer_insert on public.property_viewing_requests
+  for insert to authenticated
+  with check (
+    customer_id = (select auth.uid())
+    and requested_for > now()
+    and exists (
+      select 1 from public.accommodation_listings l
+      where l.id = listing_id and l.owner_id = agent_id and l.status = 'approved'
+    )
+  );
+drop policy if exists property_viewing_requests_agent_update on public.property_viewing_requests;
+create policy property_viewing_requests_agent_update on public.property_viewing_requests
+  for update to authenticated
+  using (agent_id = (select auth.uid()) or public.is_admin())
+  with check (agent_id = (select auth.uid()) or public.is_admin());
+grant select, insert, update on public.property_viewing_requests to authenticated;
+revoke delete on public.property_viewing_requests from anon, authenticated;
+create index if not exists property_viewing_requests_agent_date_idx
+  on public.property_viewing_requests(agent_id, requested_for);
+
+-- Additive listing lifecycle fields. Existing listing rows are not updated.
+alter table public.accommodation_listings
+  add column if not exists availability_status text,
+  add column if not exists last_confirmed_at timestamptz,
+  add column if not exists next_confirmation_at timestamptz,
+  add column if not exists reminder_stage smallint not null default 0,
+  add column if not exists rented_at timestamptz,
+  add column if not exists sold_at timestamptz;
+
+alter table public.accommodation_listings
+  drop constraint if exists accommodation_listings_availability_status_check;
+alter table public.accommodation_listings
+  add constraint accommodation_listings_availability_status_check
+  check (availability_status is null or availability_status in
+    ('available','limited','pending_inspection','rented','sold','unconfirmed'));
+create index if not exists accommodation_listings_availability_due_idx
+  on public.accommodation_listings(next_confirmation_at)
+  where status = 'approved' and availability_status in ('available','limited','pending_inspection');
+
+create table if not exists public.accommodation_availability_events (
+  id uuid primary key default gen_random_uuid(),
+  listing_id uuid not null references public.accommodation_listings(id) on delete restrict,
+  actor_id uuid not null references public.profiles(id) on delete restrict,
+  previous_status text,
+  new_status text not null check (new_status in
+    ('available','limited','pending_inspection','rented','sold','unconfirmed')),
+  created_at timestamptz not null default now()
+);
+alter table public.accommodation_availability_events enable row level security;
+drop policy if exists accommodation_availability_events_owner_admin_read on public.accommodation_availability_events;
+create policy accommodation_availability_events_owner_admin_read on public.accommodation_availability_events
+  for select to authenticated
+  using (
+    public.is_admin()
+    or exists (select 1 from public.accommodation_listings l
+      where l.id = listing_id and l.owner_id = (select auth.uid()))
+  );
+grant select on public.accommodation_availability_events to authenticated;
+revoke insert, update, delete on public.accommodation_availability_events from anon, authenticated;
+
+-- Keep private contact details out of direct public table reads.
+-- App pages will use safe listing fields and this RPC for the agent's opted-in public contacts.
+create or replace function public.get_public_hux_agent_profile(p_user_id uuid)
+returns table (
+  user_id uuid,
+  full_name text,
+  agency_name text,
+  bio text,
+  location text,
+  service_areas text[],
+  verification_status text,
+  phone text,
+  email text,
+  whatsapp text,
+  created_at timestamptz
+)
+language sql
+stable
+security definer
+set search_path = ''
+as $function$
+  select
+    a.user_id, a.full_name, a.agency_name, a.bio, a.location, a.service_areas,
+    a.verification_status,
+    case when a.show_phone then a.phone else null end,
+    case when a.show_email then a.email else null end,
+    case when a.show_whatsapp then a.whatsapp else null end,
+    a.created_at
+  from public.hux_agents a
+  where a.user_id = p_user_id
+    and a.verification_status = 'verified'
+    and exists (
+      select 1 from public.hux_agent_subscriptions s
+      where s.user_id = a.user_id and s.status = 'active' and s.period_end > now()
+    );
+$function$;
+revoke all on function public.get_public_hux_agent_profile(uuid) from public;
+grant execute on function public.get_public_hux_agent_profile(uuid) to anon, authenticated;
+
+create or replace function public.is_hux_agent(uid uuid)
+returns boolean
+language sql
+stable
+security definer
+set search_path = ''
+as $function$
+  select exists (
+    select 1 from public.user_roles r
+    join public.profiles p on p.id = r.user_id
+    where r.user_id = uid and r.role = 'hux_agent' and not p.is_suspended
+  );
+$function$;
+
+-- Seller access is now commission-based. Historical membership rows remain intact for audit;
+-- they no longer gate product creation or editing.
+create or replace function public.has_active_membership(uid uuid)
+returns boolean
+language sql
+stable
+security definer
+set search_path = ''
+as $function$
+  select exists (
+    select 1 from public.user_roles r
+    join public.profiles p on p.id = r.user_id
+    where r.user_id = uid and r.role = 'seller' and not p.is_suspended
+  );
+$function$;
+
+-- New signups retain the selected role intent. Existing accounts are not rewritten.
+create or replace function public.handle_auth_user_created()
+returns trigger
+language plpgsql
+security definer
+set search_path = ''
+as $function$
+declare
+  requested_role text := new.raw_user_meta_data->>'account_type';
+begin
+  insert into public.profiles(id,email,full_name,phone)
+  values (
+    new.id,
+    new.email,
+    nullif(new.raw_user_meta_data->>'full_name',''),
+    nullif(new.raw_user_meta_data->>'phone','')
+  )
+  on conflict(id) do update set email=excluded.email;
+
+  insert into public.user_roles(user_id,role)
+  values(new.id,'student')
+  on conflict do nothing;
+
+  if requested_role in ('seller','hux_agent') then
+    insert into public.account_intents(user_id,requested_role)
+    values(new.id,requested_role)
+    on conflict(user_id) do update set requested_role=excluded.requested_role;
+  end if;
+
+  if requested_role = 'hux_agent' then
+    insert into public.user_roles(user_id,role)
+    values(new.id,'hux_agent')
+    on conflict do nothing;
+
+    insert into public.hux_agents(user_id,full_name,phone,email)
+    values (
+      new.id,
+      coalesce(nullif(new.raw_user_meta_data->>'full_name',''),'New Hux Agent'),
+      nullif(new.raw_user_meta_data->>'phone',''),
+      new.email
+    )
+    on conflict(user_id) do nothing;
+  end if;
+
+  return new;
+end
+$function$;
+
+-- Approval no longer allocates a free seller slot or charges membership.
+create or replace function public.review_seller_application(
+  p_application_id uuid,
+  p_approve boolean,
+  p_note text
+)
+returns void
+language plpgsql
+security definer
+set search_path = ''
+as $function$
+declare
+  app public.seller_applications%rowtype;
+begin
+  if not public.is_admin() then raise exception 'forbidden'; end if;
+  select * into app from public.seller_applications where id=p_application_id for update;
+  if not found or app.status <> 'pending' then raise exception 'invalid_application'; end if;
+
+  if p_approve and (
+    app.business_name is null or length(trim(app.business_name)) < 2
+    or app.description is null or length(trim(app.description)) < 10
+    or app.phone is null or length(trim(app.phone)) < 10
+    or app.location is null or length(trim(app.location)) < 2
+    or not exists (
+      select 1 from public.profiles p
+      where p.id=app.user_id and p.full_name is not null and length(trim(p.full_name)) >= 2
+    )
+    or not exists (
+      select 1 from auth.users u
+      where u.id=app.user_id and u.email_confirmed_at is not null
+    )
+  ) then raise exception 'seller_details_required'; end if;
+
+  update public.seller_applications
+  set status=case when p_approve then 'approved' else 'rejected' end,
+      admin_note=p_note,
+      reviewed_by=(select auth.uid()),
+      reviewed_at=now()
+  where id=app.id;
+
+  if p_approve then
+    insert into public.user_roles(user_id,role)
+    values(app.user_id,'seller')
+    on conflict do nothing;
+  end if;
+
+  insert into public.notifications(user_id,title,body,link)
+  values(
+    app.user_id,
+    'Seller application reviewed',
+    case when p_approve
+      then 'Your seller application was approved. You can now list products on ABSU Trade. ABSU Trade earns a 10% commission on successful sales; sellers retain 90%.'
+      else coalesce(p_note,'Your seller application was rejected.')
+    end,
+    '/seller'
+  );
+end
+$function$;
+
+-- Private verification bucket; files are not publicly readable.
+insert into storage.buckets(id,name,public,file_size_limit,allowed_mime_types)
+values (
+  'hux-agent-verification',
+  'hux-agent-verification',
+  false,
+  5242880,
+  array['image/jpeg','image/png','application/pdf']
+)
+on conflict (id) do nothing;
+
+-- Business settings. Existing seller membership settings are retained as legacy audit values.
+insert into public.app_settings(key,value) values
+  ('seller_commission_percent','10'::jsonb),
+  ('hux_agent_monthly_price_kobo','150000'::jsonb),
+  ('hux_agent_period_days','30'::jsonb),
+  ('hux_availability_first_reminder_days','7'::jsonb),
+  ('hux_availability_second_reminder_days','14'::jsonb),
+  ('hux_availability_final_reminder_days','21'::jsonb),
+  ('hux_availability_hide_after_days','30'::jsonb)
+on conflict (key) do update set value=excluded.value;
+
+-- Existing sellers receive an in-app request to add payout details.
+-- This inserts notifications only; it does not change seller accounts or products.
+insert into public.notifications(user_id,title,body,link)
+select distinct r.user_id,
+  'Add your bank details',
+  'ABSU Trade has updated its seller payment system. Add and verify your bank details to receive payouts from future sales. Your existing store and listings remain unchanged.',
+  '/seller/settings/payouts'
+from public.user_roles r
+where r.role='seller'
+  and not exists (
+    select 1 from public.seller_payout_accounts p where p.user_id=r.user_id
+  );
+
+commit;

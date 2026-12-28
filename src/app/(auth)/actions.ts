@@ -17,7 +17,7 @@ import {
 export async function register(_prev: ActionState, formData: FormData): Promise<ActionState> {
   const parsed = registerSchema.safeParse(formToObject(formData));
   if (!parsed.success) return validationFailure(parsed.error);
-  const { full_name, email, phone, password } = parsed.data;
+  const { full_name, email, phone, password, account_type } = parsed.data;
 
   const supabase = await createClient();
   const siteUrl = await getSiteUrl();
@@ -26,9 +26,8 @@ export async function register(_prev: ActionState, formData: FormData): Promise<
     email,
     password,
     options: {
-      // Copied into `profiles` by the database trigger (see docs/BACKEND_CONTRACT.md).
-      data: { full_name, phone: phone || null },
-      emailRedirectTo: `${siteUrl}/auth/callback?next=${encodeURIComponent("/login?verified=1")}`,
+      data: { full_name, phone: phone || null, account_type },
+      emailRedirectTo: \`\${siteUrl}/auth/callback?next=\${encodeURIComponent("/onboarding")}\`,
     },
   });
 
@@ -39,7 +38,6 @@ export async function register(_prev: ActionState, formData: FormData): Promise<
     return fail("We could not create your account. Please try again.");
   }
 
-  // Same response whether or not the email already exists (prevents account enumeration).
   redirect("/login?checkEmail=1");
 }
 
@@ -51,9 +49,7 @@ export async function login(_prev: ActionState, formData: FormData): Promise<Act
   const { data, error } = await supabase.auth.signInWithPassword(parsed.data);
 
   if (error) {
-    if (/not confirmed/i.test(error.message)) {
-      return fail("Please confirm your email using the link we sent before logging in.");
-    }
+    if (/not confirmed/i.test(error.message)) return fail("Please confirm your email using the link we sent before logging in.");
     return fail("Incorrect email or password.");
   }
 
@@ -79,11 +75,9 @@ export async function forgotPassword(_prev: ActionState, formData: FormData): Pr
   const supabase = await createClient();
   const siteUrl = await getSiteUrl();
   const { error } = await supabase.auth.resetPasswordForEmail(parsed.data.email, {
-    redirectTo: `${siteUrl}/auth/callback?next=${encodeURIComponent("/reset-password")}`,
+    redirectTo: \`\${siteUrl}/auth/callback?next=\${encodeURIComponent("/reset-password")}\`,
   });
   if (error) console.error("[auth] resetPasswordForEmail failed:", error.message);
-
-  // Always the same message so attackers cannot discover which emails are registered.
   return success("If an account exists for that email, a reset link is on its way.");
 }
 
