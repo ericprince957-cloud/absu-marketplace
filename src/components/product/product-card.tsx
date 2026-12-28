@@ -3,7 +3,7 @@ import Link from "next/link";
 import { ArrowRight, ImageOff, MapPin, CalendarCheck } from "lucide-react";
 import { SaveButton } from "@/components/product/save-button";
 import { PRODUCT_CONDITIONS } from "@/config/site";
-import { formatNaira, publicImageUrl } from "@/lib/utils";
+import { formatNaira, publicImageUrl, sanitizePublicListingText } from "@/lib/utils";
 import type { Product } from "@/types";
 
 export function conditionLabel(value: string) {
@@ -24,7 +24,7 @@ export function ProductCard({ product, saved, signedIn }: { product: Product; sa
           {cover ? (
             <Image
               src={cover}
-              alt={product.title}
+              alt={sanitizePublicListingText(product.title)}
               fill
               sizes="(min-width:1024px) 22vw, (min-width:640px) 30vw, 46vw"
               className="object-cover transition duration-300 group-hover:scale-105"
@@ -37,12 +37,12 @@ export function ProductCard({ product, saved, signedIn }: { product: Product; sa
         </div>
 
         <div className="flex flex-1 flex-col px-1.5 pb-1 pt-2.5">
-          <h3 className="line-clamp-2 min-h-[2.5rem] font-sans text-[13.5px] font-medium leading-snug text-stone-900">{product.title}</h3>
-          {product.campus_area || product.hostel_name ? <p className="mt-1 truncate text-[10px] font-medium text-brand-700">{[product.campus_area, product.hostel_name].filter(Boolean).join(" · ")}</p> : null}
+          <h3 className="line-clamp-2 min-h-[2.5rem] font-sans text-[13.5px] font-medium leading-snug text-stone-900">{sanitizePublicListingText(product.title)}</h3>
+          {product.campus_area || product.hostel_name ? <p className="mt-1 truncate text-[10px] font-medium text-brand-700">{[sanitizePublicListingText(product.campus_area), sanitizePublicListingText(product.hostel_name)].filter(Boolean).join(" · ")}</p> : null}
           {product.location ? (
             <p className="mt-1 inline-flex items-center gap-1 truncate text-[11px] text-stone-500">
               <MapPin className="size-3 shrink-0" aria-hidden />
-              <span className="truncate">{product.location}</span>
+              <span className="truncate">{sanitizePublicListingText(product.location)}</span>
             </p>
           ) : null}
           <div className="mt-auto flex items-end justify-between gap-2 pt-2">

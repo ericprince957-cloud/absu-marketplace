@@ -14,7 +14,7 @@ import { Alert, Badge } from "@/components/ui/feedback";
 import { LinkButton } from "@/components/ui/button";
 import { getUser } from "@/lib/auth";
 import { getProduct, getSavedProductIds } from "@/lib/data/products";
-import { formatDate, formatNaira, publicImageUrl } from "@/lib/utils";
+import { formatDate, formatNaira, publicImageUrl, sanitizePublicListingText } from "@/lib/utils";
 import { createAdminClient } from "@/lib/supabase/admin";
 
 type Params = Promise<{ id: string }>;
@@ -26,7 +26,7 @@ export async function generateMetadata({ params }: { params: Params }): Promise<
   const description = product.description.replace(/\s+/g, " ").trim().slice(0, 155);
   const isPublicListing = product.status === "approved" && product.quantity > 0;
   return {
-    title: `${product.title} | ${formatNaira(product.price)}`,
+    title: `${sanitizePublicListingText(product.title)} | ${formatNaira(product.price)}`,
     description,
     alternates: { canonical: `/product/${product.id}` },
     robots: {
@@ -62,6 +62,10 @@ export default async function ProductPage({ params }: { params: Params }) {
     if (viewError) console.error("[product] record view failed:", viewError.message);
   }
 
+  const publicTitle = sanitizePublicListingText(product.title);
+  const publicDescription = sanitizePublicListingText(product.description);
+  const publicLocation = sanitizePublicListingText(product.location);
+  const publicHostelName = sanitizePublicListingText(product.hostel_name);
   const isOwner = user?.id === product.seller_id;
   const isLive = product.status === "approved" && product.quantity > 0;
   const images = (product.product_images ?? [])
@@ -71,7 +75,7 @@ export default async function ProductPage({ params }: { params: Params }) {
   const productStructuredData = {
     "@context": "https://schema.org",
     "@type": "Product",
-    name: product.title,
+    name: publicTitle,
     description: product.description.replace(/\s+/g, " ").trim().slice(0, 5000),
     image: images.map((item) => item.url),
     sku: product.id,
@@ -95,7 +99,7 @@ export default async function ProductPage({ params }: { params: Params }) {
     <>
     <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(productStructuredData).replace(/</g, "\\u003c") }} />
     <div className="space-y-8 pb-24 lg:pb-6">
-      <RecentlyViewed current={{ id: product.id, title: product.title, price: product.price, image: cover }} show={false} />
+      <RecentlyViewed current={{ id: product.id, title: publicTitle, price: product.price, image: cover }} show={false} />
       <div className="grid gap-7 lg:grid-cols-[1.2fr_0.8fr] lg:gap-12">
         <div className="min-w-0">
           <nav aria-label="Breadcrumb" className="mb-4 text-xs font-medium text-stone-500 sm:text-sm">
@@ -107,12 +111,12 @@ export default async function ProductPage({ params }: { params: Params }) {
               </>
             ) : null}
           </nav>
-          <ProductGallery images={images} title={product.title} />
+          <ProductGallery images={images} title={publicTitle} />
 
           <section className="mt-8 rounded-2xl bg-stone-50 p-5 sm:p-6">
             <p className="text-[10px] font-bold uppercase tracking-[0.16em] text-stone-500">About this listing</p>
             <h2 className="mt-2 text-xl font-bold text-stone-950">Product description</h2>
-            <p className="mt-3 whitespace-pre-line text-sm leading-7 text-stone-700">{product.description}</p>
+            <p className="mt-3 whitespace-pre-line text-sm leading-7 text-stone-700">{publicDescription}</p>
           </section>
         </div>
 
@@ -127,7 +131,7 @@ export default async function ProductPage({ params }: { params: Params }) {
             <div className="flex items-start justify-between gap-3">
               <div className="min-w-0">
                 <p className="text-[10px] font-bold uppercase tracking-[0.16em] text-stone-500">Campus listing</p>
-                <h1 className="mt-2 text-2xl font-extrabold leading-tight text-stone-950 sm:text-3xl">{product.title}</h1>
+                <h1 className="mt-2 text-2xl font-extrabold leading-tight text-stone-950 sm:text-3xl">{publicTitle}</h1>
               </div>
               <div className="flex shrink-0 items-center gap-2"><ShareListingButton title={product.title} description={product.description.replace(/\s+/g, " ").trim().slice(0, 140)} /><SaveButton productId={product.id} saved={saved} signedIn={Boolean(user)} className="border border-stone-200" /></div>
             </div>
@@ -138,8 +142,8 @@ export default async function ProductPage({ params }: { params: Params }) {
                 {product.quantity > 0 ? `${product.quantity} in stock` : "Sold out"}
               </Badge>
               {product.campus_area ? <Badge tone="neutral">{product.campus_area}</Badge> : null}
-              {product.hostel_name ? <Badge tone="neutral">{product.hostel_name}</Badge> : null}
-              {product.location ? (
+              {publicHostelName ? <Badge tone="neutral">{publicHostelName}</Badge> : null}
+              {publicLocation ? (
                 <span className="inline-flex items-center gap-1 rounded-full bg-stone-100 px-3 py-1.5 text-xs font-medium text-stone-600">
                   <MapPin className="size-3.5" aria-hidden /> {product.location}
                 </span>
