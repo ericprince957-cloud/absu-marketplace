@@ -85,8 +85,8 @@ export async function respondToItemRequest(formData: FormData): Promise<void> {
   const requestId = String(formData.get("request_id") ?? "");
   const message = String(formData.get("message") ?? "").trim();
   if (!/^[0-9a-f-]{36}$/i.test(requestId) || message.length < 5 || message.length > 800) redirect("/requests?error=response");
-  const digits = message.replace(/\\D/g, "");
-  if (digits.length >= 10 || /[\\w.+-]+@[\\w.-]+\\.[A-Za-z]{2,}/.test(message) || /(https?:\\/\\/|www\\.|wa\\.me|whatsapp)/i.test(message)) redirect("/requests?error=contact");
+  const digits = message.replace(/\D/g, "");
+  if (digits.length >= 10 || /[\w.+-]+@[\w.-]+\.[A-Za-z]{2,}/.test(message) || /(https?:\/\/|www\.|wa\.me|whatsapp)/i.test(message)) redirect("/requests?error=contact");
   const roles = await getRoles(user.id);
   if (!roles.includes("seller")) redirect("/seller/apply");
   const supabase = await createClient();
