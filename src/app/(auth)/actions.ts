@@ -27,7 +27,7 @@ export async function register(_prev: ActionState, formData: FormData): Promise<
     password,
     options: {
       data: { full_name, phone: phone || null, account_type },
-      emailRedirectTo: \`\${siteUrl}/auth/callback?next=\${encodeURIComponent("/onboarding")}\`,
+      emailRedirectTo: siteUrl + "/auth/callback?next=" + encodeURIComponent("/onboarding"),
     },
   });
 
@@ -75,7 +75,7 @@ export async function forgotPassword(_prev: ActionState, formData: FormData): Pr
   const supabase = await createClient();
   const siteUrl = await getSiteUrl();
   const { error } = await supabase.auth.resetPasswordForEmail(parsed.data.email, {
-    redirectTo: \`\${siteUrl}/auth/callback?next=\${encodeURIComponent("/reset-password")}\`,
+    redirectTo: siteUrl + "/auth/callback?next=" + encodeURIComponent("/reset-password"),
   });
   if (error) console.error("[auth] resetPasswordForEmail failed:", error.message);
   return success("If an account exists for that email, a reset link is on its way.");
