@@ -58,7 +58,7 @@ create policy hux_agents_update_own on public.hux_agents
   with check (user_id = (select auth.uid()));
 grant select on public.hux_agents to authenticated;
 grant update (full_name, agency_name, bio, location, service_areas, phone, email, whatsapp,
-              show_phone, show_email, show_whatsapp) on public.hux_agents to authenticated;
+              show_phone, show_email, show_whatsapp, updated_at) on public.hux_agents to authenticated;
 revoke insert, delete on public.hux_agents from anon, authenticated;
 revoke update (verification_status, verification_document_path, verification_note, verified_by, verified_at, user_id)
   on public.hux_agents from anon, authenticated;

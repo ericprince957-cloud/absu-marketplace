@@ -9,6 +9,7 @@ const items: NavItem[] = [
   { href: "/admin", label: "Overview", icon: "overview", exact: true },
   { href: "/admin/users", label: "Users", icon: "users" },
   { href: "/admin/sellers", label: "Seller applications", icon: "shield" },
+  { href: "/admin/hux-agents", label: "Hux Agent verification", icon: "users" },
   { href: "/admin/accommodations", label: "Accommodation review", icon: "overview" },
   { href: "/admin/reports", label: "Seller reports", icon: "mail" },
   { href: "/admin/products", label: "Products", icon: "boxes" },
