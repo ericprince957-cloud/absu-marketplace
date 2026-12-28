@@ -21,7 +21,7 @@ type AgentProfile = {
   show_whatsapp?: boolean;
 };
 
-export function HuxAgentProfileForm({ profile }: { profile: AgentProfile }) {
+export function HuxAgentProfileForm({ profile, showVisibilityControls = false }: { profile: AgentProfile; showVisibilityControls?: boolean }) {
   const [state, action] = useActionState(saveHuxAgentProfile, initialState);
   return (
     <form action={action} className="space-y-4" noValidate>
@@ -36,7 +36,9 @@ export function HuxAgentProfileForm({ profile }: { profile: AgentProfile }) {
         <TextField label="Professional email" name="email" type="email" defaultValue={profile.email ?? ""} />
       </div>
       <TextField label="WhatsApp number (optional)" name="whatsapp" type="tel" defaultValue={profile.whatsapp ?? ""} />
-      <section className="rounded-2xl border border-stone-200 bg-stone-50 p-4">
+      {showVisibilityControls ? <>
+        <input type="hidden" name="visibility_controls_present" value="1" />
+<section className="rounded-2xl border border-stone-200 bg-stone-50 p-4">
         <h3 className="font-bold text-stone-950">Public contact visibility</h3>
         <p className="mt-1 text-xs leading-5 text-stone-600">Choose which professional contact methods customers can see on your public agent profile. Everything stays private unless you switch it on.</p>
         <div className="mt-3 space-y-3">
@@ -45,6 +47,7 @@ export function HuxAgentProfileForm({ profile }: { profile: AgentProfile }) {
           <label className="flex items-center gap-3 text-sm text-stone-800"><input type="checkbox" name="show_whatsapp" defaultChecked={profile.show_whatsapp ?? false} /> Show my WhatsApp number</label>
         </div>
       </section>
+      </> : null}
       <SubmitButton size="lg" className="w-full" pendingText="Saving profile...">Save Hux Agent profile</SubmitButton>
     </form>
   );

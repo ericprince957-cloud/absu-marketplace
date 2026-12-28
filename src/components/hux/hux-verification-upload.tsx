@@ -21,7 +21,7 @@ export function HuxVerificationUpload({ hasDocument }: { hasDocument: boolean })
       const response = await fetch("/api/hux/verification", { method: "POST", body });
       const data = await response.json().catch(() => ({}));
       if (!response.ok) throw new Error(data.error ?? "We could not upload your document.");
-      setMessage("Document submitted successfully. Your application is now waiting for admin review.");
+      setMessage(data.automated_check_status === "flagged" ? "Submitted. Automated checks flagged details for the admin to review manually." : "Automated pre-check passed. Your application is now waiting for admin review.");
       form.reset();
       router.refresh();
     } catch (error) {

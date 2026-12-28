@@ -27,7 +27,7 @@ export async function saveHuxAgentProfile(_prev: ActionState, formData: FormData
 
   const supabase = await createClient();
   const { data: current, error: readError } = await supabase.from("hux_agents")
-    .select("full_name,agency_name,phone,email,location,verification_status,automated_check_status,automated_check_notes")
+    .select("full_name,agency_name,phone,email,location,show_phone,show_email,show_whatsapp,verification_status,automated_check_status,automated_check_notes")
     .eq("user_id", user.id).maybeSingle();
   if (readError || !current) return fail("We could not load your current agent profile. Please refresh and try again.");
 
@@ -47,9 +47,15 @@ export async function saveHuxAgentProfile(_prev: ActionState, formData: FormData
     phone,
     email: email || null,
     whatsapp: whatsapp || null,
-    show_phone: formData.get("show_phone") === "on",
-    show_email: formData.get("show_email") === "on",
-    show_whatsapp: formData.get("show_whatsapp") === "on",
+    ...(formData.has("visibility_controls_present") ? {
+      show_phone: formData.get("show_phone") === "on",
+      show_email: formData.get("show_email") === "on",
+      show_whatsapp: formData.get("show_whatsapp") === "on",
+    } : {
+      show_phone: current.show_phone,
+      show_email: current.show_email,
+      show_whatsapp: current.show_whatsapp,
+    }),
     updated_at: new Date().toISOString(),
   };
   if (sensitiveChanged && ["verified","reviewing"].includes(current.verification_status)) {
