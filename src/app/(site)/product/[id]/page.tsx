@@ -189,17 +189,7 @@ export default async function ProductPage({ params }: { params: Params }) {
           </p>
         </div>
       </div>
-      {product.status === "approved" ? (
-        <ProductComments
-          productId={product.id}
-          comments={comments}
-          currentUserId={user?.id ?? null}
-          canComment={Boolean(user?.email_confirmed_at)}
-          isAdmin={roles.includes("admin")}
-          isSeller={isOwner}
-          loginHref={"/login?next=" + encodeURIComponent("/product/" + product.id)}
-        />
-      ) : null}
+
       {isLive && !isOwner ? (
         <div className="pb-safe fixed inset-x-0 bottom-0 z-40 border-t border-stone-200 bg-white/95 px-4 pt-3 backdrop-blur lg:hidden">
           <div className="mx-auto flex max-w-2xl items-center gap-3 pb-3">

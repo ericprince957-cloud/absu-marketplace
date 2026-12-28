@@ -24,7 +24,7 @@ export default async function HuxPropertiesPage({ searchParams }: { searchParams
       .eq("owner_id", user.id).order("created_at", { ascending: false }),
     supabase.rpc("hux_listing_view_counts"),
   ]);
-  const viewsByListing = new Map((viewCounts ?? []).map((row: { listing_id: string; views_count: number }) => [row.listing_id, Number(row.views_count)]));
+  const viewsByListing = new Map<string, number>((viewCounts ?? []).map((row: { listing_id: string; views_count: number }) => [row.listing_id, Number(row.views_count)] as [string, number]));
   const params = await searchParams;
   const existing = properties?.find((item) => item.id === params.existing);
 

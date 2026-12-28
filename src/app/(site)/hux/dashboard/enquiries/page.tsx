@@ -2,7 +2,7 @@ import { redirect } from "next/navigation";
 import { Card, PageHeader } from "@/components/ui/card";
 import { requireUser, getRoles } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
-import { replyToPropertyEnquiry } from "../actions";
+import { replyToPropertyEnquiry } from "@/app/(site)/hux/actions";
 
 export const metadata = { title: "Property enquiries", robots: { index: false } };
 
