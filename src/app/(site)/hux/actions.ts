@@ -52,7 +52,7 @@ export async function saveHuxAgentProfile(_prev: ActionState, formData: FormData
     show_whatsapp: formData.get("show_whatsapp") === "on",
     updated_at: new Date().toISOString(),
   };
-  if (sensitiveChanged && current.verification_status === "verified") {
+  if (sensitiveChanged && ["verified","reviewing"].includes(current.verification_status)) {
     update.verification_status = "pending";
     update.automated_check_status = "pending";
     update.automated_check_notes = [];
@@ -71,7 +71,7 @@ export async function saveHuxAgentProfile(_prev: ActionState, formData: FormData
   revalidatePath("/hux/onboarding");
   revalidatePath("/hux/dashboard");
   revalidatePath("/hux/dashboard/settings");
-  return success(sensitiveChanged && current.verification_status === "verified"
+  return success(sensitiveChanged && ["verified","reviewing"].includes(current.verification_status)
     ? "Your profile was saved. Because verified details changed, your public verification is paused until you resubmit your document and an administrator reviews it."
     : "Your Hux Agent profile has been saved.");
 }
