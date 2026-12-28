@@ -15,7 +15,11 @@ const benefits = [
   { Icon: ChartNoAxesCombined, title: "Manage your business", text: "Track property views, enquiries, viewing requests and listing performance in one dashboard." },
 ];
 
-export default function HuxLandingPage() {
+export default async function HuxLandingPage() {
+  const user = await getUser();
+  const roles = user ? await getRoles(user.id) : [];
+  const applyHref = !user ? "/register?role=hux_agent" : roles.includes("hux_agent") ? "/hux/dashboard" : "/hux/apply";
+  const applyLabel = !user ? "Register as a Hux Agent" : roles.includes("hux_agent") ? "Open Hux dashboard" : "Apply with existing account";
   return (
     <div className="space-y-14">
       <section className="relative overflow-hidden rounded-[2rem] bg-brand-950 px-6 py-10 text-white sm:px-12 sm:py-16">
@@ -57,7 +61,7 @@ export default function HuxLandingPage() {
         <ul className="mt-6 grid gap-3 text-sm text-stone-700 sm:grid-cols-2">
           {["Verified public agent profile","Property listing management","Customer enquiries and viewing requests","Availability reminders and expiry protection","Listing performance analytics","Contact visibility settings"].map((item) => <li key={item} className="flex items-center gap-2"><BadgeCheck className="size-4 text-emerald-700" />{item}</li>)}
         </ul>
-        <Link href="/register?role=hux_agent" className="mt-7 inline-flex h-12 items-center gap-2 rounded-full bg-brand-800 px-6 text-sm font-bold text-white hover:bg-brand-900">Start your Hux Agent account <ArrowRight className="size-4" /></Link>
+        <Link href={applyHref} className="mt-7 inline-flex h-12 items-center gap-2 rounded-full bg-brand-800 px-6 text-sm font-bold text-white hover:bg-brand-900">{applyLabel} <ArrowRight className="size-4" /></Link>
       </section>
     </div>
   );
