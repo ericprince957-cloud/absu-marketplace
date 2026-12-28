@@ -10,10 +10,10 @@ export const siteConfig = {
 /** Legacy seller membership settings retained only for historical compatibility. New sellers do not pay a membership fee. */
 export const membership = {
   /** Historical free-slot limit; not used by the commission-only seller model. */
-  freeSlotLimit: 50,
+  freeSlotLimit: 0,
   /** Historical seller price; seller membership payments are disabled. */
-  priceNaira: 850,
-  priceKobo: 85_000,
+  priceNaira: 0,
+  priceKobo: 0,
   /** Historical duration; not used for new seller access. */
   periodDays: 30,
   /** Historical renewal window; not used for new seller access. */
