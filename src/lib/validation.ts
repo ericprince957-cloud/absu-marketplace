@@ -3,7 +3,7 @@ import { ORDER_STATUSES, PRODUCT_CONDITIONS, PRODUCT_STATUSES } from "@/config/s
 import type { ActionState } from "@/lib/action-state";
 
 const phone = z.string().trim().regex(/^\+?[0-9\s-]{10,16}$/, "Enter a valid phone number, e.g. 08012345678");
-const optionalText = (max: number) => z.string().trim().max(max, \`Keep this under \${max} characters\`).optional().transform((v) => (v ? v : undefined));
+const optionalText = (max: number) => z.string().trim().max(max, "Keep this under " + max + " characters").optional().transform((v) => (v ? v : undefined));
 const password = z.string().min(8, "Use at least 8 characters").max(72, "Use at most 72 characters").regex(/[A-Za-z]/, "Include at least one letter").regex(/[0-9]/, "Include at least one number");
 
 export const registerSchema = z.object({
