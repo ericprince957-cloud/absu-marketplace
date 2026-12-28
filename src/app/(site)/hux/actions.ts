@@ -219,3 +219,56 @@ export async function updatePropertyViewingStatus(formData: FormData): Promise<v
   revalidatePath("/hux/dashboard/viewings");
   revalidatePath("/dashboard/viewings");
 }
+
+
+export async function updateHuxPropertyDetails(_prev: ActionState, formData: FormData): Promise<ActionState> {
+  const user = await requireUser("/hux/dashboard/properties");
+  const roles = await getRoles(user.id);
+  if (!roles.includes("hux_agent")) return fail("This account is not registered as a Hux Agent.");
+
+  const id = String(formData.get("listing_id") ?? "");
+  const title = String(formData.get("title") ?? "").trim();
+  const description = String(formData.get("description") ?? "").trim();
+  const campus = String(formData.get("campus") ?? "");
+  const neighbourhood = String(formData.get("neighbourhood") ?? "").trim();
+  const listingType = String(formData.get("listing_type") ?? "");
+  const rentAmount = Number(formData.get("rent_amount"));
+  const paymentPeriod = String(formData.get("payment_period") ?? "");
+  const spaces = Number(formData.get("spaces"));
+  const facilities = String(formData.get("facilities") ?? "").split(",").map((value) => value.trim()).filter(Boolean).slice(0, 20);
+  const availableFrom = String(formData.get("available_from") ?? "") || null;
+
+  if (!/^[0-9a-f-]{36}$/i.test(id)) return fail("This property listing is invalid.");
+  if (title.length < 5 || title.length > 100 || description.length < 20 || description.length > 3000) return fail("Enter a clear title and a description between 20 and 3,000 characters.");
+  if (!["uturu","aba","umuahia"].includes(campus) || neighbourhood.length < 2) return fail("Choose a campus and enter the neighbourhood.");
+  if (!["single_room","bed_space","full_lodge","roommate_request"].includes(listingType)) return fail("Choose a valid accommodation type.");
+  if (!Number.isFinite(rentAmount) || rentAmount < 1000 || rentAmount > 100000000) return fail("Enter a valid rent amount.");
+  if (!["yearly","semester","monthly","one_time"].includes(paymentPeriod)) return fail("Choose a valid payment period.");
+  if (!Number.isInteger(spaces) || spaces < 1 || spaces > 100) return fail("Enter between 1 and 100 available spaces.");
+  if (availableFrom && !/^\d{4}-\d{2}-\d{2}$/.test(availableFrom)) return fail("Choose a valid availability date.");
+
+  const supabase = await createClient();
+  const { data: existing, error: existingError } = await supabase.from("accommodation_listings")
+    .select("id,owner_id").eq("id", id).eq("owner_id", user.id).maybeSingle();
+  if (existingError || !existing) return fail("This property was not found in your Hux account.");
+
+  const { data: duplicate } = await supabase.from("accommodation_listings")
+    .select("id").eq("owner_id", user.id).eq("status", "approved")
+    .neq("id", id).ilike("title", title).ilike("neighbourhood", neighbourhood).limit(1).maybeSingle();
+  if (duplicate) return fail("A similar active listing already exists. Edit that listing instead of creating another.");
+
+  const { error } = await supabase.from("accommodation_listings").update({
+    title, description, campus, neighbourhood, listing_type: listingType,
+    rent_amount: rentAmount, payment_period: paymentPeriod, spaces,
+    facilities, available_from: availableFrom, updated_at: new Date().toISOString(),
+  }).eq("id", id).eq("owner_id", user.id);
+  if (error) {
+    console.error("[hux] property update failed:", error.message);
+    return fail("We could not update this property. Please try again.");
+  }
+
+  revalidatePath("/hux/dashboard/properties");
+  revalidatePath("/lodges");
+  revalidatePath("/lodges/" + id);
+  return success("Property details updated. Your availability status and listing history were preserved.");
+}
