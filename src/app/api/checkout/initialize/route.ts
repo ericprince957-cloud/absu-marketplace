@@ -102,6 +102,17 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ error: "We could not prepare the commission record. Please try again." }, { status: 500 });
   }
 
+  const { data: commission } = await admin.from("marketplace_commissions").select("id").eq("order_id", orderId).maybeSingle();
+  if (commission) {
+    await admin.from("marketplace_commission_events").insert({
+      commission_id: commission.id,
+      actor_id: null,
+      from_status: null,
+      to_status: "pending",
+      note: "Order created and stock reserved; awaiting Paystack payment confirmation.",
+    });
+  }
+
   const siteUrl = await getSiteUrl();
   try {
     const init = await initializeTransaction({
