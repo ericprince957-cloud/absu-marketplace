@@ -253,7 +253,7 @@ export async function updateHuxPropertyDetails(_prev: ActionState, formData: For
   if (existingError || !existing) return fail("This property was not found in your Hux account.");
 
   const { data: duplicate } = await supabase.from("accommodation_listings")
-    .select("id").eq("owner_id", user.id).eq("status", "approved")
+    .select("id").eq("owner_id", user.id)
     .neq("id", id).ilike("title", title).ilike("neighbourhood", neighbourhood).limit(1).maybeSingle();
   if (duplicate) return fail("A similar active listing already exists. Edit that listing instead of creating another.");
 
