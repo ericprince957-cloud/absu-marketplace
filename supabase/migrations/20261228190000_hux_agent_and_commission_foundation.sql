@@ -890,6 +890,9 @@ grant execute on function public.release_marketplace_order(text,text,jsonb) to s
 revoke all on function public.apply_marketplace_payment(text,bigint,text,text,timestamptz,uuid,uuid,bigint,jsonb) from public, anon, authenticated;
 grant execute on function public.apply_marketplace_payment(text,bigint,text,text,timestamptz,uuid,uuid,bigint,jsonb) to service_role;
 
+-- Seller public identity is no longer a buyer-facing directory.
+revoke all on public.seller_public from public, anon, authenticated;
+
 -- Private verification documents are only accessible to the owning agent and admins.
 drop policy if exists hux_verification_upload_own on storage.objects;
 create policy hux_verification_upload_own on storage.objects
