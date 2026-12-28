@@ -12,6 +12,7 @@ export async function reviewHuxAgent(formData: FormData): Promise<void> {
   const decision = String(formData.get("decision") ?? "");
   const note = String(formData.get("note") ?? "").trim().slice(0, 500);
   if (!UUID.test(userId) || !["approve","reject"].includes(decision)) return;
+  if (decision === "reject" && note.length < 3) throw new Error("Add a short reason before rejecting an agent.");
 
   const supabase = await createClient();
   const { error } = await supabase.rpc("review_hux_agent", {
