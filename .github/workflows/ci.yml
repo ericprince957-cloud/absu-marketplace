@@ -1,0 +1,40 @@
+name: ABSU Trade CI
+
+on:
+  push:
+    branches:
+      - rebuild/absu-trade-hux-marketplace
+  pull_request:
+    branches:
+      - main
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    env:
+      NEXT_PUBLIC_SITE_URL: https://absutrade.com.ng
+      NEXT_PUBLIC_SUPABASE_URL: https://example.supabase.co
+      NEXT_PUBLIC_SUPABASE_ANON_KEY: ci-placeholder-anon-key
+      SUPABASE_SERVICE_ROLE_KEY: ci-placeholder-service-role-key
+      PAYSTACK_SECRET_KEY: sk_test_ci_placeholder
+      NEXT_PUBLIC_SUPPORT_EMAIL: support@example.com
+      RESEND_API_KEY: re_ci_placeholder
+      RESEND_FROM_EMAIL: ABSU Trade <support@example.com>
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - name: Install dependencies
+        run: npm ci
+      - name: Type check
+        run: npm run typecheck
+      - name: Lint
+        run: npm run lint
+      - name: Tests
+        run: npm run test -- --passWithNoTests
+      - name: Production build
+        run: npm run build
