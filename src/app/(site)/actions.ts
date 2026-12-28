@@ -6,7 +6,6 @@ import { createClient } from "@/lib/supabase/server";
 import { getRoles, getUser, requireUser } from "@/lib/auth";
 import { fail, success, type ActionState } from "@/lib/action-state";
 import { contactSchema, formToObject, orderSchema, validationFailure } from "@/lib/validation";
-import { toWhatsAppNumber, formatNaira } from "@/lib/utils";
 
 /** Save or unsave a product for the logged-in user. */
 export async function toggleSaved(productId: string): Promise<{ ok: boolean }> {
@@ -33,7 +32,7 @@ export async function toggleSaved(productId: string): Promise<{ ok: boolean }> {
   return { ok: true };
 }
 
-/** Place a free buyer order request. The database checks stock, availability and ownership. */
+/** Place an in-platform order request. Buyer and seller do not exchange private contact details. */
 export async function placeOrder(_prev: ActionState, formData: FormData): Promise<ActionState> {
   const user = await getUser();
   if (!user) return fail("Please log in to place an order.");
@@ -42,10 +41,6 @@ export async function placeOrder(_prev: ActionState, formData: FormData): Promis
   if (!parsed.success) return validationFailure(parsed.error);
 
   const supabase = await createClient();
-  const [{ data: product }, { data: contact }] = await Promise.all([
-    supabase.from("products").select("title,price").eq("id", parsed.data.product_id).maybeSingle(),
-    supabase.rpc("get_seller_contact", { p_product_id: parsed.data.product_id }),
-  ]);
   const { data: orderId, error } = await supabase.rpc("place_order", {
     p_product_id: parsed.data.product_id,
     p_quantity: parsed.data.quantity,
@@ -64,24 +59,12 @@ export async function placeOrder(_prev: ActionState, formData: FormData): Promis
     return fail("We could not place your order. Please try again.");
   }
 
-  const sellerContact = Array.isArray(contact) ? contact[0] : contact;
-  const whatsapp = toWhatsAppNumber(sellerContact?.whatsapp);
-  const total = Number(product?.price ?? 0) * parsed.data.quantity;
-  const message = [
-    "Hello! I just placed an order on ABSU Trade.",
-    "Order: #" + String(orderId ?? "").slice(0, 8).toUpperCase(),
-    "Item: " + (product?.title ?? "Marketplace item"),
-    "Quantity: " + parsed.data.quantity,
-    "Total: " + formatNaira(total),
-    "Delivery / pickup address: " + parsed.data.delivery_address,
-    parsed.data.note ? "Note: " + parsed.data.note : "",
-    "Please confirm my order. https://absutrade.com.ng/dashboard/orders",
-  ].filter(Boolean).join("\n");
-  const whatsappUrl = whatsapp ? "https://wa.me/" + whatsapp + "?text=" + encodeURIComponent(message) : undefined;
-
   revalidatePath("/dashboard/orders");
   revalidatePath("/seller/orders");
-  return { ok: true, message: "Order placed successfully. It is saved in ABSU Trade and the seller has received an in-app notification.", whatsappUrl };
+  return {
+    ok: true,
+    message: "Your order request has been sent inside ABSU Trade. Follow its status from your Orders page; seller contact details are kept private.",
+  };
 }
 
 /** Public contact form. Stored in `support_messages` (insert-only for visitors). */
