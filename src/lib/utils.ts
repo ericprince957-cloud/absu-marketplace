@@ -100,7 +100,7 @@ export function first(value: string | string[] | undefined): string | undefined 
 export function sanitizePublicListingText(value: string | null | undefined): string {
   if (!value) return "";
   return value
-    .replace(/(?:https?:\/\/|www\.)\S+/gi, "[external link hidden]")
+    .replace(/(?:https?:\/\/|www\.|wa\.me\/)\S+/gi, "[external link hidden]")
     .replace(/[\w.+-]+@[\w.-]+\.[A-Za-z]{2,}/g, "[email hidden]")
     .replace(/\+?\d[\d\s().-]{8,}\d/g, "[phone hidden]")
     .replace(/\b(whatsapp|telegram|call me|text me|dm me|contact me)\b/gi, "[contact hidden]");
