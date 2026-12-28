@@ -434,6 +434,17 @@ begin
 end
 $function$;
 
+-- Revoke direct buyer access to seller/property owner contact columns.
+-- Admin server pages use the service-role client after requireAdmin().
+revoke select on public.accommodation_listings from anon, authenticated;
+grant select (
+  id, owner_id, advertiser_type, title, description, campus, neighbourhood,
+  listing_type, rent_amount, payment_period, facilities, status, available_from,
+  expires_at, created_at, updated_at, image_paths, spaces, availability_status,
+  last_confirmed_at, next_confirmation_at, reminder_stage, rented_at, sold_at
+) on public.accommodation_listings to anon, authenticated;
+revoke all on function public.get_seller_contact(uuid) from public, anon, authenticated;
+
 -- Private verification bucket; files are not publicly readable.
 insert into storage.buckets(id,name,public,file_size_limit,allowed_mime_types)
 values (
