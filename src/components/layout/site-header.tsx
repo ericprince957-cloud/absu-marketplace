@@ -40,14 +40,14 @@ export async function SiteHeader() {
               <span className="relative"><UserRound className="size-5" aria-hidden /><CountBadge count={badges.notifications} /></span> {signedIn ? "Account" : "Log in"}
             </Link>
           </nav>
-          <div className="ml-auto flex items-center gap-1 md:hidden"><ThemeToggle /><MobileMenu links={mainLinks} categories={categories.map((c) => ({ href: \`/category/\${c.slug}\`, label: c.name }))} signedIn={signedIn} attention={badges.notifications + badges.sellerOrders} /></div>
+          <div className="ml-auto flex items-center gap-1 md:hidden"><ThemeToggle /><MobileMenu links={mainLinks} categories={categories.map((c) => ({ href: "/category/" + c.slug, label: c.name }))} signedIn={signedIn} attention={badges.notifications + badges.sellerOrders} /></div>
         </div>
         <div className="pb-3 md:hidden"><SearchBox id="header-search-mobile" /></div>
         <div className="hidden items-center gap-2 pb-3 md:flex">
           <details className="group relative">
             <summary className="flex h-11 cursor-pointer list-none items-center gap-2 rounded-xl bg-brand-900 px-4 text-sm font-semibold text-white marker:hidden"><LayoutGrid className="size-4" aria-hidden /> All Categories <ChevronDown className="size-4 transition group-open:rotate-180" aria-hidden /></summary>
             <div className="absolute left-0 top-12 z-50 w-64 rounded-2xl border border-stone-200 bg-white p-2 shadow-xl">
-              {categories.length === 0 ? <p className="p-3 text-sm text-stone-500">No categories yet</p> : categories.map((c) => <Link key={c.id} href={\`/category/\${c.slug}\`} className="block rounded-xl px-3 py-2.5 text-sm font-medium text-stone-800 hover:bg-brand-50">{c.name}</Link>)}
+              {categories.length === 0 ? <p className="p-3 text-sm text-stone-500">No categories yet</p> : categories.map((c) => <Link key={c.id} href={"/category/" + c.slug} className="block rounded-xl px-3 py-2.5 text-sm font-medium text-stone-800 hover:bg-brand-50">{c.name}</Link>)}
             </div>
           </details>
           <nav aria-label="Main" className="flex items-center">{mainLinks.map((l) => <Link key={l.href} href={l.href} className="rounded-lg px-3.5 py-2 text-sm font-medium text-stone-700 hover:text-brand-900 hover:underline hover:underline-offset-8">{l.label}</Link>)}</nav>
