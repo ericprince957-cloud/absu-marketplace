@@ -66,8 +66,10 @@ export function initializeTransaction(input: InitializeInput) {
       cancel_action: input.cancelUrl,
     },
   };
-  if (input.subaccount) body.subaccount = input.subaccount;
-  // For a one-subaccount split, Paystack's default fee bearer is the main account.
+  if (input.subaccount) {
+    body.subaccount = input.subaccount;
+    body.bearer = "account"; // ABSU Trade pays Paystack fees from its 10% share.
+  }
   return paystackFetch<{ authorization_url: string; access_code: string; reference: string }>("/transaction/initialize", {
     method: "POST",
     body: JSON.stringify(body),
