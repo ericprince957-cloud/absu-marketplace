@@ -622,6 +622,18 @@ create policy accommodation_insert_owner on public.accommodation_listings
     and public.has_active_hux_subscription((select auth.uid()))
   );
 
+drop policy if exists accommodation_update_owner_admin on public.accommodation_listings;
+create policy accommodation_update_owner_admin on public.accommodation_listings
+  for update to authenticated
+  using (
+    (owner_id = (select auth.uid()) and public.is_hux_agent((select auth.uid())))
+    or public.is_admin()
+  )
+  with check (
+    (owner_id = (select auth.uid()) and public.is_hux_agent((select auth.uid())))
+    or public.is_admin()
+  );
+
 drop policy if exists accommodation_read_public_or_owner on public.accommodation_listings;
 create policy accommodation_read_public_or_owner on public.accommodation_listings
   for select to anon, authenticated

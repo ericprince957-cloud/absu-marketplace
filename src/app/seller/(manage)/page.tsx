@@ -2,28 +2,23 @@ import type { Metadata } from "next";
 import { LinkButton } from "@/components/ui/button";
 import { Card, PageHeader, Stat } from "@/components/ui/card";
 import { Alert } from "@/components/ui/feedback";
-import { getMembership, requireUser } from "@/lib/auth";
+import { requireUser } from "@/lib/auth";
 import { listSellerOrders } from "@/lib/data/orders";
 import { listSellerProducts } from "@/lib/data/products";
 import { formatNaira } from "@/lib/utils";
-import { MembershipRequired } from "@/components/membership/membership-required";
 import { sellerActivationNudgeEnabled } from "@/flags";
 import { createClient } from "@/lib/supabase/server";
-import { updateOwnAccommodation } from "./actions";
 
 export const metadata: Metadata = { title: "Overview" };
 
 export default async function SellerOverviewPage() {
   const user = await requireUser("/seller");
   const supabase = await createClient();
-  const [products, orders, membership, showActivationNudge, accommodationResult] = await Promise.all([
+  const [products, orders, showActivationNudge] = await Promise.all([
     listSellerProducts(user.id),
     listSellerOrders(user.id),
-    getMembership(user.id),
     sellerActivationNudgeEnabled(),
-    supabase.from("accommodation_listings").select("id,title,status,rent_amount,payment_period,expires_at,spaces").eq("owner_id", user.id).order("created_at", { ascending: false }),
   ]);
-  const accommodations = accommodationResult.data ?? [];
 
   const live = products.filter((p) => p.status === "approved").length;
   const pendingReview = products.filter((p) => p.status === "pending").length;
@@ -35,12 +30,11 @@ export default async function SellerOverviewPage() {
     <>
       <PageHeader
         title="My store"
-        description="Manage your products, orders and accommodation listings."
+        description="Manage your products, orders and sales."
         actions={<LinkButton href="/seller/products/new">Add product</LinkButton>}
       />
       <div className="space-y-6">
-        {!membership.hasAccess ? <MembershipRequired action="list products" /> : null}
-        {showActivationNudge && membership.hasAccess && live === 0 && pendingReview === 0 ? (
+        {showActivationNudge && live === 0 && pendingReview === 0 ? (
           <Card className="flex flex-col gap-3 border border-gold-400/50 bg-gold-50 sm:flex-row sm:items-center sm:justify-between">
             <div className="space-y-1">
               <p className="text-sm font-bold text-stone-950">Your shop is ready for its first listing.</p>

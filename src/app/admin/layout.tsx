@@ -16,6 +16,7 @@ const items: NavItem[] = [
   { href: "/admin/categories", label: "Categories", icon: "tags" },
   { href: "/admin/orders", label: "Orders", icon: "orders" },
   { href: "/admin/payments", label: "Payments", icon: "wallet" },
+  { href: "/admin/commissions", label: "Commissions", icon: "wallet" },
   { href: "/admin/messages", label: "Support inbox", icon: "mail" },
 ];
 
