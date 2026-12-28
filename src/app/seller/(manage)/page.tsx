@@ -5,6 +5,7 @@ import { Alert } from "@/components/ui/feedback";
 import { requireUser } from "@/lib/auth";
 import { listSellerOrders } from "@/lib/data/orders";
 import { listSellerProducts } from "@/lib/data/products";
+import { createClient } from "@/lib/supabase/server";
 import { formatNaira } from "@/lib/utils";
 import { sellerActivationNudgeEnabled } from "@/flags";
 
@@ -12,12 +13,15 @@ export const metadata: Metadata = { title: "Overview" };
 
 export default async function SellerOverviewPage() {
   const user = await requireUser("/seller");
-  const [products, orders, showActivationNudge] = await Promise.all([
+  const supabase = await createClient();
+  const [products, orders, showActivationNudge, payoutResult] = await Promise.all([
     listSellerProducts(user.id),
     listSellerOrders(user.id),
     sellerActivationNudgeEnabled(),
+    supabase.from("seller_payout_accounts").select("status").eq("user_id", user.id).maybeSingle(),
   ]);
 
+  const payoutReady = payoutResult.data?.status === "active";
   const live = products.filter((p) => p.status === "approved").length;
   const pendingReview = products.filter((p) => p.status === "pending").length;
   const rejected = products.filter((p) => p.status === "rejected").length;
@@ -32,6 +36,15 @@ export default async function SellerOverviewPage() {
         actions={<LinkButton href="/seller/products/new">Add product</LinkButton>}
       />
       <div className="space-y-6">
+        {!payoutReady ? (
+          <Card className="flex flex-col gap-3 border border-amber-300 bg-amber-50 sm:flex-row sm:items-center sm:justify-between">
+            <div className="space-y-1">
+              <p className="text-sm font-bold text-amber-950">Action needed: connect your payout bank account</p>
+              <p className="text-sm text-amber-900">Your seller approval and existing listings are unchanged. Add and verify your bank details so buyers can complete purchases from your store and Paystack can route your 90% seller share.</p>
+            </div>
+            <LinkButton href="/seller/settings/payouts">Add bank details</LinkButton>
+          </Card>
+        ) : null}
         {showActivationNudge && live === 0 && pendingReview === 0 ? (
           <Card className="flex flex-col gap-3 border border-gold-400/50 bg-gold-50 sm:flex-row sm:items-center sm:justify-between">
             <div className="space-y-1">
