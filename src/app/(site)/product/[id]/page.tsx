@@ -1,12 +1,11 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ArrowUpRight, MapPin, ShieldCheck, Store } from "lucide-react";
+import { MapPin, ShieldCheck } from "lucide-react";
 import { OrderForm } from "@/components/product/order-form";
 import { conditionLabel } from "@/components/product/product-card";
 import { ProductGallery } from "@/components/product/product-gallery";
 import { SaveButton } from "@/components/product/save-button";
-import { SellerContact } from "@/components/product/seller-contact";
 import { ReportSeller } from "@/components/product/report-seller";
 import { ProductComments } from "@/components/product/product-comments";
 import { ShareListingButton } from "@/components/product/share-listing-button";
@@ -15,7 +14,7 @@ import { Card } from "@/components/ui/card";
 import { Alert, Badge } from "@/components/ui/feedback";
 import { LinkButton } from "@/components/ui/button";
 import { getRoles, getUser } from "@/lib/auth";
-import { getProduct, getSavedProductIds, getSellerPublic, listProductComments } from "@/lib/data/products";
+import { getProduct, getSavedProductIds, listProductComments } from "@/lib/data/products";
 import { formatDate, formatNaira, initials, publicImageUrl } from "@/lib/utils";
 
 type Params = Promise<{ id: string }>;
@@ -50,9 +49,8 @@ export default async function ProductPage({ params }: { params: Params }) {
   const product = await getProduct(id);
   if (!product) notFound();
 
-  const [user, seller, comments] = await Promise.all([
+  const [user, comments] = await Promise.all([
     getUser(),
-    getSellerPublic(product.seller_id),
     product.status === "approved" ? listProductComments(product.id) : Promise.resolve([]),
   ]);
   const roles = user ? await getRoles(user.id) : [];
@@ -152,22 +150,14 @@ export default async function ProductPage({ params }: { params: Params }) {
             <p className="mt-3 text-xs text-stone-500">Listed {formatDate(product.created_at)}</p>
           </div>
 
-          <Card className="space-y-3 p-4 sm:p-5">
-            <div className="flex items-center gap-3">
-              <span className="grid size-12 shrink-0 place-items-center rounded-2xl bg-stone-100 font-bold text-stone-800">
-                {initials(seller?.display_name)}
-              </span>
-              <div className="min-w-0 flex-1">
-                {seller ? <Link href={`/store/${seller.id}`} className="truncate font-bold text-stone-950 underline-offset-4 hover:text-brand-700 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-600">{seller.display_name ?? "ABSU student seller"}</Link> : <p className="truncate font-bold text-stone-950">ABSU student seller</p>}
-                <p className="mt-0.5 inline-flex items-center gap-1 text-xs text-stone-500">
-                  <ShieldCheck className="size-3.5 text-emerald-600" aria-hidden />
-                  Marketplace seller{seller ? ` · joined ${formatDate(seller.created_at)}` : ""}
-                </p>
-              </div>
-              {seller ? <Link href={`/store/${seller.id}`} aria-label="View seller storefront" className="grid size-10 shrink-0 place-items-center rounded-xl bg-stone-100 text-stone-700 transition hover:bg-stone-200"><ArrowUpRight className="size-4" /></Link> : null}
+          <Card className="space-y-2 p-4 sm:p-5">
+            <div className="flex items-center gap-2 font-semibold text-stone-950">
+              <ShieldCheck className="size-5 text-emerald-600" aria-hidden />
+              Approved ABSU Trade seller
             </div>
-            {seller?.bio ? <p className="text-sm leading-6 text-stone-600">{seller.bio}</p> : null}
-            {seller ? <Link href={`/store/${seller.id}`} className="inline-flex min-h-10 items-center gap-2 text-xs font-bold text-stone-800 hover:text-brand-700"><Store className="size-4" /> Visit seller storefront <ArrowUpRight className="size-3.5" /></Link> : null}
+            <p className="text-sm leading-6 text-stone-600">
+              Seller identity and personal contact details are protected. Orders, updates and support stay within ABSU Trade.
+            </p>
           </Card>
 
           <Card id="order" className="scroll-mt-20 space-y-4 p-4 sm:p-5">
@@ -181,8 +171,7 @@ export default async function ProductPage({ params }: { params: Params }) {
             ) : (
               <>
                 <h2 className="font-semibold text-stone-950">Interested in this item?</h2>
-                <p className="text-sm leading-6 text-stone-600">Send an order with your preferred pickup or delivery address. The seller receives it in ABSU Trade, and you can also follow up on WhatsApp.</p>
-                <SellerContact productId={product.id} productTitle={product.title} price={product.price} />
+                <p className="text-sm leading-6 text-stone-600">Send an order request with your preferred pickup or delivery address. The seller receives it in ABSU Trade, and updates stay in your account.</p>
                 {user ? (
                   <div className="border-t border-stone-100 pt-4">
                     <p className="mb-2 text-sm font-medium text-stone-700">Place an order</p>
@@ -219,7 +208,7 @@ export default async function ProductPage({ params }: { params: Params }) {
               <p className="truncate font-sans text-xl font-bold leading-none text-brand-900">{formatNaira(product.price)}</p>
             </div>
             <a href="#order" className="inline-flex h-12 flex-1 items-center justify-center rounded-full bg-brand-900 px-6 font-semibold text-white transition active:scale-[0.98] active:bg-brand-950">
-              Contact seller
+              Place order
             </a>
           </div>
         </div>
