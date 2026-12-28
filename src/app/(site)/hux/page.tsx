@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { ArrowRight, BadgeCheck, CalendarCheck, ChartNoAxesCombined, House, MapPin, ShieldCheck } from "lucide-react";
+import { ArrowRight, BadgeCheck, CalendarCheck, ChartNoAxesCombined, MapPin, ShieldCheck } from "lucide-react";
 
 export const metadata: Metadata = {
   title: "Hux Agents",

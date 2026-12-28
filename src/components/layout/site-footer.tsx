@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { BadgeCheck, HandCoins, Headset, Search, House, Store } from "lucide-react";
+import { BadgeCheck, HandCoins, Headset, Search } from "lucide-react";
 import { Logo } from "@/components/layout/logo";
 import { siteConfig } from "@/config/site";
 
