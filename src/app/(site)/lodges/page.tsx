@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { Building2, MapPin, Plus } from "lucide-react";
 import { createClient } from "@/lib/supabase/server";
+import { getRoles, getUser } from "@/lib/auth";
 import { formatNaira } from "@/lib/utils";
 
 export const metadata: Metadata = { title: "Lodges and accommodation", description: "Find rooms, bed spaces and lodges around ABSU Uturu." };
@@ -12,10 +13,11 @@ const periodLabels: Record<string, string> = { monthly: "per month", semester: "
 
 export default async function LodgesPage({ searchParams }: { searchParams: Promise<Filters> }) {
   const filters = await searchParams;
-  const supabase = await createClient();
+  const [user, supabase] = await Promise.all([getUser(), createClient()]);
+  const roles = user ? await getRoles(user.id) : [];
   let query = supabase.from("accommodation_listings")
     .select("id,title,description,campus,neighbourhood,listing_type,rent_amount,payment_period,facilities,available_from,expires_at,image_paths,created_at")
-    .eq("status", "approved").gt("expires_at", new Date().toISOString()).order("created_at", { ascending: false });
+    .eq("status", "approved").gt("expires_at", new Date().toISOString()).or("availability_status.is.null,availability_status.in.(available,limited,pending_inspection)").order("created_at", { ascending: false });
   if (filters.campus) query = query.eq("campus", filters.campus);
   if (filters.type) query = query.eq("listing_type", filters.type);
   if (filters.period) query = query.eq("payment_period", filters.period);
@@ -33,7 +35,7 @@ export default async function LodgesPage({ searchParams }: { searchParams: Promi
     <div className="space-y-6">
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div><p className="text-xs font-bold uppercase tracking-[0.18em] text-brand-700">Live around ABSU</p><h1 className="mt-2 text-3xl font-bold text-stone-950 sm:text-4xl">Find a place to stay</h1><p className="mt-2 text-sm text-stone-600">Browse available rooms, bed spaces and lodges around campus.</p></div>
-        <Link href="/lodges/new" className="inline-flex h-11 items-center gap-2 rounded-full bg-brand-700 px-5 text-sm font-bold text-white hover:bg-brand-800"><Plus className="size-4" /> Post accommodation</Link>
+        {roles.includes("hux_agent") ? <Link href="/lodges/new" className="inline-flex h-11 items-center gap-2 rounded-full bg-brand-700 px-5 text-sm font-bold text-white hover:bg-brand-800"><Plus className="size-4" /> Post accommodation</Link> : <Link href="/hux" className="inline-flex h-11 items-center gap-2 rounded-full border border-brand-200 bg-white px-5 text-sm font-bold text-brand-800 hover:bg-brand-50">Become a Hux Agent</Link>}
       </div>
       <form className="grid grid-cols-2 gap-2 rounded-2xl border border-stone-200 bg-white p-3 sm:grid-cols-4">
         <select name="campus" defaultValue={filters.campus ?? ""} className="min-h-11 rounded-xl border border-stone-200 bg-white px-3 text-sm"><option value="">All campuses</option><option value="uturu">ABSU Uturu</option><option value="aba">Aba</option><option value="umuahia">Umuahia</option></select>
