@@ -1071,6 +1071,48 @@ $function$;
 revoke all on function public.hux_listing_view_counts() from public, anon;
 grant execute on function public.hux_listing_view_counts() to authenticated;
 
+create or replace function public.update_order_status(p_order_id uuid, p_status text)
+returns void
+language plpgsql
+security definer
+set search_path = ''
+as $function$
+declare
+  uid uuid;
+  order_row public.orders%rowtype;
+  target uuid;
+begin
+  uid := (select auth.uid());
+  if uid is null then raise exception 'not_authenticated'; end if;
+  select * into order_row from public.orders where id = p_order_id for update;
+  if not found then raise exception 'not_found'; end if;
+
+  if public.is_admin() then
+    if p_status not in ('completed','cancelled') then raise exception 'invalid_transition'; end if;
+  elsif order_row.seller_id = uid and order_row.status = 'confirmed' and p_status = 'completed' then
+    null;
+  else
+    raise exception 'invalid_transition';
+  end if;
+
+  -- Only unpaid legacy reservations return stock automatically. Paid orders require
+  -- a verified refund and manual inventory decision before cancellation.
+  if p_status = 'cancelled' and order_row.status = 'pending' then
+    update public.products p
+    set quantity = p.quantity + oi.quantity
+    from public.order_items oi
+    where oi.order_id = order_row.id and oi.product_id = p.id;
+  end if;
+
+  update public.orders set status = p_status, updated_at = now() where id = order_row.id;
+  target := case when uid = order_row.buyer_id then order_row.seller_id else order_row.buyer_id end;
+  insert into public.notifications(user_id,title,body,link)
+  values(target,'Order updated','Your order status is now ' || p_status,'/dashboard/orders');
+end
+$function$;
+revoke all on function public.update_order_status(uuid,text) from public, anon;
+grant execute on function public.update_order_status(uuid,text) to authenticated;
+
 create or replace function public.admin_commission_summary()
 returns table(
   commission_count bigint,

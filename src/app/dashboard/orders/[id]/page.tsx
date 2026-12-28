@@ -12,8 +12,8 @@ import { formatDateTime, formatNaira } from "@/lib/utils";
 export const metadata: Metadata = { title: "Order details" };
 
 const hints = {
-  pending: "Waiting for the seller to confirm. You can cancel until they do.",
-  confirmed: "The seller confirmed. Meet up, check the item, then pay the seller directly.",
+  pending: "Waiting for Paystack to confirm your payment. Do not start another payment if you were already charged.",
+  confirmed: "Payment confirmed. The seller can now prepare your order and update its progress.",
   completed: "This order is complete. Thanks for buying on ABSU Trade.",
   cancelled: "This order will not go ahead.",
 } as const;
@@ -46,11 +46,13 @@ export default async function OrderDetailPage({ params }: { params: Promise<{ id
       <Card className="space-y-3 p-5">
         <h2 className="font-bold">Order details</h2>
         <dl className="space-y-2 text-sm">
-          <div className="flex justify-between gap-3"><dt className="text-stone-500">Seller</dt><dd className="font-medium">{order.seller?.full_name ?? "ABSU student"}</dd></div>
+
           <div className="flex justify-between gap-3"><dt className="text-stone-500">Placed</dt><dd className="font-medium">{formatDateTime(order.created_at)}</dd></div>
           {order.delivery_address ? <div className="flex justify-between gap-3"><dt className="text-stone-500">Pickup / delivery</dt><dd className="text-right font-medium">{order.delivery_address}</dd></div> : null}
           {order.note ? <div className="flex justify-between gap-3"><dt className="text-stone-500">Your note</dt><dd className="text-right font-medium">{order.note}</dd></div> : null}
+          <div className="flex justify-between gap-3"><dt className="text-stone-500">Support</dt><dd className="font-medium">ABSU Trade support</dd></div>
         </dl>
+        <p className="text-xs text-stone-500">Seller contact details are kept private. For order issues, contact ABSU Trade support.</p>
         <ul className="divide-y divide-stone-100 border-t border-stone-100 text-sm">
           {(order.order_items ?? []).map((it) => (
             <li key={it.id} className="flex justify-between gap-3 py-2.5">
