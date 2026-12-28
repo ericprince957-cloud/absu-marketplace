@@ -12,14 +12,19 @@ function money(kobo: number) { return formatNaira(kobo / 100); }
 export default async function SalesPage() {
   const user = await requireUser("/seller/sales");
   const supabase = await createClient();
-  const { data, error } = await supabase.from("marketplace_commissions")
+  const [{ data: summaryData, error: summaryError }, { data, error }] = await Promise.all([
+    supabase.rpc("seller_commission_summary"),
+    supabase.from("marketplace_commissions")
     .select("id,order_id,product_subtotal_kobo,seller_earnings_kobo,platform_commission_kobo,status,created_at")
-    .eq("seller_id", user.id).in("status", ["processing","paid"]).order("created_at", { ascending: false }).limit(500);
+     .eq("seller_id", user.id).in("status", ["processing","paid"]).order("created_at", { ascending: false }).limit(500),
+  ]);
   if (error) console.error("[seller] commission ledger failed:", error.message);
+  if (summaryError) console.error("[seller] commission summary failed:", summaryError.message);
   const rows = data ?? [];
-  const gross = rows.reduce((sum, row) => sum + Number(row.product_subtotal_kobo), 0);
-  const earnings = rows.reduce((sum, row) => sum + Number(row.seller_earnings_kobo), 0);
-  const platformShare = rows.reduce((sum, row) => sum + Number(row.platform_commission_kobo), 0);
+  const summary = Array.isArray(summaryData) ? summaryData[0] : summaryData;
+  const gross = Number(summary?.gross_sales_kobo ?? 0);
+  const earnings = Number(summary?.seller_earnings_kobo ?? 0);
+  const platformShare = Number(summary?.platform_commission_kobo ?? 0);
 
   return <div className="space-y-5">
     <PageHeader title="Sales & earnings" description="Your share is 90% of eligible product sales. ABSU Trade's 10% commission and payment fees are tracked separately." />

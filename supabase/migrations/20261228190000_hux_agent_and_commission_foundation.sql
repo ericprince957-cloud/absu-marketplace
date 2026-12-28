@@ -1038,4 +1038,69 @@ $function$;
 revoke all on function public.admin_set_commission_status(uuid,text,text) from public, anon, authenticated;
 grant execute on function public.admin_set_commission_status(uuid,text,text) to authenticated;
 
+create or replace function public.admin_commission_summary()
+returns table(
+  commission_count bigint,
+  gross_commission_kobo bigint,
+  paystack_fees_kobo bigint,
+  net_platform_commission_kobo bigint,
+  seller_earnings_kobo bigint,
+  pending_count bigint,
+  processing_count bigint,
+  paid_count bigint,
+  failed_count bigint,
+  refunded_count bigint,
+  adjusted_count bigint
+)
+language plpgsql
+stable
+security definer
+set search_path = ''
+as $function$
+begin
+  if not public.is_admin() then raise exception 'forbidden'; end if;
+  return query
+  select
+    count(*)::bigint,
+    coalesce(sum(c.platform_commission_kobo) filter (where c.status in ('processing','paid')),0)::bigint,
+    coalesce(sum(c.paystack_fee_kobo) filter (where c.status in ('processing','paid')),0)::bigint,
+    coalesce(sum(c.net_platform_commission_kobo) filter (where c.status in ('processing','paid')),0)::bigint,
+    coalesce(sum(c.seller_earnings_kobo) filter (where c.status in ('processing','paid')),0)::bigint,
+    count(*) filter (where c.status='pending')::bigint,
+    count(*) filter (where c.status='processing')::bigint,
+    count(*) filter (where c.status='paid')::bigint,
+    count(*) filter (where c.status='failed')::bigint,
+    count(*) filter (where c.status='refunded')::bigint,
+    count(*) filter (where c.status='adjusted')::bigint
+  from public.marketplace_commissions c;
+end
+$function$;
+
+create or replace function public.seller_commission_summary()
+returns table(
+  sales_count bigint,
+  gross_sales_kobo bigint,
+  seller_earnings_kobo bigint,
+  platform_commission_kobo bigint
+)
+language sql
+stable
+security definer
+set search_path = ''
+as $function$
+  select
+    count(*)::bigint,
+    coalesce(sum(c.product_subtotal_kobo),0)::bigint,
+    coalesce(sum(c.seller_earnings_kobo),0)::bigint,
+    coalesce(sum(c.platform_commission_kobo),0)::bigint
+  from public.marketplace_commissions c
+  where c.seller_id = (select auth.uid())
+    and c.status in ('processing','paid');
+$function$;
+
+revoke all on function public.admin_commission_summary() from public, anon;
+grant execute on function public.admin_commission_summary() to authenticated;
+revoke all on function public.seller_commission_summary() from public, anon;
+grant execute on function public.seller_commission_summary() to authenticated;
+
 commit;

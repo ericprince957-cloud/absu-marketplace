@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { requireAdmin } from "@/lib/auth";
 import { createAdminClient } from "@/lib/supabase/admin";
+import { createClient } from "@/lib/supabase/server";
 import { formatNaira } from "@/lib/utils";
 import { Card, PageHeader, Stat, TableWrap, Td, Th } from "@/components/ui/card";
 import { setCommissionStatus } from "./actions";
@@ -12,25 +13,34 @@ function money(kobo: number) { return formatNaira(kobo / 100); }
 export default async function AdminCommissionsPage() {
   await requireAdmin();
   const admin = createAdminClient();
-  const { data, error } = await admin.from("marketplace_commissions")
+  const session = await createClient();
+  const [{ data: summaryData, error: summaryError }, { data, error }] = await Promise.all([
+    session.rpc("admin_commission_summary"),
+    admin.from("marketplace_commissions")
     .select("id,order_id,seller_id,buyer_id,product_subtotal_kobo,platform_commission_kobo,seller_earnings_kobo,paystack_fee_kobo,net_platform_commission_kobo,status,paystack_reference,created_at,settled_at")
-    .order("created_at", { ascending: false }).limit(1000);
+     .order("created_at", { ascending: false }).limit(1000),
+  ]);
   if (error) console.error("[admin] commissions failed:", error.message);
+  if (summaryError) console.error("[admin] commission summary failed:", summaryError.message);
   const rows = data ?? [];
-  const sum = (key: keyof (typeof rows)[number]) => rows.reduce((total, row) => total + Number(row[key] ?? 0), 0);
-  const pending = rows.filter((row) => row.status === "pending").length;
-  const processing = rows.filter((row) => row.status === "processing").length;
-  const paid = rows.filter((row) => row.status === "paid").length;
-  const failed = rows.filter((row) => row.status === "failed").length;
-  const refunded = rows.filter((row) => row.status === "refunded" || row.status === "adjusted").length;
+  const summary = Array.isArray(summaryData) ? summaryData[0] : summaryData;
+  const grossCommission = Number(summary?.gross_commission_kobo ?? 0);
+  const paystackFees = Number(summary?.paystack_fees_kobo ?? 0);
+  const netPlatform = Number(summary?.net_platform_commission_kobo ?? 0);
+  const sellerEarnings = Number(summary?.seller_earnings_kobo ?? 0);
+  const pending = Number(summary?.pending_count ?? 0);
+  const processing = Number(summary?.processing_count ?? 0);
+  const paid = Number(summary?.paid_count ?? 0);
+  const failed = Number(summary?.failed_count ?? 0);
+  const refunded = Number(summary?.refunded_count ?? 0) + Number(summary?.adjusted_count ?? 0);
 
   return <div className="space-y-5">
     <PageHeader title="Marketplace commissions" description="Track the 10% ABSU Trade share, seller earnings, Paystack fees and settlement status. A payment being successful does not automatically mean the platform settlement is reconciled." />
     <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-      <Stat label="Gross commission" value={money(sum("platform_commission_kobo"))} />
-      <Stat label="Paystack fees" value={money(sum("paystack_fee_kobo"))} />
-      <Stat label="Net platform share" value={money(sum("net_platform_commission_kobo"))} />
-      <Stat label="Seller earnings" value={money(sum("seller_earnings_kobo"))} />
+      <Stat label="Gross commission" value={money(grossCommission)} />
+      <Stat label="Paystack fees" value={money(paystackFees)} />
+      <Stat label="Net platform share" value={money(netPlatform)} />
+      <Stat label="Seller earnings" value={money(sellerEarnings)} />
     </div>
     <div className="grid grid-cols-2 gap-3 sm:grid-cols-5">
       <Stat label="Pending" value={pending} />
