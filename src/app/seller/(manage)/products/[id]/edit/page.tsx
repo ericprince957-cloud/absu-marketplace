@@ -26,11 +26,9 @@ export default async function EditProductPage({ params }: { params: Promise<{ id
           {product.moderation_note ?? "Please review the details and resubmit."}
         </Alert>
       ) : null}
-      {(
-        <Card>
+      <Card>
           <ProductForm userId={user.id} categories={categories} product={product} />
-        </Card>
-      )}
+      </Card>
     </>
   );
 }
