@@ -11,7 +11,8 @@ const items: NavItem[] = [
   { href: "/dashboard/property-enquiries", label: "Property enquiries", icon: "mail" },
   { href: "/dashboard/viewings", label: "Viewing requests", icon: "orders" },
   { href: "/dashboard/orders", label: "My orders", icon: "orders" },
-  { href: "/dashboard/saved", label: "Saved", icon: "saved" },
+  { href: "/dashboard/saved", label: "Saved products", icon: "saved" },
+  { href: "/dashboard/saved-accommodation", label: "Saved accommodation", icon: "saved" },
   { href: "/dashboard/notifications", label: "Notifications", icon: "bell" },
 ];
 

@@ -2,7 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { createClient } from "@/lib/supabase/server";
-import { requireUser } from "@/lib/auth";
+import { getUser, requireUser } from "@/lib/auth";
 import { fail, success, type ActionState } from "@/lib/action-state";
 import { formToObject, orderStatusSchema, profileSchema, validationFailure } from "@/lib/validation";
 

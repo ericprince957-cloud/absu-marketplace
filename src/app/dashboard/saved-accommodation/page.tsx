@@ -22,6 +22,7 @@ export default async function SavedAccommodationPage() {
     <PageHeader title="Saved accommodation" description="Keep properties you want to compare. Availability can change, so check the status before making plans." />
     {savedRows?.length ? <div className="grid gap-3 sm:grid-cols-2">{savedRows.map((row) => {
       const item = byId.get(row.listing_id);
+      // eslint-disable-next-line react-hooks/purity
       const available = Boolean(item && item.status === "approved" && new Date(item.expires_at).getTime() > Date.now() && !["rented","sold","unconfirmed"].includes(String(item.availability_status ?? "")));
       return <Card key={row.listing_id} className="space-y-3">
         {item ? <><div><h2 className="font-bold text-stone-950">{item.title}</h2><p className="mt-1 text-xs text-stone-500">{item.neighbourhood} · {item.campus}</p><p className="mt-2 font-display text-xl font-bold text-brand-900">{formatNaira(Number(item.rent_amount))}<span className="ml-1 text-xs font-medium text-stone-500">/{item.payment_period}</span></p><p className={"mt-2 text-xs font-semibold " + (available ? "text-emerald-700" : "text-amber-700")}>{available ? "Currently listed as available" : "This listing is no longer available"}</p></div>{available ? <Link href={"/lodges/" + item.id} className="text-sm font-bold text-brand-700 underline">View property</Link> : null}</> : <p className="text-sm text-stone-600">This property is no longer available.</p>}

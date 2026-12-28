@@ -65,7 +65,7 @@ export default async function LodgeDetailPage({ params }: { params: Params }) {
         <div className="space-y-4 lg:sticky lg:top-24 lg:self-start">
           <div className="rounded-2xl border border-stone-200 bg-white p-5 sm:p-6">
             <span className="rounded-full bg-brand-50 px-3 py-1 text-xs font-bold text-brand-800">{item.listing_type.replaceAll("_", " ")}</span>
-            <div className="mt-3 flex items-start justify-between gap-3"><h1 className="text-2xl font-bold text-stone-950">{item.title}</h1><ShareListingButton title={item.title} description={item.description?.replace(/\s+/g, " ").trim().slice(0, 140)} /></div>
+            <div className="mt-3 flex flex-wrap items-start justify-between gap-3"><h1 className="text-2xl font-bold text-stone-950">{item.title}</h1><div className="flex flex-wrap items-center gap-2"><SaveAccommodationButton listingId={item.id} initialSaved={Boolean(savedRow)} loggedIn={Boolean(user)} /><ShareListingButton title={item.title} description={item.description?.replace(/\s+/g, " ").trim().slice(0, 140)} /></div></div>
             <p className="mt-2 flex items-center gap-1 text-sm text-stone-600"><MapPin className="size-4" />{item.neighbourhood} · {item.campus} · {item.spaces ?? 1} space(s)</p>
             <p className="mt-5 font-display text-3xl font-bold text-brand-900">{formatNaira(Number(item.rent_amount))}<span className="ml-1 font-sans text-sm font-medium text-stone-500">/{period}</span></p>
             <div className="mt-5 space-y-2 border-t border-stone-100 pt-4 text-sm text-stone-600">
