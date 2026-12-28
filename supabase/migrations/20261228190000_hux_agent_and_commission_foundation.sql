@@ -1024,6 +1024,11 @@ begin
   where id = p_commission_id
   for update;
   if not found then raise exception 'commission_not_found'; end if;
+  if not (
+    (previous_status = 'processing' and p_status in ('paid','failed','refunded','adjusted'))
+    or (previous_status = 'failed' and p_status in ('paid','refunded','adjusted'))
+    or (previous_status = 'paid' and p_status in ('refunded','adjusted'))
+  ) then raise exception 'invalid_commission_status_transition'; end if;
 
   update public.marketplace_commissions
   set status = p_status,
