@@ -78,6 +78,18 @@ export async function GET(request: NextRequest) {
     .is("renewal_reminder_sent_at", null)
     .limit(500);
   for (const sub of renewals ?? []) {
+    const { data: latest } = await admin.from("hux_agent_subscriptions")
+      .select("id,period_end")
+      .eq("user_id", sub.user_id)
+      .eq("status", "active")
+      .order("period_end", { ascending: false })
+      .limit(1)
+      .maybeSingle();
+    if (latest?.id !== sub.id) {
+      // An earlier active row was superseded by an early renewal; do not send a false reminder.
+      await admin.from("hux_agent_subscriptions").update({ renewal_reminder_sent_at: nowIso }).eq("id", sub.id);
+      continue;
+    }
     await admin.from("notifications").insert({
       user_id: sub.user_id,
       title: "Your Hux Agent subscription is expiring",
