@@ -1043,6 +1043,32 @@ $function$;
 revoke all on function public.admin_set_commission_status(uuid,text,text) from public, anon, authenticated;
 grant execute on function public.admin_set_commission_status(uuid,text,text) to authenticated;
 
+create table if not exists public.accommodation_listing_views (
+  id uuid primary key default gen_random_uuid(),
+  listing_id uuid not null references public.accommodation_listings(id) on delete cascade,
+  viewed_at timestamptz not null default now()
+);
+create index if not exists accommodation_listing_views_listing_date_idx
+  on public.accommodation_listing_views(listing_id, viewed_at desc);
+alter table public.accommodation_listing_views enable row level security;
+revoke all on public.accommodation_listing_views from public, anon, authenticated;
+
+create or replace function public.hux_listing_view_counts()
+returns table(listing_id uuid, views_count bigint)
+language sql
+stable
+security definer
+set search_path = ''
+as $function$
+  select v.listing_id, count(*)::bigint
+  from public.accommodation_listing_views v
+  join public.accommodation_listings l on l.id = v.listing_id
+  where l.owner_id = (select auth.uid())
+  group by v.listing_id;
+$function$;
+revoke all on function public.hux_listing_view_counts() from public, anon;
+grant execute on function public.hux_listing_view_counts() to authenticated;
+
 create or replace function public.admin_commission_summary()
 returns table(
   commission_count bigint,

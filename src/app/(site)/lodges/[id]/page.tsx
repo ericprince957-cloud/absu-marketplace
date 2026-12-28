@@ -6,6 +6,7 @@ import { createClient } from "@/lib/supabase/server";
 import { formatNaira } from "@/lib/utils";
 import { ShareListingButton } from "@/components/product/share-listing-button";
 import { PropertyEnquiryForm } from "@/components/hux/property-enquiry-form";
+import { PropertyViewTracker } from "@/components/hux/property-view-tracker";
 import { PropertyViewingForm } from "@/components/hux/property-viewing-form";
 import { getUser } from "@/lib/auth";
 

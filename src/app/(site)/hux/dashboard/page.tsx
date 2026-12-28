@@ -18,6 +18,7 @@ export default async function HuxDashboardPage() {
     supabase.from("accommodation_listings").select("id", { count: "exact", head: true }).eq("owner_id", user.id),
     supabase.from("property_enquiries").select("id", { count: "exact", head: true }).eq("agent_id", user.id),
     supabase.from("property_viewing_requests").select("id", { count: "exact", head: true }).eq("agent_id", user.id),
+    supabase.rpc("hux_listing_view_counts"),
   ]);
   if (!agent) redirect("/hux/onboarding");
   if (agent.verification_status !== "verified") redirect("/hux/onboarding");
