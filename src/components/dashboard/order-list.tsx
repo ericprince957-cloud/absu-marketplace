@@ -4,7 +4,7 @@ import { OrderTracker } from "@/components/dashboard/order-tracker";
 import { Card } from "@/components/ui/card";
 import { StatusBadge } from "@/components/ui/feedback";
 import { SubmitButton } from "@/components/ui/submit-button";
-import { formatDateTime, formatNaira } from "@/lib/utils";
+import { formatDateTime, formatNaira, sanitizePublicListingText } from "@/lib/utils";
 import type { Order, OrderStatus } from "@/types";
 
 function StatusForm({ orderId, status, label, variant }: { orderId: string; status: OrderStatus; label: string; variant: "primary" | "outline" | "danger" }) {
@@ -41,9 +41,9 @@ export function OrderList({ orders, as }: { orders: Order[]; as: "buyer" | "sell
                 <li key={it.id} className="flex items-center justify-between gap-3 px-3.5 py-2.5 text-sm">
                   <span className="min-w-0">
                     {it.product_id ? (
-                      <Link href={`/product/${it.product_id}`} className="font-medium text-stone-900 hover:text-brand-700 hover:underline">{it.title}</Link>
+                      <Link href={`/product/${it.product_id}`} className="font-medium text-stone-900 hover:text-brand-700 hover:underline">{sanitizePublicListingText(it.title)}</Link>
                     ) : (
-                      <span className="font-medium text-stone-900">{it.title}</span>
+                      <span className="font-medium text-stone-900">{sanitizePublicListingText(it.title)}</span>
                     )}
                     <span className="text-stone-500"> × {it.quantity}</span>
                   </span>

@@ -7,7 +7,7 @@ import { Card } from "@/components/ui/card";
 import { StatusBadge } from "@/components/ui/feedback";
 import { requireUser } from "@/lib/auth";
 import { listBuyerOrders } from "@/lib/data/orders";
-import { formatDateTime, formatNaira } from "@/lib/utils";
+import { formatDateTime, formatNaira, sanitizePublicListingText } from "@/lib/utils";
 
 export const metadata: Metadata = { title: "Order details" };
 
@@ -56,7 +56,7 @@ export default async function OrderDetailPage({ params }: { params: Promise<{ id
         <ul className="divide-y divide-stone-100 border-t border-stone-100 text-sm">
           {(order.order_items ?? []).map((it) => (
             <li key={it.id} className="flex justify-between gap-3 py-2.5">
-              <span>{it.title} <span className="text-stone-500">× {it.quantity}</span></span>
+              <span>{sanitizePublicListingText(it.title)} <span className="text-stone-500">× {it.quantity}</span></span>
               <span>{formatNaira(it.unit_price * it.quantity)}</span>
             </li>
           ))}
