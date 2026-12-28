@@ -38,7 +38,8 @@ export async function POST(request: NextRequest) {
   if (product.seller_id === user.id) return NextResponse.json({ error: "You cannot buy your own product." }, { status: 400 });
   if (quantity > product.quantity) return NextResponse.json({ error: "There is not enough stock for that quantity." }, { status: 409 });
 
-  const { data: payout } = await supabase.from("seller_payout_accounts")
+  const admin = createAdminClient();
+  const { data: payout } = await admin.from("seller_payout_accounts")
     .select("paystack_subaccount_code,status")
     .eq("user_id", product.seller_id).maybeSingle();
   if (!payout || payout.status !== "active" || !payout.paystack_subaccount_code) {
@@ -63,7 +64,6 @@ export async function POST(request: NextRequest) {
   const amountKobo = Math.round(Number(product.price) * quantity * 100);
   const reference = generateMarketplaceReference();
   const expiresAt = new Date(Date.now() + 60 * 60 * 1000).toISOString();
-  const admin = createAdminClient();
   const { error: paymentError } = await admin.from("payments").insert({
     user_id: user.id,
     reference,

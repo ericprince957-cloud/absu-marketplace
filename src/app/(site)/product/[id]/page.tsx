@@ -15,7 +15,7 @@ import { Alert, Badge } from "@/components/ui/feedback";
 import { LinkButton } from "@/components/ui/button";
 import { getRoles, getUser } from "@/lib/auth";
 import { getProduct, getSavedProductIds, listProductComments } from "@/lib/data/products";
-import { formatDate, formatNaira, initials, publicImageUrl } from "@/lib/utils";
+import { formatDate, formatNaira, publicImageUrl } from "@/lib/utils";
 
 type Params = Promise<{ id: string }>;
 

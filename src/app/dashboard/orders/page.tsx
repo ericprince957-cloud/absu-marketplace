@@ -9,8 +9,9 @@ import { listBuyerOrders } from "@/lib/data/orders";
 
 export const metadata: Metadata = { title: "My orders" };
 
-export default async function OrdersPage() {
+export default async function OrdersPage({ searchParams }: { searchParams: Promise<{ payment?: string }> }) {
   const user = await requireUser("/dashboard/orders");
+  const params = await searchParams;
   const orders = await listBuyerOrders(user.id);
 
   return (
