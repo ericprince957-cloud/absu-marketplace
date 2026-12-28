@@ -7,14 +7,13 @@ import { conditionLabel } from "@/components/product/product-card";
 import { ProductGallery } from "@/components/product/product-gallery";
 import { SaveButton } from "@/components/product/save-button";
 import { ReportSeller } from "@/components/product/report-seller";
-import { ProductComments } from "@/components/product/product-comments";
 import { ShareListingButton } from "@/components/product/share-listing-button";
 import { RecentlyViewed } from "@/components/layout/recently-viewed";
 import { Card } from "@/components/ui/card";
 import { Alert, Badge } from "@/components/ui/feedback";
 import { LinkButton } from "@/components/ui/button";
 import { getRoles, getUser } from "@/lib/auth";
-import { getProduct, getSavedProductIds, listProductComments } from "@/lib/data/products";
+import { getProduct, getSavedProductIds } from "@/lib/data/products";
 import { formatDate, formatNaira, publicImageUrl } from "@/lib/utils";
 
 type Params = Promise<{ id: string }>;
@@ -49,10 +48,7 @@ export default async function ProductPage({ params }: { params: Params }) {
   const product = await getProduct(id);
   if (!product) notFound();
 
-  const [user, comments] = await Promise.all([
-    getUser(),
-    product.status === "approved" ? listProductComments(product.id) : Promise.resolve([]),
-  ]);
+  const user = await getUser();
   const roles = user ? await getRoles(user.id) : [];
   const saved = user ? (await getSavedProductIds(user.id, [product.id])).has(product.id) : false;
 
