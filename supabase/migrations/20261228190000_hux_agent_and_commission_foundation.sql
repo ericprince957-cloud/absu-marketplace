@@ -150,6 +150,8 @@ create table if not exists public.property_enquiries (
     check (preferred_contact in ('platform','phone','email','whatsapp')),
   status text not null default 'new'
     check (status in ('new','responded','closed','spam')),
+  agent_response text,
+  responded_at timestamptz,
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now()
 );
@@ -173,7 +175,9 @@ create policy property_enquiries_agent_update on public.property_enquiries
   for update to authenticated
   using (agent_id = (select auth.uid()) or public.is_admin())
   with check (agent_id = (select auth.uid()) or public.is_admin());
-grant select, insert, update on public.property_enquiries to authenticated;
+grant select, insert on public.property_enquiries to authenticated;
+revoke update on public.property_enquiries from anon, authenticated;
+grant update (status, agent_response, responded_at, updated_at) on public.property_enquiries to authenticated;
 revoke delete on public.property_enquiries from anon, authenticated;
 create index if not exists property_enquiries_agent_created_idx
   on public.property_enquiries(agent_id, created_at desc);
@@ -213,7 +217,9 @@ create policy property_viewing_requests_agent_update on public.property_viewing_
   for update to authenticated
   using (agent_id = (select auth.uid()) or public.is_admin())
   with check (agent_id = (select auth.uid()) or public.is_admin());
-grant select, insert, update on public.property_viewing_requests to authenticated;
+grant select, insert on public.property_viewing_requests to authenticated;
+revoke update on public.property_viewing_requests from anon, authenticated;
+grant update (status, updated_at) on public.property_viewing_requests to authenticated;
 revoke delete on public.property_viewing_requests from anon, authenticated;
 create index if not exists property_viewing_requests_agent_date_idx
   on public.property_viewing_requests(agent_id, requested_for);

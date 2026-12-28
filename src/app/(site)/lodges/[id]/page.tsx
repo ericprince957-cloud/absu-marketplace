@@ -5,6 +5,9 @@ import { ArrowLeft, CalendarDays, CheckCircle2, Mail, MapPin, MessageCircle, Pho
 import { createClient } from "@/lib/supabase/server";
 import { formatNaira } from "@/lib/utils";
 import { ShareListingButton } from "@/components/product/share-listing-button";
+import { PropertyEnquiryForm } from "@/components/hux/property-enquiry-form";
+import { PropertyViewingForm } from "@/components/hux/property-viewing-form";
+import { getUser } from "@/lib/auth";
 
 type Params = Promise<{ id: string }>;
 
@@ -25,7 +28,7 @@ export async function generateMetadata({ params }: { params: Params }): Promise<
 
 export default async function LodgeDetailPage({ params }: { params: Params }) {
   const { id } = await params;
-  const supabase = await createClient();
+  const [supabase, user] = await Promise.all([createClient(), getUser()]);
   const { data: item, error } = await supabase.from("accommodation_listings").select(safeListingFields).eq("id", id).maybeSingle();
   if (error || !item || item.status !== "approved") notFound();
   if (new Date(item.expires_at).getTime() <= Date.now()) notFound();
@@ -69,7 +72,7 @@ export default async function LodgeDetailPage({ params }: { params: Params }) {
           {agent ? (
             <section className="rounded-2xl border border-emerald-200 bg-white p-5">
               <div className="flex items-start justify-between gap-3">
-                <div><p className="text-xs font-bold uppercase tracking-wide text-emerald-700">Verified Hux Agent</p><h2 className="mt-1 text-lg font-bold text-stone-950">{agent.full_name}</h2>{agent.agency_name ? <p className="text-sm text-stone-600">{agent.agency_name}</p> : null}</div>
+                <div><p className="text-xs font-bold uppercase tracking-wide text-emerald-700">Verified Hux Agent</p><h2 className="mt-1 text-lg font-bold text-stone-950"><Link href={"/hux/agents/" + agent.user_id} className="hover:underline">{agent.full_name}</Link></h2>{agent.agency_name ? <p className="text-sm text-stone-600">{agent.agency_name}</p> : null}</div>
                 <CheckCircle2 className="size-6 shrink-0 text-emerald-600" />
               </div>
               {agent.bio ? <p className="mt-3 text-sm leading-6 text-stone-600">{agent.bio}</p> : null}
@@ -85,9 +88,10 @@ export default async function LodgeDetailPage({ params }: { params: Params }) {
           ) : (
             <section className="rounded-2xl border border-stone-200 bg-stone-50 p-5">
               <p className="flex items-center gap-2 font-bold text-stone-900"><ShieldCheck className="size-5 text-brand-700" /> Agent contact protected</p>
-              <p className="mt-2 text-sm leading-6 text-stone-600">Public contact details are shown only when a verified, subscribed Hux Agent chooses to display them. Contact ABSU Trade support if you need help with this listing.</p>
+              <p className="mt-2 text-sm leading-6 text-stone-600">Public contact details are shown only when a verified, subscribed Hux Agent chooses to display them. You can still send a private enquiry through ABSU Trade when the agent profile is active.</p>
             </section>
           )}
+          {agent && user ? <div className="space-y-3"><PropertyEnquiryForm listingId={item.id} /><PropertyViewingForm listingId={item.id} /></div> : agent && !user ? <p className="rounded-xl bg-brand-50 p-3 text-sm text-brand-900"><Link href="/login" className="font-bold underline">Log in</Link> to send an enquiry or request a viewing.</p> : null}
 
           <div className="rounded-2xl border border-brand-200 bg-brand-50 p-4"><p className="flex items-center gap-2 font-bold text-brand-900"><ShieldCheck className="size-5" /> Stay safe</p><p className="mt-2 text-sm leading-6 text-brand-900">Visit and inspect the property before paying. Confirm the agent and agree on the terms in person. ABSU Trade does not hold rent in escrow.</p></div>
         </div>

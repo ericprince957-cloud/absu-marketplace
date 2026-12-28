@@ -8,7 +8,8 @@ export const metadata = { title: { default: "My account", template: "%s | My acc
 const items: NavItem[] = [
   { href: "/dashboard", label: "Overview", icon: "overview", exact: true },
   { href: "/dashboard/profile", label: "Profile", icon: "profile" },
-  { href: "/dashboard/membership", label: "Membership", icon: "membership" },
+  { href: "/dashboard/property-enquiries", label: "Property enquiries", icon: "mail" },
+  { href: "/dashboard/viewings", label: "Viewing requests", icon: "orders" },
   { href: "/dashboard/orders", label: "My orders", icon: "orders" },
   { href: "/dashboard/saved", label: "Saved", icon: "saved" },
   { href: "/dashboard/notifications", label: "Notifications", icon: "bell" },
@@ -21,6 +22,7 @@ export default async function DashboardLayout({ children }: { children: ReactNod
   const switchLinks = [
     { href: "/marketplace", label: "Marketplace" },
     roles.includes("seller") ? { href: "/seller", label: "Seller area" } : { href: "/seller/apply", label: "Become a seller" },
+    ...(roles.includes("hux_agent") ? [{ href: "/hux/dashboard", label: "Hux Agent area" }] : []),
     ...(roles.includes("admin") ? [{ href: "/admin", label: "Admin" }] : []),
   ];
 

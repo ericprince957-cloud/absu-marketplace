@@ -4,6 +4,7 @@ import { revalidatePath } from "next/cache";
 import { requireUser, getRoles } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
 import { fail, success, type ActionState } from "@/lib/action-state";
+import { createAdminClient } from "@/lib/supabase/admin";
 
 export async function saveHuxAgentProfile(_prev: ActionState, formData: FormData): Promise<ActionState> {
   const user = await requireUser("/hux/onboarding");
@@ -48,4 +49,142 @@ export async function saveHuxAgentProfile(_prev: ActionState, formData: FormData
   revalidatePath("/hux/onboarding");
   revalidatePath("/hux/dashboard");
   return success("Your Hux Agent profile has been saved. Submit your verification document for admin review.");
+}
+
+
+export async function submitPropertyEnquiry(_prev: ActionState, formData: FormData): Promise<ActionState> {
+  const user = await requireUser("/lodges");
+  const listingId = String(formData.get("listing_id") ?? "");
+  const message = String(formData.get("message") ?? "").trim();
+  if (!/^[0-9a-f-]{36}$/i.test(listingId)) return fail("This property listing is invalid.");
+  if (message.length < 5 || message.length > 1500) return fail("Write an enquiry between 5 and 1,500 characters.");
+
+  const supabase = await createClient();
+  const { data: listing } = await supabase.from("accommodation_listings")
+    .select("id,owner_id,status,availability_status")
+    .eq("id", listingId).maybeSingle();
+  if (!listing || listing.status !== "approved" || ["rented","sold","unconfirmed"].includes(String(listing.availability_status ?? ""))) {
+    return fail("This property is no longer accepting enquiries.");
+  }
+  if (listing.owner_id === user.id) return fail("You cannot enquire about your own property.");
+
+  const { error } = await supabase.from("property_enquiries").insert({
+    listing_id: listing.id,
+    agent_id: listing.owner_id,
+    customer_id: user.id,
+    message,
+    preferred_contact: "platform",
+  });
+  if (error) {
+    console.error("[hux] property enquiry failed:", error.message);
+    return fail("We could not send your enquiry. Please try again.");
+  }
+  const admin = createAdminClient();
+  await admin.from("notifications").insert({
+    user_id: listing.owner_id,
+    title: "New accommodation enquiry",
+    body: "A student has sent an enquiry about one of your properties. Reply from your Hux dashboard.",
+    link: "/hux/dashboard/enquiries",
+  });
+  revalidatePath("/hux/dashboard/enquiries");
+  return success("Your enquiry has been sent through ABSU Trade. Check your account for the agent's reply.");
+}
+
+export async function requestPropertyViewing(_prev: ActionState, formData: FormData): Promise<ActionState> {
+  const user = await requireUser("/lodges");
+  const listingId = String(formData.get("listing_id") ?? "");
+  const requestedForRaw = String(formData.get("requested_for") ?? "");
+  const note = String(formData.get("note") ?? "").trim();
+  const requestedFor = new Date(requestedForRaw);
+  if (!/^[0-9a-f-]{36}$/i.test(listingId)) return fail("This property listing is invalid.");
+  if (!Number.isFinite(requestedFor.getTime()) || requestedFor.getTime() <= Date.now()) return fail("Choose a future viewing date and time.");
+
+  const supabase = await createClient();
+  const { data: listing } = await supabase.from("accommodation_listings")
+    .select("id,owner_id,status,availability_status")
+    .eq("id", listingId).maybeSingle();
+  if (!listing || listing.status !== "approved" || ["rented","sold","unconfirmed"].includes(String(listing.availability_status ?? ""))) {
+    return fail("This property is no longer accepting viewing requests.");
+  }
+  if (listing.owner_id === user.id) return fail("You cannot request a viewing for your own property.");
+
+  const { error } = await supabase.from("property_viewing_requests").insert({
+    listing_id: listing.id,
+    agent_id: listing.owner_id,
+    customer_id: user.id,
+    requested_for: requestedFor.toISOString(),
+    note: note || null,
+  });
+  if (error) {
+    console.error("[hux] viewing request failed:", error.message);
+    return fail("We could not send your viewing request. Please try again.");
+  }
+  const admin = createAdminClient();
+  await admin.from("notifications").insert({
+    user_id: listing.owner_id,
+    title: "New property viewing request",
+    body: "A student has requested a viewing for one of your properties.",
+    link: "/hux/dashboard/viewings",
+  });
+  revalidatePath("/hux/dashboard/viewings");
+  return success("Your viewing request has been sent through ABSU Trade.");
+}
+
+export async function replyToPropertyEnquiry(formData: FormData): Promise<void> {
+  const user = await requireUser("/hux/dashboard/enquiries");
+  const roles = await getRoles(user.id);
+  if (!roles.includes("hux_agent")) return;
+  const enquiryId = String(formData.get("enquiry_id") ?? "");
+  const response = String(formData.get("agent_response") ?? "").trim();
+  if (!/^[0-9a-f-]{36}$/i.test(enquiryId) || response.length < 2 || response.length > 1500) return;
+
+  const supabase = await createClient();
+  const { data: enquiry } = await supabase.from("property_enquiries")
+    .select("id,customer_id").eq("id", enquiryId).eq("agent_id", user.id).maybeSingle();
+  if (!enquiry) return;
+  const { error } = await supabase.from("property_enquiries").update({
+    agent_response: response, status: "responded", responded_at: new Date().toISOString(), updated_at: new Date().toISOString(),
+  }).eq("id", enquiryId).eq("agent_id", user.id);
+  if (error) {
+    console.error("[hux] enquiry reply failed:", error.message);
+    return;
+  }
+  const admin = createAdminClient();
+  await admin.from("notifications").insert({
+    user_id: enquiry.customer_id,
+    title: "Your accommodation enquiry has a reply",
+    body: "The Hux Agent has replied to your enquiry. View it in your ABSU Trade account.",
+    link: "/dashboard/property-enquiries",
+  });
+  revalidatePath("/hux/dashboard/enquiries");
+  revalidatePath("/dashboard/property-enquiries");
+}
+
+export async function updatePropertyViewingStatus(formData: FormData): Promise<void> {
+  const user = await requireUser("/hux/dashboard/viewings");
+  const roles = await getRoles(user.id);
+  if (!roles.includes("hux_agent")) return;
+  const requestId = String(formData.get("request_id") ?? "");
+  const status = String(formData.get("status") ?? "");
+  if (!/^[0-9a-f-]{36}$/i.test(requestId) || !["confirmed","rescheduled","completed","declined"].includes(status)) return;
+
+  const supabase = await createClient();
+  const { data: viewing } = await supabase.from("property_viewing_requests")
+    .select("id,customer_id").eq("id", requestId).eq("agent_id", user.id).maybeSingle();
+  if (!viewing) return;
+  const { error } = await supabase.from("property_viewing_requests").update({ status, updated_at: new Date().toISOString() })
+    .eq("id", requestId).eq("agent_id", user.id);
+  if (error) {
+    console.error("[hux] viewing status update failed:", error.message);
+    return;
+  }
+  const admin = createAdminClient();
+  await admin.from("notifications").insert({
+    user_id: viewing.customer_id,
+    title: "Your property viewing was updated",
+    body: "Your viewing request status is now " + status + ".",
+    link: "/dashboard/viewings",
+  });
+  revalidatePath("/hux/dashboard/viewings");
+  revalidatePath("/dashboard/viewings");
 }
