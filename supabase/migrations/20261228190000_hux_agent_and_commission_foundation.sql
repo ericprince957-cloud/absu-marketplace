@@ -652,6 +652,7 @@ create policy accommodation_read_public_or_owner on public.accommodation_listing
     (
       status = 'approved'
       and expires_at > now()
+      and public.has_active_hux_subscription(owner_id)
       and coalesce(availability_status,'available') not in ('rented','sold','unconfirmed')
     )
     or owner_id = (select auth.uid())

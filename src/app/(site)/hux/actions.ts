@@ -26,7 +26,19 @@ export async function saveHuxAgentProfile(_prev: ActionState, formData: FormData
   if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return fail("Enter a valid public contact email.");
 
   const supabase = await createClient();
-  const { error } = await supabase.from("hux_agents").update({
+  const { data: current, error: readError } = await supabase.from("hux_agents")
+    .select("full_name,agency_name,phone,email,location,verification_status,automated_check_status,automated_check_notes")
+    .eq("user_id", user.id).maybeSingle();
+  if (readError || !current) return fail("We could not load your current agent profile. Please refresh and try again.");
+
+  const sensitiveChanged =
+    String(current.full_name ?? "").trim() !== fullName ||
+    String(current.agency_name ?? "").trim() !== agencyName ||
+    String(current.phone ?? "").replace(/\D/g, "") !== phone.replace(/\D/g, "") ||
+    String(current.email ?? "").trim().toLowerCase() !== (email || "").toLowerCase() ||
+    String(current.location ?? "").trim().toLowerCase() !== location.toLowerCase();
+
+  const update: Record<string, unknown> = {
     full_name: fullName,
     agency_name: agencyName || null,
     bio: bio || null,
@@ -39,8 +51,18 @@ export async function saveHuxAgentProfile(_prev: ActionState, formData: FormData
     show_email: formData.get("show_email") === "on",
     show_whatsapp: formData.get("show_whatsapp") === "on",
     updated_at: new Date().toISOString(),
-  }).eq("user_id", user.id);
+  };
+  if (sensitiveChanged && current.verification_status === "verified") {
+    update.verification_status = "pending";
+    update.automated_check_status = "pending";
+    update.automated_check_notes = [];
+    update.verification_note = "Your name, agency, contact or location details changed. Please submit verification again.";
+    update.verified_at = null;
+    update.verified_by = null;
+  }
 
+  const admin = createAdminClient();
+  const { error } = await admin.from("hux_agents").update(update).eq("user_id", user.id);
   if (error) {
     console.error("[hux] profile update failed:", error.message);
     return fail("We could not save your agent profile. Please try again.");
@@ -48,7 +70,10 @@ export async function saveHuxAgentProfile(_prev: ActionState, formData: FormData
 
   revalidatePath("/hux/onboarding");
   revalidatePath("/hux/dashboard");
-  return success("Your Hux Agent profile has been saved. Submit your verification document for admin review.");
+  revalidatePath("/hux/dashboard/settings");
+  return success(sensitiveChanged && current.verification_status === "verified"
+    ? "Your profile was saved. Because verified details changed, your public verification is paused until you resubmit your document and an administrator reviews it."
+    : "Your Hux Agent profile has been saved.");
 }
 
 
