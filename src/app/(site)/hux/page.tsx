@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { getRoles, getUser } from "@/lib/auth";
 import { ArrowRight, BadgeCheck, CalendarCheck, ChartNoAxesCombined, MapPin, ShieldCheck } from "lucide-react";
 
 export const metadata: Metadata = {
@@ -29,8 +30,8 @@ export default function HuxLandingPage() {
             Reach students actively searching for accommodation. Build a verified profile, manage enquiries and keep every listing up to date.
           </p>
           <div className="mt-7 flex flex-wrap gap-3">
-            <Link href="/register?role=hux_agent" className="inline-flex h-12 items-center gap-2 rounded-full bg-white px-6 text-sm font-bold text-brand-950 hover:bg-emerald-50">
-              Become a Hux Agent <ArrowRight className="size-4" />
+            <Link href={applyHref} className="inline-flex h-12 items-center gap-2 rounded-full bg-white px-6 text-sm font-bold text-brand-950 hover:bg-emerald-50">
+              {applyLabel} <ArrowRight className="size-4" />
             </Link>
             <Link href="/lodges" className="inline-flex h-12 items-center rounded-full border border-white/25 px-6 text-sm font-semibold text-white hover:bg-white/10">
               Explore accommodation
