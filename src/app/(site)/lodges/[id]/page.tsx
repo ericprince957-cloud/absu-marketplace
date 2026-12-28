@@ -37,7 +37,8 @@ export default async function LodgeDetailPage({ params }: { params: Params }) {
 
   const { data: agentRows } = await supabase.rpc("get_public_hux_agent_profile", { p_user_id: item.owner_id });
   const agent = Array.isArray(agentRows) ? agentRows[0] : agentRows;
-  const phone = String(agent?.phone ?? "").replace(/\D/g, "");
+  const rawPhone = String(agent?.phone ?? "").replace(/\D/g, "");
+  const phone = rawPhone.startsWith("0") ? "234" + rawPhone.slice(1) : rawPhone;
   const whatsappRaw = String(agent?.whatsapp ?? "").replace(/\D/g, "");
   const whatsapp = whatsappRaw.startsWith("0") ? "234" + whatsappRaw.slice(1) : whatsappRaw;
   const period = item.payment_period === "yearly" ? "year" : item.payment_period === "semester" ? "semester" : item.payment_period === "monthly" ? "month" : "one-time";
