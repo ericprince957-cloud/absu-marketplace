@@ -140,6 +140,13 @@ create index if not exists marketplace_commissions_seller_created_idx
 create index if not exists marketplace_commissions_status_created_idx
   on public.marketplace_commissions(status, created_at desc);
 
+alter table public.hux_agents
+  add column if not exists automated_check_status text not null default 'pending'
+    check (automated_check_status in ('pending','passed','flagged')),
+  add column if not exists automated_check_notes jsonb not null default '[]'::jsonb,
+  add column if not exists document_sha256 text,
+  add column if not exists last_automated_check_at timestamptz;
+
 create or replace function public.has_active_hux_subscription(uid uuid)
 returns boolean
 language sql
@@ -506,6 +513,10 @@ set search_path = ''
 as $function$
 begin
   if not public.is_admin() then raise exception 'forbidden'; end if;
+  if p_approve and not exists (
+    select 1 from public.hux_agents a
+    where a.user_id = p_user_id and a.automated_check_status in ('passed','flagged')
+  ) then raise exception 'automated_checks_not_completed'; end if;
   update public.hux_agents
   set verification_status = case when p_approve then 'verified' else 'rejected' end,
       verification_note = p_note,
