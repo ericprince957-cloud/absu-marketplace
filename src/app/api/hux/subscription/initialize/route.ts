@@ -24,12 +24,12 @@ export async function POST(request: NextRequest) {
   if (!isPaystackConfigured()) return NextResponse.json({ error: "Paystack payments are not configured." }, { status: 503 });
 
   const supabase = await createClient();
-  const [{ data: agent }, { data: active }] = await Promise.all([
+  const [{ data: agent }, { data: pendingPayment }] = await Promise.all([
     supabase.from("hux_agents").select("verification_status").eq("user_id", user.id).maybeSingle(),
-    supabase.from("hux_agent_subscriptions").select("id").eq("user_id", user.id).eq("status", "active").gt("period_end", new Date().toISOString()).limit(1),
+    supabase.from("payments").select("id").eq("user_id", user.id).eq("purpose", "hux_subscription").eq("status", "pending").gt("created_at", new Date(Date.now() - 20 * 60 * 1000).toISOString()).limit(1),
   ]);
   if (agent?.verification_status !== "verified") return NextResponse.json({ error: "Your Hux Agent verification must be approved before subscribing." }, { status: 403 });
-  if (active?.length) return NextResponse.json({ error: "Your Hux Agent subscription is already active." }, { status: 409 });
+  if (pendingPayment?.length) return NextResponse.json({ error: "A Hux subscription payment is already pending. Complete it or wait 20 minutes before starting another." }, { status: 409 });
 
   const reference = generateHuxReference();
   const admin = createAdminClient();

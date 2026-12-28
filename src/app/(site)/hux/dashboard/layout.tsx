@@ -9,6 +9,7 @@ const items: NavItem[] = [
   { href: "/hux/dashboard/properties", label: "My properties", icon: "boxes" },
   { href: "/hux/dashboard/enquiries", label: "Enquiries", icon: "mail" },
   { href: "/hux/dashboard/viewings", label: "Viewing requests", icon: "orders" },
+  { href: "/hux/dashboard/subscription", label: "Subscription", icon: "wallet" },
   { href: "/hux/dashboard/settings", label: "Profile & settings", icon: "settings" },
 ];
 

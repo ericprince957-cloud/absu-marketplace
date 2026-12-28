@@ -12,7 +12,7 @@ export async function generateMetadata({ params }: { params: Params }): Promise<
   const supabase = await createClient();
   const { data } = await supabase.rpc("get_public_hux_agent_profile", { p_user_id: id });
   const profile = Array.isArray(data) ? data[0] : data;
-  return { title: profile ? profile.full_name + " · Verified Hux Agent" : "Hux Agent", robots: { index: false, follow: true } };
+  return { title: profile ? profile.full_name + " · Verified Hux Agent" : "Hux Agent", robots: { index: true, follow: true } };
 }
 
 export default async function PublicHuxAgentPage({ params }: { params: Params }) {
@@ -26,6 +26,9 @@ export default async function PublicHuxAgentPage({ params }: { params: Params })
     .eq("owner_id", id).eq("status", "approved").gt("expires_at", new Date().toISOString())
     .or("availability_status.is.null,availability_status.in.(available,limited,pending_inspection)")
     .order("created_at", { ascending: false });
+
+  const rawWhatsApp = String(agent.whatsapp ?? "").replace(/\\D/g, "");
+  const whatsapp = rawWhatsApp.startsWith("0") ? "234" + rawWhatsApp.slice(1) : rawWhatsApp;
 
   return (
     <div className="mx-auto max-w-5xl space-y-7">

@@ -4,7 +4,7 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { Loader2, Lock } from "lucide-react";
 
-export function HuxSubscriptionButton() {
+export function HuxSubscriptionButton({ label = "Pay ₦1,500 and activate Hux" }: { label?: string }) {
   const router = useRouter();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
@@ -27,7 +27,7 @@ export function HuxSubscriptionButton() {
     <div className="space-y-3">
       <button type="button" onClick={start} disabled={busy} className="inline-flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-brand-800 px-5 text-sm font-bold text-white disabled:opacity-50">
         {busy ? <Loader2 className="size-4 animate-spin" /> : <Lock className="size-4" />}
-        {busy ? "Opening Paystack..." : "Pay ₦1,500 and activate Hux"}
+        {busy ? "Opening Paystack..." : label}
       </button>
       {error ? <p role="alert" className="text-sm text-red-700">{error}</p> : null}
       <p className="text-xs text-stone-500">Secure payment by Paystack. Your 30-day subscription starts after Paystack confirms payment.</p>

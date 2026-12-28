@@ -68,5 +68,26 @@ export async function GET(request: NextRequest) {
     }
   }
 
-  return NextResponse.json({ ok: true, scanned: due?.length ?? 0, reminders, hidden });
+  // Send one renewal reminder 7 days before expiry and preserve subscription history.
+  const renewalCutoff = new Date(now.getTime() + 7 * 86400000).toISOString();
+  const { data: renewals } = await admin.from("hux_agent_subscriptions")
+    .select("id,user_id,period_end")
+    .eq("status", "active")
+    .gt("period_end", nowIso)
+    .lte("period_end", renewalCutoff)
+    .is("renewal_reminder_sent_at", null)
+    .limit(500);
+  for (const sub of renewals ?? []) {
+    await admin.from("notifications").insert({
+      user_id: sub.user_id,
+      title: "Your Hux Agent subscription is expiring",
+      body: "Your Hux Agent subscription expires on " + new Date(sub.period_end).toLocaleDateString("en-NG") + ". Renew to keep your public profile and listings active.",
+      link: "/hux/dashboard/subscription",
+    });
+    await admin.from("hux_agent_subscriptions").update({ renewal_reminder_sent_at: nowIso }).eq("id", sub.id);
+  }
+  await admin.from("hux_agent_subscriptions").update({ status: "expired" })
+    .eq("status", "active").lte("period_end", nowIso);
+
+  return NextResponse.json({ ok: true, scanned: due?.length ?? 0, reminders, hidden, subscriptionReminders: renewals?.length ?? 0 });
 }
