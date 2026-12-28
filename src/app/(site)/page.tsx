@@ -51,7 +51,7 @@ export default async function HomePage() {
       </section>
 
       <section className="grid gap-3 sm:grid-cols-2">
-        <Link href="/seller/apply" className="group flex items-center gap-4 rounded-2xl border border-stone-200 bg-white p-5 transition hover:border-brand-300 hover:shadow-sm">
+        <Link href="/pricing" className="group flex items-center gap-4 rounded-2xl border border-stone-200 bg-white p-5 transition hover:border-brand-300 hover:shadow-sm">
           <span className="grid size-12 shrink-0 place-items-center rounded-2xl bg-brand-50 text-brand-800"><Store className="size-6" /></span>
           <span className="min-w-0 flex-1"><strong className="block text-base text-stone-950">Start selling</strong><span className="mt-1 block text-sm leading-5 text-stone-600">No monthly seller fee. Keep 90% of eligible product sales.</span></span>
           <ArrowRight className="size-5 shrink-0 text-brand-700 transition group-hover:translate-x-1" />
