@@ -443,6 +443,12 @@ begin
       select 1 from auth.users u
       where u.id=app.user_id and u.email_confirmed_at is not null
     )
+    or not exists (
+      select 1 from public.seller_payout_accounts pa
+      where pa.user_id=app.user_id
+        and pa.status='active'
+        and pa.paystack_subaccount_code is not null
+    )
   ) then raise exception 'seller_details_required'; end if;
 
   update public.seller_applications
