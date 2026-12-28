@@ -229,6 +229,7 @@ create policy property_viewing_requests_customer_insert on public.property_viewi
     and exists (
       select 1 from public.accommodation_listings l
       where l.id = listing_id and l.owner_id = agent_id and l.status = 'approved'
+        and public.has_active_hux_subscription(agent_id)
     )
   );
 drop policy if exists property_viewing_requests_agent_update on public.property_viewing_requests;
@@ -763,6 +764,31 @@ begin
 end
 $function$;
 
+create table if not exists public.marketplace_commission_events (
+  id uuid primary key default gen_random_uuid(),
+  commission_id uuid not null references public.marketplace_commissions(id) on delete restrict,
+  actor_id uuid references public.profiles(id) on delete set null,
+  from_status text,
+  to_status text not null,
+  note text not null,
+  created_at timestamptz not null default now()
+);
+create index if not exists marketplace_commission_events_commission_idx
+  on public.marketplace_commission_events(commission_id, created_at desc);
+alter table public.marketplace_commission_events enable row level security;
+drop policy if exists marketplace_commission_events_read_owner_admin on public.marketplace_commission_events;
+create policy marketplace_commission_events_read_owner_admin on public.marketplace_commission_events
+  for select to authenticated
+  using (
+    public.is_admin()
+    or exists (
+      select 1 from public.marketplace_commissions c
+      where c.id = commission_id and c.seller_id = (select auth.uid())
+    )
+  );
+grant select on public.marketplace_commission_events to authenticated;
+revoke insert, update, delete on public.marketplace_commission_events from anon, authenticated;
+
 create or replace function public.apply_marketplace_payment(
   p_reference text,
   p_amount_kobo bigint,
@@ -838,6 +864,12 @@ begin
   )
   on conflict(order_id) do nothing;
 
+  insert into public.marketplace_commission_events(commission_id,actor_id,from_status,to_status,note)
+  select c.id,null,null,'processing','Paystack confirmed the order and commission split.'
+  from public.marketplace_commissions c
+  where c.order_id = payment_row.order_id
+  on conflict do nothing;
+
   update public.orders set status = 'confirmed', updated_at = now() where id = order_row.id;
 
   insert into public.notifications(user_id,title,body,link)
@@ -909,3 +941,40 @@ where r.role='seller'
   );
 
 commit;
+
+create or replace function public.admin_set_commission_status(
+  p_commission_id uuid,
+  p_status text,
+  p_note text
+)
+returns void
+language plpgsql
+security definer
+set search_path = ''
+as $function$
+declare
+  previous_status text;
+begin
+  if not public.is_admin() then raise exception 'forbidden'; end if;
+  if p_status not in ('paid','failed','refunded','adjusted') then raise exception 'invalid_status'; end if;
+  if length(trim(coalesce(p_note,''))) < 3 then raise exception 'note_required'; end if;
+
+  select status into previous_status
+  from public.marketplace_commissions
+  where id = p_commission_id
+  for update;
+  if not found then raise exception 'commission_not_found'; end if;
+
+  update public.marketplace_commissions
+  set status = p_status,
+      settled_at = case when p_status = 'paid' then now() else settled_at end,
+      updated_at = now()
+  where id = p_commission_id;
+
+  insert into public.marketplace_commission_events(commission_id,actor_id,from_status,to_status,note)
+  values(p_commission_id,(select auth.uid()),previous_status,p_status,trim(p_note));
+end
+$function$;
+revoke all on function public.admin_set_commission_status(uuid,text,text) from public, anon, authenticated;
+grant execute on function public.admin_set_commission_status(uuid,text,text) to authenticated;
+

@@ -14,7 +14,7 @@ export default async function AdminPaymentsPage({ searchParams }: { searchParams
   const supabase = await createClient();
   const { data, count, error } = await supabase
     .from("payments")
-    .select("id,user_id,reference,amount_kobo,currency,status,paid_at,created_at, profiles:profiles!payments_user_id_fkey(full_name)", { count: "exact" })
+    .select("id,user_id,reference,amount_kobo,currency,status,purpose,paid_at,created_at, profiles:profiles!payments_user_id_fkey(full_name)", { count: "exact" })
     .order("created_at", { ascending: false })
     .range((page - 1) * SIZE, page * SIZE - 1);
   if (error) console.error("[admin] payments failed:", error.message);
@@ -22,7 +22,7 @@ export default async function AdminPaymentsPage({ searchParams }: { searchParams
 
   return (
     <>
-      <PageHeader title="Payments" description="Membership payments recorded from Paystack. Payments that fail verification show as failed and need manual review." />
+      <PageHeader title="Payments" description="Seller payouts, Hux Agent subscriptions and marketplace checkout payments recorded from Paystack." />
       {payments.length === 0 ? (
         <EmptyState title="No payments yet" description="Payments appear here as soon as a member starts checkout." />
       ) : (
@@ -33,6 +33,7 @@ export default async function AdminPaymentsPage({ searchParams }: { searchParams
                 <Th>Date</Th>
                 <Th>Member</Th>
                 <Th>Reference</Th>
+                <Th>Purpose</Th>
                 <Th>Amount</Th>
                 <Th>Status</Th>
               </tr>
@@ -43,6 +44,7 @@ export default async function AdminPaymentsPage({ searchParams }: { searchParams
                   <Td>{formatDateTime(p.paid_at ?? p.created_at)}</Td>
                   <Td>{p.profiles?.full_name ?? "-"}</Td>
                   <Td className="font-mono text-xs">{p.reference}</Td>
+                  <Td className="capitalize">{(p as Payment & {purpose?: string}).purpose?.replaceAll("_"," ") ?? "legacy"}</Td>
                   <Td>{formatNaira(koboToNaira(p.amount_kobo))}</Td>
                   <Td><StatusBadge status={p.status} /></Td>
                 </tr>

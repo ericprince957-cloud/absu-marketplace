@@ -2,74 +2,32 @@ import type { Metadata } from "next";
 import { Card, PageHeader, Stat, TableWrap, Td, Th } from "@/components/ui/card";
 import { EmptyState } from "@/components/ui/feedback";
 import { requireUser } from "@/lib/auth";
-import { listSellerOrders } from "@/lib/data/orders";
+import { createClient } from "@/lib/supabase/server";
 import { formatNaira } from "@/lib/utils";
 import { BarChart3 } from "lucide-react";
 
-export const metadata: Metadata = { title: "Sales" };
+export const metadata: Metadata = { title: "Sales & earnings" };
+function money(kobo: number) { return formatNaira(kobo / 100); }
 
 export default async function SalesPage() {
   const user = await requireUser("/seller/sales");
-  const orders = await listSellerOrders(user.id);
+  const supabase = await createClient();
+  const { data, error } = await supabase.from("marketplace_commissions")
+    .select("id,order_id,product_subtotal_kobo,seller_earnings_kobo,platform_commission_kobo,status,created_at")
+    .eq("seller_id", user.id).order("created_at", { ascending: false }).limit(500);
+  if (error) console.error("[seller] commission ledger failed:", error.message);
+  const rows = data ?? [];
+  const gross = rows.reduce((sum, row) => sum + Number(row.product_subtotal_kobo), 0);
+  const earnings = rows.reduce((sum, row) => sum + Number(row.seller_earnings_kobo), 0);
+  const platformShare = rows.reduce((sum, row) => sum + Number(row.platform_commission_kobo), 0);
 
-  const completed = orders.filter((o) => o.status === "completed");
-  const revenue = completed.reduce((s, o) => s + Number(o.total), 0);
-  const open = orders.filter((o) => o.status === "pending" || o.status === "confirmed").length;
-  const cancelled = orders.filter((o) => o.status === "cancelled").length;
-  const units = completed.reduce((s, o) => s + (o.order_items ?? []).reduce((n, i) => n + i.quantity, 0), 0);
-
-  // Best sellers from completed orders.
-  const byProduct = new Map<string, { title: string; units: number; revenue: number }>();
-  for (const o of completed) {
-    for (const it of o.order_items ?? []) {
-      const key = it.product_id ?? it.title;
-      const row = byProduct.get(key) ?? { title: it.title, units: 0, revenue: 0 };
-      row.units += it.quantity;
-      row.revenue += it.quantity * Number(it.unit_price);
-      byProduct.set(key, row);
-    }
-  }
-  const top = [...byProduct.values()].sort((a, b) => b.revenue - a.revenue).slice(0, 10);
-
-  return (
-    <>
-      <PageHeader title="Sales" description="Based on orders you marked as completed." />
-      <div className="space-y-6">
-        <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
-          <Stat label="Revenue" value={formatNaira(revenue)} />
-          <Stat label="Items sold" value={units} />
-          <Stat label="Open orders" value={open} />
-          <Stat label="Cancelled" value={cancelled} />
-        </div>
-
-        {top.length === 0 ? (
-          <EmptyState icon={<BarChart3 className="size-10" aria-hidden />} title="No completed sales yet" description="Your best-selling products will show up here." />
-        ) : (
-          <Card className="p-0 sm:p-0">
-            <h2 className="px-5 pt-5 text-lg font-bold">Best sellers</h2>
-            <div className="mt-3">
-              <TableWrap>
-                <thead>
-                  <tr>
-                    <Th>Product</Th>
-                    <Th>Units</Th>
-                    <Th>Revenue</Th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {top.map((r) => (
-                    <tr key={r.title}>
-                      <Td>{r.title}</Td>
-                      <Td>{r.units}</Td>
-                      <Td>{formatNaira(r.revenue)}</Td>
-                    </tr>
-                  ))}
-                </tbody>
-              </TableWrap>
-            </div>
-          </Card>
-        )}
-      </div>
-    </>
-  );
+  return <div className="space-y-5">
+    <PageHeader title="Sales & earnings" description="Your share is 90% of eligible product sales. ABSU Trade's 10% commission and payment fees are tracked separately." />
+    <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
+      <Stat label="Product sales" value={money(gross)} />
+      <Stat label="Your 90% share" value={money(earnings)} />
+      <Stat label="ABSU Trade commission" value={money(platformShare)} />
+    </div>
+    {rows.length ? <Card className="p-0 sm:p-0"><h2 className="px-5 pt-5 text-lg font-bold">Commission history</h2><TableWrap><thead><tr><Th>Date</Th><Th>Order</Th><Th>Product subtotal</Th><Th>Your share</Th><Th>Status</Th></tr></thead><tbody>{rows.map((row) => <tr key={row.id}><Td>{new Date(row.created_at).toLocaleDateString("en-NG")}</Td><Td className="font-mono text-xs">{row.order_id.slice(0,8)}</Td><Td>{money(Number(row.product_subtotal_kobo))}</Td><Td>{money(Number(row.seller_earnings_kobo))}</Td><Td className="capitalize">{row.status}</Td></tr>)}</tbody></TableWrap></Card> : <EmptyState icon={<BarChart3 className="size-10" />} title="No paid sales yet" description="Your product sales and 90% earnings will appear here after a customer completes Paystack checkout." />}
+  </div>;
 }
