@@ -6,7 +6,7 @@
     },
     {
       "path": "/api/cron/marketplace-payments",
-      "schedule": "*/15 * * * *"
+      "schedule": "0 9 * * *"
     }
   ]
 }
