@@ -82,6 +82,26 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ error: "We could not start payment. Please try again." }, { status: 500 });
   }
 
+  const platformCommissionKobo = Math.round(amountKobo * 0.10);
+  const { error: commissionError } = await admin.from("marketplace_commissions").insert({
+    order_id: orderId,
+    seller_id: product.seller_id,
+    buyer_id: user.id,
+    product_subtotal_kobo: amountKobo,
+    commission_rate_bps: 1000,
+    platform_commission_kobo: platformCommissionKobo,
+    seller_earnings_kobo: amountKobo - platformCommissionKobo,
+    paystack_fee_kobo: 0,
+    net_platform_commission_kobo: platformCommissionKobo,
+    status: "pending",
+    paystack_reference: reference,
+  });
+  if (commissionError) {
+    await admin.rpc("release_marketplace_order", { p_reference: reference, p_failure_status: "failed", p_raw: { error: commissionError.message } });
+    console.error("[checkout] pending commission insert failed:", commissionError.message);
+    return NextResponse.json({ error: "We could not prepare the commission record. Please try again." }, { status: 500 });
+  }
+
   const siteUrl = await getSiteUrl();
   try {
     const init = await initializeTransaction({

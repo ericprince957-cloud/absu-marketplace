@@ -762,6 +762,7 @@ declare
   payment_row public.payments%rowtype;
   order_row public.orders%rowtype;
   item_row record;
+  previous_commission_status text;
 begin
   if p_failure_status not in ('failed','abandoned') then raise exception 'invalid_failure_status'; end if;
   select * into payment_row from public.payments
@@ -782,6 +783,20 @@ begin
         where id = item_row.product_id;
       end loop;
       update public.orders set status = 'cancelled', updated_at = now() where id = order_row.id;
+    end if;
+
+    select status into previous_commission_status
+    from public.marketplace_commissions
+    where order_id = payment_row.order_id
+    for update;
+    if found and previous_commission_status in ('pending','processing') then
+      update public.marketplace_commissions
+      set status = 'failed', updated_at = now()
+      where order_id = payment_row.order_id;
+      insert into public.marketplace_commission_events(commission_id,actor_id,from_status,to_status,note)
+      select id,null,previous_commission_status,'failed','Paystack payment failed or expired; inventory reservation released.'
+      from public.marketplace_commissions
+      where order_id = payment_row.order_id;
     end if;
   end if;
 
@@ -839,6 +854,7 @@ declare
   commission_amount bigint;
   seller_amount bigint;
   platform_net bigint;
+  previous_commission_status text;
 begin
   select * into payment_row from public.payments
   where reference = p_reference and purpose = 'marketplace_order'
@@ -850,6 +866,7 @@ begin
     return query select true;
     return;
   end if;
+  if payment_row.status in ('failed','abandoned') then raise exception 'payment_already_released'; end if;
   if payment_row.amount_kobo <> p_amount_kobo or payment_row.currency <> p_currency or p_currency <> 'NGN' then
     raise exception 'amount_or_currency_mismatch';
   end if;
@@ -871,6 +888,11 @@ begin
   seller_amount := payment_row.product_subtotal_kobo - commission_amount;
   platform_net := commission_amount - greatest(coalesce(p_paystack_fee_kobo,0),0);
 
+  select status into previous_commission_status
+  from public.marketplace_commissions
+  where order_id = payment_row.order_id
+  for update;
+
   update public.payments
   set status = 'success',
       paystack_transaction_id = p_paystack_transaction_id,
@@ -890,13 +912,22 @@ begin
     greatest(coalesce(p_paystack_fee_kobo,0),0),platform_net,
     'processing',p_reference,p_paystack_transaction_id,now()
   )
-  on conflict(order_id) do nothing;
+  on conflict(order_id) do update set
+    product_subtotal_kobo = excluded.product_subtotal_kobo,
+    commission_rate_bps = excluded.commission_rate_bps,
+    platform_commission_kobo = excluded.platform_commission_kobo,
+    seller_earnings_kobo = excluded.seller_earnings_kobo,
+    paystack_fee_kobo = excluded.paystack_fee_kobo,
+    net_platform_commission_kobo = excluded.net_platform_commission_kobo,
+    status = 'processing',
+    paystack_reference = excluded.paystack_reference,
+    paystack_transaction_id = excluded.paystack_transaction_id,
+    updated_at = now();
 
   insert into public.marketplace_commission_events(commission_id,actor_id,from_status,to_status,note)
-  select c.id,null,null,'processing','Paystack confirmed the order and commission split.'
+  select c.id,null,coalesce(previous_commission_status,'pending'),'processing','Paystack confirmed the order and commission split.'
   from public.marketplace_commissions c
-  where c.order_id = payment_row.order_id
-  on conflict do nothing;
+  where c.order_id = payment_row.order_id;
 
   update public.orders set status = 'confirmed', updated_at = now() where id = order_row.id;
 

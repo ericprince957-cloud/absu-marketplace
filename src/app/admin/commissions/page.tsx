@@ -18,6 +18,7 @@ export default async function AdminCommissionsPage() {
   if (error) console.error("[admin] commissions failed:", error.message);
   const rows = data ?? [];
   const sum = (key: keyof (typeof rows)[number]) => rows.reduce((total, row) => total + Number(row[key] ?? 0), 0);
+  const pending = rows.filter((row) => row.status === "pending").length;
   const processing = rows.filter((row) => row.status === "processing").length;
   const paid = rows.filter((row) => row.status === "paid").length;
   const failed = rows.filter((row) => row.status === "failed").length;
@@ -31,7 +32,8 @@ export default async function AdminCommissionsPage() {
       <Stat label="Net platform share" value={money(sum("net_platform_commission_kobo"))} />
       <Stat label="Seller earnings" value={money(sum("seller_earnings_kobo"))} />
     </div>
-    <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+    <div className="grid grid-cols-2 gap-3 sm:grid-cols-5">
+      <Stat label="Pending" value={pending} />
       <Stat label="Processing" value={processing} />
       <Stat label="Paid" value={paid} />
       <Stat label="Failed" value={failed} />
@@ -45,7 +47,7 @@ export default async function AdminCommissionsPage() {
       <Td>{money(Number(row.paystack_fee_kobo))}</Td>
       <Td>{money(Number(row.net_platform_commission_kobo))}</Td>
       <Td>{money(Number(row.seller_earnings_kobo))}</Td>
-      <Td><div className="space-y-2"><span className="text-xs font-bold capitalize">{row.status}</span>{["processing","failed"].includes(row.status) ? <details><summary className="cursor-pointer text-xs font-semibold text-brand-700">Update status</summary><form action={setCommissionStatus} className="mt-2 min-w-48 space-y-2"><input type="hidden" name="commission_id" value={row.id} /><select name="status" className="min-h-9 w-full rounded-lg border border-stone-200 px-2 text-xs"><option value="paid">Paid</option><option value="failed">Failed</option><option value="refunded">Refunded</option><option value="adjusted">Adjusted</option></select><input name="note" required minLength={3} placeholder="Settlement / refund reference" className="min-h-9 w-full rounded-lg border border-stone-200 px-2 text-xs" /><button className="h-9 rounded-lg bg-brand-800 px-3 text-xs font-bold text-white">Save</button></form></details> : null}</div></Td>
+      <Td><div className="space-y-2"><span className="text-xs font-bold capitalize">{row.status}</span>{["pending","processing","failed"].includes(row.status) ? <details><summary className="cursor-pointer text-xs font-semibold text-brand-700">Update status</summary><form action={setCommissionStatus} className="mt-2 min-w-48 space-y-2"><input type="hidden" name="commission_id" value={row.id} /><select name="status" className="min-h-9 w-full rounded-lg border border-stone-200 px-2 text-xs"><option value="paid">Paid</option><option value="failed">Failed</option><option value="refunded">Refunded</option><option value="adjusted">Adjusted</option></select><input name="note" required minLength={3} placeholder="Settlement / refund reference" className="min-h-9 w-full rounded-lg border border-stone-200 px-2 text-xs" /><button className="h-9 rounded-lg bg-brand-800 px-3 text-xs font-bold text-white">Save</button></form></details> : null}</div></Td>
     </tr>)}</tbody></TableWrap> : <Card>No marketplace commissions have been recorded yet.</Card>}
   </div>;
 }

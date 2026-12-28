@@ -14,7 +14,7 @@ export default async function SalesPage() {
   const supabase = await createClient();
   const { data, error } = await supabase.from("marketplace_commissions")
     .select("id,order_id,product_subtotal_kobo,seller_earnings_kobo,platform_commission_kobo,status,created_at")
-    .eq("seller_id", user.id).order("created_at", { ascending: false }).limit(500);
+    .eq("seller_id", user.id).in("status", ["processing","paid"]).order("created_at", { ascending: false }).limit(500);
   if (error) console.error("[seller] commission ledger failed:", error.message);
   const rows = data ?? [];
   const gross = rows.reduce((sum, row) => sum + Number(row.product_subtotal_kobo), 0);
