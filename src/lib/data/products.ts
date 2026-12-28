@@ -130,19 +130,6 @@ export async function listSellerProducts(sellerId: string): Promise<Product[]> {
   return sortImages((data ?? []) as unknown as Product[]);
 }
 
-export async function getSellerContact(
-  productId: string,
-): Promise<{ whatsapp: string | null; phone: string | null; full_name: string | null } | null> {
-  const supabase = await createClient();
-  // Database function: returns WhatsApp contact for an approved, non-suspended seller listing.
-  const { data, error } = await supabase.rpc("get_seller_contact", { p_product_id: productId });
-  if (error) {
-    console.error("[data] getSellerContact failed:", error.message);
-    return null;
-  }
-  const row = Array.isArray(data) ? data[0] : data;
-  return row ?? null;
-}
 
 
 /** Public comments for an approved product listing. */
