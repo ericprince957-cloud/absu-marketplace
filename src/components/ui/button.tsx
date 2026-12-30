@@ -6,10 +6,10 @@ type Variant = "primary" | "secondary" | "outline" | "ghost" | "danger";
 type Size = "sm" | "md" | "lg";
 
 const variants: Record<Variant, string> = {
-  primary: "bg-brand-900 text-white hover:bg-brand-800 active:bg-brand-950 shadow-sm",
-  secondary: "bg-brand-50 text-brand-900 hover:bg-brand-100 border border-brand-200",
-  outline: "border border-stone-300 bg-white text-stone-800 hover:bg-stone-50",
-  ghost: "text-stone-700 hover:bg-stone-100",
+  primary: "cyber-button hover:brightness-110 active:brightness-95",
+  secondary: "border border-brand-400/30 bg-brand-500/10 text-brand-500 hover:bg-brand-500/15",
+  outline: "border border-stone-300 bg-stone-100 text-stone-800 hover:border-brand-400 hover:bg-brand-500/10",
+  ghost: "text-stone-700 hover:bg-stone-200/60",
   danger: "bg-red-600 text-white hover:bg-red-700 shadow-sm",
 };
 
