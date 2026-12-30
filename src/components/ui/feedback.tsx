@@ -5,10 +5,10 @@ import { cn } from "@/lib/utils";
 type Tone = "error" | "success" | "info" | "warning";
 
 const tones: Record<Tone, { box: string; icon: typeof Info }> = {
-  error: { box: "border-red-200 bg-red-50 text-red-800", icon: AlertCircle },
-  success: { box: "border-brand-200 bg-brand-50 text-brand-900", icon: CheckCircle2 },
-  info: { box: "border-sky-200 bg-sky-50 text-sky-900", icon: Info },
-  warning: { box: "border-amber-200 bg-amber-50 text-amber-900", icon: TriangleAlert },
+  error: { box: "border-red-400/30 bg-red-500/10 text-red-700 dark:text-red-200", icon: AlertCircle },
+  success: { box: "border-emerald-400/25 bg-emerald-500/10 text-emerald-700 dark:text-emerald-200", icon: CheckCircle2 },
+  info: { box: "border-sky-400/25 bg-sky-500/10 text-sky-700 dark:text-sky-200", icon: Info },
+  warning: { box: "border-amber-400/25 bg-amber-500/10 text-amber-700 dark:text-amber-200", icon: TriangleAlert },
 };
 
 export function Alert({ tone = "info", title, children, className }: {
@@ -36,7 +36,7 @@ export function EmptyState({ icon, title, description, action }: {
   action?: ReactNode;
 }) {
   return (
-    <div className="flex flex-col items-center rounded-2xl border border-dashed border-stone-300 bg-white px-6 py-14 text-center">
+    <div className="glass-panel flex flex-col items-center border-dashed px-6 py-14 text-center">
       {icon ? <div className="mb-3 text-stone-400">{icon}</div> : null}
       <h3 className="text-lg font-semibold text-stone-900">{title}</h3>
       {description ? <p className="mt-1.5 max-w-md text-sm text-stone-600">{description}</p> : null}
@@ -47,10 +47,10 @@ export function EmptyState({ icon, title, description, action }: {
 
 const badgeTones = {
   neutral: "bg-stone-100 text-stone-700",
-  green: "bg-brand-100 text-brand-800",
-  amber: "bg-amber-100 text-amber-800",
-  red: "bg-red-100 text-red-700",
-  blue: "bg-sky-100 text-sky-800",
+  green: "bg-emerald-500/15 text-emerald-700 dark:text-emerald-200",
+  amber: "bg-amber-500/15 text-amber-700 dark:text-amber-200",
+  red: "bg-red-500/15 text-red-700 dark:text-red-200",
+  blue: "bg-sky-500/15 text-sky-700 dark:text-sky-200",
 } as const;
 
 export function Badge({ tone = "neutral", children }: { tone?: keyof typeof badgeTones; children: ReactNode }) {
