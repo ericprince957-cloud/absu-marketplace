@@ -2,8 +2,8 @@ import { Check, X } from "lucide-react";
 import type { OrderStatus } from "@/types";
 
 const STEPS: { key: OrderStatus; label: string }[] = [
-  { key: "pending", label: "Placed" },
-  { key: "confirmed", label: "Confirmed" },
+  { key: "pending", label: "Awaiting payment" },
+  { key: "confirmed", label: "Paid / processing" },
   { key: "completed", label: "Completed" },
 ];
 

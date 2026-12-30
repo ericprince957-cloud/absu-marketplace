@@ -94,3 +94,14 @@ export function pageNumber(value: string | string[] | undefined): number {
 export function first(value: string | string[] | undefined): string | undefined {
   return Array.isArray(value) ? value[0] : value;
 }
+
+
+/** Hide contact details from legacy public listings without changing stored seller data. */
+export function sanitizePublicListingText(value: string | null | undefined): string {
+  if (!value) return "";
+  return value
+    .replace(/(?:https?:\/\/|www\.|wa\.me\/)\S+/gi, "[external link hidden]")
+    .replace(/[\w.+-]+@[\w.-]+\.[A-Za-z]{2,}/g, "[email hidden]")
+    .replace(/\+?\d[\d\s().-]{8,}\d/g, "[phone hidden]")
+    .replace(/\b(whatsapp|telegram|call me|text me|dm me|contact me)\b/gi, "[contact hidden]");
+}

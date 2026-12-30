@@ -20,7 +20,17 @@ declare
     'seller_applications',
     'seller_reports',
     'notifications',
-    'support_messages'
+    'support_messages',
+    'seller_payout_accounts',
+    'marketplace_commissions',
+    'marketplace_commission_events',
+    'hux_agents',
+    'hux_agent_subscriptions',
+    'property_enquiries',
+    'property_viewing_requests',
+    'accommodation_availability_events',
+    'saved_accommodation_listings',
+    'accommodation_listing_views'
   ];
   table_name text;
   missing_tables text[] := '{}';
@@ -80,7 +90,12 @@ begin
      or to_regprocedure('public.create_pending_payment(text,integer)') is null
      or to_regprocedure('public.apply_membership_payment(text,integer,text,text,timestamp with time zone,uuid,jsonb)') is null
      or to_regprocedure('public.mark_payment_status(text,text,jsonb)') is null
-     or to_regprocedure('public.place_order(uuid,integer,text)') is null
+     or to_regprocedure('public.place_order(uuid,integer,text,text)') is null
+     or to_regprocedure('public.apply_marketplace_payment(text,bigint,text,text,timestamp with time zone,uuid,uuid,bigint,jsonb)') is null
+     or to_regprocedure('public.release_marketplace_order(text,text,jsonb)') is null
+     or to_regprocedure('public.admin_commission_summary()') is null
+     or to_regprocedure('public.seller_commission_summary()') is null
+     or to_regprocedure('public.admin_set_commission_status(uuid,text,text)') is null
      or to_regprocedure('public.update_order_status(uuid,text)') is null
      or to_regprocedure('public.get_seller_contact(uuid)') is null
      or to_regprocedure('public.review_seller_application(uuid,boolean,text)') is null
@@ -89,6 +104,26 @@ begin
      or to_regprocedure('public.admin_extend_membership(uuid,integer,text)') is null
      or to_regprocedure('public.admin_stats()') is null then
     raise exception 'One or more required backend RPC functions are missing';
+  end if;
+
+  if has_function_privilege(
+    'authenticated',
+    'public.apply_marketplace_payment(text,bigint,text,text,timestamp with time zone,uuid,uuid,bigint,jsonb)',
+    'EXECUTE'
+  ) then
+    raise exception 'authenticated must not execute apply_marketplace_payment';
+  end if;
+  if not has_function_privilege('service_role', 'public.apply_marketplace_payment(text,bigint,text,text,timestamp with time zone,uuid,uuid,bigint,jsonb)', 'EXECUTE') then
+    raise exception 'service_role must execute apply_marketplace_payment';
+  end if;
+  if has_function_privilege('anon', 'public.place_order(uuid,integer,text,text)', 'EXECUTE') then
+    raise exception 'anonymous users must not execute place_order';
+  end if;
+  if not has_function_privilege('authenticated', 'public.place_order(uuid,integer,text,text)', 'EXECUTE') then
+    raise exception 'authenticated buyers must execute place_order';
+  end if;
+  if position('seller_payout_not_ready' in pg_get_functiondef('public.place_order(uuid,integer,text,text)'::regprocedure)) = 0 then
+    raise exception 'checkout must require an active seller payout account';
   end if;
 
   if has_function_privilege(
@@ -122,7 +157,7 @@ begin
   if position('claim_free_slot' in pg_get_functiondef('public.review_seller_application(uuid,boolean,text)'::regprocedure)) = 0 then
     raise exception 'seller approval must allocate lifetime-free seller slots';
   end if;
-  if position('membership_required' in pg_get_functiondef('public.place_order(uuid,integer,text)'::regprocedure)) > 0 then
+  if position('membership_required' in pg_get_functiondef('public.place_order(uuid,integer,text,text)'::regprocedure)) > 0 then
     raise exception 'buyer order requests must not require seller membership';
   end if;
 

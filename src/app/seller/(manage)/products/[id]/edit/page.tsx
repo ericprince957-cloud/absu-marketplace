@@ -1,10 +1,9 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { ProductForm } from "@/components/dashboard/product-form";
-import { MembershipRequired } from "@/components/membership/membership-required";
 import { Card, PageHeader } from "@/components/ui/card";
 import { Alert } from "@/components/ui/feedback";
-import { getMembership, requireUser } from "@/lib/auth";
+import { requireUser } from "@/lib/auth";
 import { listCategories } from "@/lib/data/categories";
 import { getProduct } from "@/lib/data/products";
 
@@ -17,7 +16,7 @@ export default async function EditProductPage({ params }: { params: Promise<{ id
   const product = await getProduct(id);
   if (!product || product.seller_id !== user.id) notFound();
 
-  const [membership, categories] = await Promise.all([getMembership(user.id), listCategories()]);
+  const categories = await listCategories();
 
   return (
     <>
@@ -27,13 +26,9 @@ export default async function EditProductPage({ params }: { params: Promise<{ id
           {product.moderation_note ?? "Please review the details and resubmit."}
         </Alert>
       ) : null}
-      {!membership.hasAccess ? (
-        <MembershipRequired action="edit products" />
-      ) : (
-        <Card>
+      <Card>
           <ProductForm userId={user.id} categories={categories} product={product} />
-        </Card>
-      )}
+      </Card>
     </>
   );
 }

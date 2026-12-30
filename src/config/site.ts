@@ -2,26 +2,36 @@ export const siteConfig = {
   name: "ABSU Trade",
   shortName: "ABSU Trade",
   description:
-    "Buy and sell at Abia State University (ABSU), Uturu. Find student-listed phones, textbooks, fashion, food, hostel essentials and local services.",
+    "Shop products from campus sellers and find accommodation from verified Hux Agents around Abia State University (ABSU), Uturu.",
   url: "https://www.absutrade.com.ng",
   supportEmail: process.env.NEXT_PUBLIC_SUPPORT_EMAIL ?? "",
 } as const;
 
-/**
- * Membership rules. These are the ONLY source of truth in the frontend.
- * The database enforces the same rules; the browser never decides eligibility.
- */
+/** Legacy seller membership settings retained only for historical compatibility. New sellers do not pay a membership fee. */
 export const membership = {
-  /** The first N approved sellers get lifetime-free seller access. Buyers never use these slots. */
+  /** Historical free-slot limit; not used by the commission-only seller model. */
   freeSlotLimit: 50,
-  /** Monthly price in naira (display) and kobo (what Paystack charges). */
+  /** Historical seller price; seller membership payments are disabled. */
   priceNaira: 850,
   priceKobo: 85_000,
-  /** Each successful payment extends access by this many days. */
+  /** Historical duration; not used for new seller access. */
   periodDays: 30,
-  /** Paid members may renew during the last N days before expiry (prevents accidental double payment). */
+  /** Historical renewal window; not used for new seller access. */
   renewWindowDays: 7,
   currency: "NGN",
+} as const;
+
+export const sellerCommission = {
+  rateBps: 1000,
+  sellerShareBps: 9000,
+  platformPercent: 10,
+  sellerPercent: 90,
+} as const;
+
+export const huxAgentSubscription = {
+  priceNaira: 1500,
+  priceKobo: 150_000,
+  periodDays: 30,
 } as const;
 
 export const STORAGE_BUCKET = "product-images";

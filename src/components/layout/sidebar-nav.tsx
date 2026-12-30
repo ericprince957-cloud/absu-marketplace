@@ -75,8 +75,8 @@ export function SidebarNav({ items }: { items: NavItem[] }) {
             className={cn(
               "flex min-h-11 shrink-0 items-center gap-2.5 rounded-full px-4 text-sm font-medium transition active:scale-95 md:rounded-xl",
               active
-                ? "bg-brand-900 text-white"
-                : "bg-white text-stone-700 ring-1 ring-stone-200 md:bg-transparent md:ring-0 md:hover:bg-stone-200/60",
+                ? "cyber-button shadow-md"
+                : "glass-panel text-stone-700 ring-0 md:bg-transparent md:shadow-none md:hover:bg-stone-200/40",
             )}
           >
             <Icon className="size-4" aria-hidden />

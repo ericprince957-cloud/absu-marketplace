@@ -1,20 +1,16 @@
-import Link from "next/link";
-import { MessageCircle } from "lucide-react";
-import { buttonStyles } from "@/components/ui/button";
-import { getSellerContact } from "@/lib/data/products";
-import { toWhatsAppNumber } from "@/lib/utils";
+import { ShieldCheck } from "lucide-react";
 
-/** Public WhatsApp contact for an approved, non-suspended seller listing. */
-export async function SellerContact({ productId, productTitle, price }: { productId: string; productTitle: string; price: number }) {
-  const contact = await getSellerContact(productId);
-  const wa = toWhatsAppNumber(contact?.whatsapp);
-
-  if (!wa) return <p className="text-sm text-stone-600">This seller has not added a WhatsApp contact yet.</p>;
-
-  const message = encodeURIComponent(`Hello, I am interested in "${productTitle}" listed for ₦${price.toLocaleString("en-NG")} on ABSU Trade. Is it still available? https://absutrade.com.ng/product/${productId}`);
+/** Seller contact details are private; buyers use ABSU Trade's order workflow. */
+export function SellerContact() {
   return (
-    <Link href={`https://wa.me/${wa}?text=${message}`} target="_blank" rel="noopener noreferrer" className={buttonStyles({ variant: "secondary" })}>
-      <MessageCircle className="size-4" aria-hidden /> Chat on WhatsApp
-    </Link>
+    <div className="flex items-start gap-3 rounded-xl border border-brand-200 bg-brand-50 p-3">
+      <ShieldCheck className="mt-0.5 size-5 shrink-0 text-brand-800" aria-hidden />
+      <div>
+        <p className="text-sm font-semibold text-brand-950">Protected marketplace contact</p>
+        <p className="mt-1 text-xs leading-5 text-brand-900">
+          Seller phone, email and WhatsApp details stay private. Place an order here and receive updates through ABSU Trade.
+        </p>
+      </div>
+    </div>
   );
 }

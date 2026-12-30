@@ -3,10 +3,17 @@ import { ORDER_STATUSES, PRODUCT_CONDITIONS, PRODUCT_STATUSES } from "@/config/s
 import type { ActionState } from "@/lib/action-state";
 
 const phone = z.string().trim().regex(/^\+?[0-9\s-]{10,16}$/, "Enter a valid phone number, e.g. 08012345678");
-const optionalText = (max: number) => z.string().trim().max(max, `Keep this under ${max} characters`).optional().transform((v) => (v ? v : undefined));
+const optionalText = (max: number) => z.string().trim().max(max, "Keep this under " + max + " characters").optional().transform((v) => (v ? v : undefined));
 const password = z.string().min(8, "Use at least 8 characters").max(72, "Use at most 72 characters").regex(/[A-Za-z]/, "Include at least one letter").regex(/[0-9]/, "Include at least one number");
 
-export const registerSchema = z.object({ full_name: z.string().trim().min(2, "Enter your full name").max(80), email: z.string().trim().toLowerCase().email("Enter a valid email address"), phone: phone.optional().or(z.literal("")), password, confirm_password: z.string() }).refine((d) => d.password === d.confirm_password, { path: ["confirm_password"], message: "Passwords do not match" });
+export const registerSchema = z.object({
+  full_name: z.string().trim().min(2, "Enter your full name").max(80),
+  email: z.string().trim().toLowerCase().email("Enter a valid email address"),
+  phone: phone.optional().or(z.literal("")),
+  account_type: z.enum(["student", "seller", "hux_agent"]).default("student"),
+  password,
+  confirm_password: z.string(),
+}).refine((d) => d.password === d.confirm_password, { path: ["confirm_password"], message: "Passwords do not match" });
 export const loginSchema = z.object({ email: z.string().trim().toLowerCase().email("Enter a valid email address"), password: z.string().min(1, "Enter your password") });
 export const forgotSchema = z.object({ email: z.string().trim().toLowerCase().email("Enter a valid email address") });
 export const resetSchema = z.object({ password, confirm_password: z.string() }).refine((d) => d.password === d.confirm_password, { path: ["confirm_password"], message: "Passwords do not match" });
@@ -19,6 +26,10 @@ export const sellerApplicationSchema = z.object({
   categories_text: optionalText(200),
   phone,
   location: z.string().trim().min(2, "Enter your hostel, street or pickup area").max(120),
+  bank_code: z.string().trim().min(2, "Choose your bank"),
+  account_number: z.string().trim().regex(/^\\d{10}$/, "Enter a valid 10-digit account number"),
+  resolved_account_name: z.string().trim().min(2, "Verify your bank account first"),
+  confirm_bank_details: z.literal("yes", { error: "Confirm your verified bank details" }),
 });
 export const orderSchema = z.object({ product_id: z.string().uuid(), quantity: z.coerce.number().int().min(1, "At least 1").max(100), delivery_address: z.string().trim().min(5, "Enter your hostel, street, landmark or preferred campus pickup point").max(250, "Keep the address under 250 characters"), note: optionalText(300) });
 export const categorySchema = z.object({ name: z.string().trim().min(2, "Name is too short").max(50), slug: z.string().trim().toLowerCase().regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/, "Lowercase letters, numbers and hyphens only"), description: optionalText(200), sort_order: z.coerce.number().int().min(0).max(1000).default(0) });

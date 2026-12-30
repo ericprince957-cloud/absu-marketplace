@@ -4,7 +4,8 @@ import { revalidatePath } from "next/cache";
 import { createClient } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { getSiteUrl } from "@/lib/site-url";
-import { getMembership, getRoles, requireUser } from "@/lib/auth";
+import { getRoles, requireUser } from "@/lib/auth";
+import { ensureSellerSubaccount } from "@/lib/paystack/subaccounts";
 import { fail, success, type ActionState } from "@/lib/action-state";
 import { MAX_IMAGES_PER_PRODUCT, STORAGE_BUCKET } from "@/config/site";
 import { formToObject, productSchema, sellerApplicationSchema, validationFailure } from "@/lib/validation";
@@ -19,6 +20,7 @@ export async function submitSellerApplication(_prev: ActionState, formData: Form
   if (!parsed.success) return validationFailure(parsed.error);
   const roles = await getRoles(user.id);
   if (roles.includes("seller")) return fail("You are already an approved seller.");
+  if (formData.get("confirm_bank_details") !== "yes") return fail("Verify and confirm your payout bank account before submitting.");
 
   const supabase = await createClient();
   const { error: profileError } = await supabase.from("profiles").update({ full_name: parsed.data.full_name, phone: parsed.data.phone, whatsapp: parsed.data.phone }).eq("id", user.id);
@@ -44,7 +46,24 @@ export async function submitSellerApplication(_prev: ActionState, formData: Form
     return fail("We could not submit your application. Please try again.");
   }
 
-  // Notify every admin by email immediately after a successful application write.
+  let payout;
+  try {
+    payout = await ensureSellerSubaccount({
+      userId: user.id,
+      businessName: parsed.data.business_name,
+      contactName: parsed.data.full_name,
+      contactEmail: user.email ?? "",
+      contactPhone: parsed.data.phone,
+      bankCode: parsed.data.bank_code,
+      accountNumber: parsed.data.account_number,
+      expectedAccountName: parsed.data.resolved_account_name,
+    });
+  } catch (payoutError) {
+    console.error("[actions] seller payout setup failed:", payoutError instanceof Error ? payoutError.message : "unknown");
+    return fail("Your application was saved, but payout setup is incomplete. " + (payoutError instanceof Error ? payoutError.message : "Please retry with verified bank details."));
+  }
+
+  // Notify every admin by email immediately after a successful application and payout setup.
   // Email delivery must not roll back or misreport a successfully saved application.
   let adminEmailsSent = 0;
   try {
@@ -94,8 +113,8 @@ export async function submitSellerApplication(_prev: ActionState, formData: Form
   revalidatePath("/admin/sellers");
   revalidatePath("/admin");
   return success(adminEmailsSent > 0
-    ? "Seller request submitted. The admin team has been emailed and you will receive an in-app notification when it is reviewed."
-    : "Seller request submitted, but the admin email alert could not be sent. Please contact ABSU Trade support if this continues.");
+    ? "Seller application submitted and Paystack payout account created for " + payout.account_name + ". The admin team has been emailed for review."
+    : "Seller application and payout account submitted. The admin email alert could not be sent; your application is saved.");
 }
 
 // -------------------------------------------------------------------- products
@@ -110,12 +129,15 @@ export async function saveProduct(id: string | null, formData: FormData): Promis
   const roles = await getRoles(user.id);
   if (!roles.includes("seller")) return fail("Only approved sellers can list products.");
 
-  const membership = await getMembership(user.id);
-  if (!membership.hasAccess) return fail("Your seller access is not active. Renew it to list products.");
 
   const parsed = productSchema.safeParse(formToObject(formData));
   if (!parsed.success) return validationFailure(parsed.error);
   const d = parsed.data;
+  const publicListingText = [d.title, d.description, d.location ?? "", d.hostel_name ?? ""].join(" ");
+  const publicDigits = publicListingText.replace(/\D/g, "");
+  if (publicDigits.length >= 10 || /[\w.+-]+@[\w.-]+\.[A-Za-z]{2,}/.test(publicListingText) || /(https?:\/\/|www\.|wa\.me|whatsapp|telegram|call me|text me|dm me|contact me)/i.test(publicListingText)) {
+    return fail("Keep personal phone numbers, email addresses, WhatsApp and external contact links out of public product listings. ABSU Trade keeps seller contact details private.");
+  }
 
   const fields = {
     title: d.title,

@@ -4,7 +4,7 @@ import { OrderTracker } from "@/components/dashboard/order-tracker";
 import { Card } from "@/components/ui/card";
 import { StatusBadge } from "@/components/ui/feedback";
 import { SubmitButton } from "@/components/ui/submit-button";
-import { formatDateTime, formatNaira } from "@/lib/utils";
+import { formatDateTime, formatNaira, sanitizePublicListingText } from "@/lib/utils";
 import type { Order, OrderStatus } from "@/types";
 
 function StatusForm({ orderId, status, label, variant }: { orderId: string; status: OrderStatus; label: string; variant: "primary" | "outline" | "danger" }) {
@@ -28,7 +28,7 @@ export function OrderList({ orders, as }: { orders: Order[]; as: "buyer" | "sell
               <div>
                 <p className="text-xs text-stone-500">Order #{o.id.slice(0, 8).toUpperCase()} · {formatDateTime(o.created_at)}</p>
                 <p className="mt-0.5 text-sm font-medium text-stone-800">
-                  {as === "buyer" ? "Seller" : "Buyer"}: {(as === "buyer" ? o.seller?.full_name : o.buyer?.full_name) ?? "ABSU student"}
+                  {as === "seller" ? "Buyer: " + (o.buyer?.full_name ?? "ABSU student") : "Payment and order status"}
                 </p>
               </div>
               <StatusBadge status={o.status} />
@@ -41,9 +41,9 @@ export function OrderList({ orders, as }: { orders: Order[]; as: "buyer" | "sell
                 <li key={it.id} className="flex items-center justify-between gap-3 px-3.5 py-2.5 text-sm">
                   <span className="min-w-0">
                     {it.product_id ? (
-                      <Link href={`/product/${it.product_id}`} className="font-medium text-stone-900 hover:text-brand-700 hover:underline">{it.title}</Link>
+                      <Link href={`/product/${it.product_id}`} className="font-medium text-stone-900 hover:text-brand-700 hover:underline">{sanitizePublicListingText(it.title)}</Link>
                     ) : (
-                      <span className="font-medium text-stone-900">{it.title}</span>
+                      <span className="font-medium text-stone-900">{sanitizePublicListingText(it.title)}</span>
                     )}
                     <span className="text-stone-500"> × {it.quantity}</span>
                   </span>
@@ -52,7 +52,8 @@ export function OrderList({ orders, as }: { orders: Order[]; as: "buyer" | "sell
               ))}
             </ul>
 
-            {o.delivery_address ? <p className="rounded-xl bg-stone-50 p-3 text-sm text-stone-700"><span className="font-medium">Delivery / pickup address:</span> {o.delivery_address}</p> : null}\n            {o.note ? <p className="rounded-xl bg-stone-50 p-3 text-sm text-stone-700"><span className="font-medium">Note:</span> {o.note}</p> : null}
+            {o.delivery_address ? <p className="rounded-xl bg-stone-50 p-3 text-sm text-stone-700"><span className="font-medium">Delivery / pickup address:</span> {o.delivery_address}</p> : null}
+            {o.note ? <p className="rounded-xl bg-stone-50 p-3 text-sm text-stone-700"><span className="font-medium">Note:</span> {o.note}</p> : null}
 
             <div className="flex flex-wrap items-center justify-between gap-3">
               <div>
@@ -60,19 +61,8 @@ export function OrderList({ orders, as }: { orders: Order[]; as: "buyer" | "sell
                 {as === "buyer" ? <Link href={`/dashboard/orders/${o.id}`} className="text-sm font-medium text-brand-700 hover:underline">Track order →</Link> : null}
               </div>
               <div className="flex flex-wrap gap-2">
-                {as === "buyer" && o.status === "pending" ? <StatusForm orderId={o.id} status="cancelled" label="Cancel order" variant="outline" /> : null}
-                {as === "seller" && o.status === "pending" ? (
-                  <>
-                    <StatusForm orderId={o.id} status="confirmed" label="Confirm" variant="primary" />
-                    <StatusForm orderId={o.id} status="cancelled" label="Decline" variant="outline" />
-                  </>
-                ) : null}
-                {as === "seller" && o.status === "confirmed" ? (
-                  <>
-                    <StatusForm orderId={o.id} status="completed" label="Mark completed" variant="primary" />
-                    <StatusForm orderId={o.id} status="cancelled" label="Cancel" variant="outline" />
-                  </>
-                ) : null}
+                
+                {as === "seller" && o.status === "confirmed" ? <StatusForm orderId={o.id} status="completed" label="Mark completed" variant="primary" /> : null}
               </div>
             </div>
           </Card>

@@ -1,7 +1,7 @@
 // Shapes returned by the Supabase backend. See docs/BACKEND_CONTRACT.md.
 // After the backend exists you can generate exact types with `supabase gen types`.
 
-export type Role = "student" | "seller" | "admin";
+export type Role = "student" | "seller" | "hux_agent" | "admin";
 
 export interface Profile {
   id: string;

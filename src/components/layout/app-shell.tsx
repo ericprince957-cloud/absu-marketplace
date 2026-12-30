@@ -21,7 +21,7 @@ export async function AppShell({
   return (
     <div className="min-h-screen bg-cream pb-tabbar">
       <ConfigNotice />
-      <header className="sticky top-0 z-40 border-b border-stone-200 bg-cream">
+      <header className="sticky top-0 z-40 border-b border-stone-200/70 bg-cream/80 shadow-[0_8px_30px_rgba(0,0,0,.08)] backdrop-blur-2xl">
         <div className="mx-auto flex h-[60px] max-w-6xl items-center gap-3 px-4 sm:px-6">
           <Logo />
           <span className="hidden rounded-full bg-brand-900 px-3 py-1 text-xs font-semibold text-white md:inline">{area}</span>

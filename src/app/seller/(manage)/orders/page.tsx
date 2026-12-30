@@ -14,7 +14,7 @@ export default async function SellerOrdersPage() {
 
   return (
     <>
-      <PageHeader title="Orders" description="Confirm requests, arrange pickup with the buyer, then mark orders completed." />
+      <PageHeader title="Orders" description="Review paid orders, prepare the items and update each order as it moves toward completion." />
       {orders.length === 0 ? (
         <EmptyState icon={<ReceiptText className="size-10" aria-hidden />} title="No orders yet" description="When a student orders one of your products it will appear here." />
       ) : (

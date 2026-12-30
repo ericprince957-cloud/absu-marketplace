@@ -1,7 +1,7 @@
 import { createClient } from "@/lib/supabase/server";
 import { PAGE_SIZE } from "@/config/site";
 import { sanitizeSearch } from "@/lib/utils";
-import type { Product, ProductCondition, ProductComment, SellerPublic } from "@/types";
+import type { Product, ProductCondition, ProductComment } from "@/types";
 
 export const PRODUCT_SELECT =
   "*, categories(id,name,slug), product_images(id,product_id,path,position)";
@@ -82,15 +82,6 @@ export async function getProduct(id: string): Promise<Product | null> {
   return sortImages([data as unknown as Product])[0];
 }
 
-export async function getSellerPublic(sellerId: string): Promise<SellerPublic | null> {
-  const supabase = await createClient();
-  const { data, error } = await supabase.from("seller_public").select("*").eq("id", sellerId).maybeSingle();
-  if (error) {
-    console.error("[data] getSellerPublic failed:", error.message);
-    return null;
-  }
-  return (data as SellerPublic | null) ?? null;
-}
 
 export async function getSavedProductIds(userId: string, productIds: string[]): Promise<Set<string>> {
   if (productIds.length === 0) return new Set();
@@ -139,19 +130,6 @@ export async function listSellerProducts(sellerId: string): Promise<Product[]> {
   return sortImages((data ?? []) as unknown as Product[]);
 }
 
-export async function getSellerContact(
-  productId: string,
-): Promise<{ whatsapp: string | null; phone: string | null; full_name: string | null } | null> {
-  const supabase = await createClient();
-  // Database function: returns WhatsApp contact for an approved, non-suspended seller listing.
-  const { data, error } = await supabase.rpc("get_seller_contact", { p_product_id: productId });
-  if (error) {
-    console.error("[data] getSellerContact failed:", error.message);
-    return null;
-  }
-  const row = Array.isArray(data) ? data[0] : data;
-  return row ?? null;
-}
 
 
 /** Public comments for an approved product listing. */
@@ -168,5 +146,5 @@ export async function listProductComments(productId: string): Promise<ProductCom
     console.error("[data] listProductComments failed:", error.message);
     return [];
   }
-  return (data ?? []) as ProductComment[];
+  return (data ?? []).map((comment) => ({ ...comment, product_comment_replies: (comment.product_comment_replies ?? []).map((reply) => ({ ...reply, seller_name: "Seller" })) })) as ProductComment[];
 }
