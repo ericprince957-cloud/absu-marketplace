@@ -36,31 +36,13 @@ export default async function HomePage() {
         <div className="max-w-3xl">
           <span className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/10 px-3 py-1.5 text-xs font-semibold text-emerald-100"><ShieldCheck className="size-4" /> The ABSU community marketplace</span>
           <h1 className="mt-5 max-w-2xl font-display text-[38px] font-extrabold leading-[1.04] tracking-tight sm:text-6xl">Shop campus essentials. <span className="text-emerald-300">Find your next place to stay.</span></h1>
-          <p className="mt-4 max-w-xl text-sm leading-7 text-emerald-50/80 sm:text-lg">Discover products from campus sellers and accommodation from verified Hux Agents — all in one place built for the ABSU community.</p>
+          <p className="mt-4 max-w-xl text-sm leading-7 text-emerald-50/80 sm:text-lg">Discover what students are selling, find campus essentials and explore accommodation around ABSU.</p>
           <div className="mt-6 max-w-2xl"><SearchBox id="hero-search" className="[&_input]:border-white/20 [&_input]:bg-white [&_input]:text-stone-950" /></div>
           <div className="mt-5 flex flex-wrap gap-3">
-            <LinkButton href="/shop" size="lg">Explore products <ArrowRight className="ml-2 size-4" /></LinkButton>
+            <LinkButton href="/shop" size="lg">Start shopping <ArrowRight className="ml-2 size-4" /></LinkButton>
             <LinkButton href="/lodges" size="lg" variant="outline" className="border-white/30 bg-white/5 text-white hover:bg-white/10">Find accommodation</LinkButton>
           </div>
         </div>
-        <div className="mt-9 grid grid-cols-3 gap-2 border-t border-white/15 pt-5 sm:mt-12 sm:max-w-2xl sm:gap-6">
-          <div><p className="font-display text-xl font-bold sm:text-2xl">Free</p><p className="mt-1 text-[11px] text-emerald-100/75 sm:text-xs">To browse</p></div>
-          <div><p className="font-display text-xl font-bold sm:text-2xl">10%</p><p className="mt-1 text-[11px] text-emerald-100/75 sm:text-xs">Seller commission</p></div>
-          <div><p className="font-display text-xl font-bold sm:text-2xl">₦1,500</p><p className="mt-1 text-[11px] text-emerald-100/75 sm:text-xs">Hux Agent / 30 days</p></div>
-        </div>
-      </section>
-
-      <section className="grid gap-3 sm:grid-cols-2">
-        <Link href="/pricing" className="group flex items-center gap-4 rounded-2xl border border-stone-200 bg-white p-5 transition hover:border-brand-300 hover:shadow-sm">
-          <span className="grid size-12 shrink-0 place-items-center rounded-2xl bg-brand-50 text-brand-800"><Store className="size-6" /></span>
-          <span className="min-w-0 flex-1"><strong className="block text-base text-stone-950">Start selling</strong><span className="mt-1 block text-sm leading-5 text-stone-600">No monthly seller fee. Keep 90% of eligible product sales.</span></span>
-          <ArrowRight className="size-5 shrink-0 text-brand-700 transition group-hover:translate-x-1" />
-        </Link>
-        <Link href="/hux" className="group flex items-center gap-4 rounded-2xl border border-stone-200 bg-white p-5 transition hover:border-brand-300 hover:shadow-sm">
-          <span className="grid size-12 shrink-0 place-items-center rounded-2xl bg-emerald-50 text-emerald-800"><Building2 className="size-6" /></span>
-          <span className="min-w-0 flex-1"><strong className="block text-base text-stone-950">Become a Hux Agent</strong><span className="mt-1 block text-sm leading-5 text-stone-600">Verified property profile, listings and enquiries for ₦1,500 / 30 days.</span></span>
-          <ArrowRight className="size-5 shrink-0 text-brand-700 transition group-hover:translate-x-1" />
-        </Link>
       </section>
 
       {categories.length > 0 ? <section aria-labelledby="categories-heading"><SectionHeading id="categories-heading" title="Shop by category" /><CategoryCircles categories={categories} /></section> : null}
@@ -78,6 +60,19 @@ export default async function HomePage() {
       </section>
 
       {lodges.length > 0 ? <section aria-labelledby="lodges-heading"><SectionHeading id="lodges-heading" title="Recently listed accommodation" href="/lodges" /><div className="snap-row gap-3 pb-2">{lodges.map((lodge) => <Link key={lodge.id} href={"/lodges/" + lodge.id} className="w-[240px] overflow-hidden rounded-2xl border border-stone-200 bg-white shadow-sm transition hover:-translate-y-1 hover:border-emerald-300 hover:shadow-lg"><div className="grid aspect-[16/9] place-items-center bg-emerald-50 text-emerald-800"><Building2 className="size-9" /></div><div className="space-y-2 p-3"><p className="line-clamp-1 font-bold text-stone-900">{lodge.title}</p><p className="flex items-center gap-1 text-xs text-stone-500"><MapPin className="size-3.5" />{lodge.neighbourhood}</p><p className="font-display text-xl font-bold text-brand-900">{formatNaira(Number(lodge.rent_amount))}<span className="ml-1 font-sans text-xs font-medium text-stone-500">/{lodge.payment_period}</span></p></div></Link>)}</div></section> : null}
+
+      <section className="grid gap-3 sm:grid-cols-2">
+        <Link href="/pricing" className="group flex items-center gap-4 rounded-2xl border border-stone-200 bg-white p-5 transition hover:border-brand-300 hover:shadow-sm">
+          <span className="grid size-12 shrink-0 place-items-center rounded-2xl bg-brand-50 text-brand-800"><Store className="size-6" /></span>
+          <span className="min-w-0 flex-1"><strong className="block text-base text-stone-950">Start selling</strong><span className="mt-1 block text-sm leading-5 text-stone-600">No monthly seller fee. Keep 90% of eligible product sales.</span></span>
+          <ArrowRight className="size-5 shrink-0 text-brand-700 transition group-hover:translate-x-1" />
+        </Link>
+        <Link href="/hux" className="group flex items-center gap-4 rounded-2xl border border-stone-200 bg-white p-5 transition hover:border-brand-300 hover:shadow-sm">
+          <span className="grid size-12 shrink-0 place-items-center rounded-2xl bg-emerald-50 text-emerald-800"><Building2 className="size-6" /></span>
+          <span className="min-w-0 flex-1"><strong className="block text-base text-stone-950">Become a Hux Agent</strong><span className="mt-1 block text-sm leading-5 text-stone-600">Verified property profile, listings and enquiries for ₦1,500 / 30 days.</span></span>
+          <ArrowRight className="size-5 shrink-0 text-brand-700 transition group-hover:translate-x-1" />
+        </Link>
+      </section>
 
       <section className="grid gap-4 border-t border-stone-200 pt-8 sm:grid-cols-3">
         <div className="space-y-2"><span className="grid size-10 place-items-center rounded-xl bg-brand-50 text-brand-800"><Search className="size-5" /></span><h2 className="font-bold text-stone-950">Discover</h2><p className="text-sm leading-6 text-stone-600">Search products and accommodation with clear details and useful filters.</p></div>
