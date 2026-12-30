@@ -12,6 +12,7 @@ import { listCategories } from "@/lib/data/categories";
 export const mainLinks = [
   { href: "/", label: "Home" },
   { href: "/shop", label: "Shop" },
+  { href: "/seller/apply", label: "Sell" },
   { href: "/lodges", label: "Accommodation" },
   { href: "/hux", label: "Hux Agents" },
   { href: "/orders", label: "Orders" },
