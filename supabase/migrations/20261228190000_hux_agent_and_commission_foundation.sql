@@ -723,6 +723,10 @@ begin
 end
 $function$;
 
+-- Order reservation is a buyer action; do not expose the SECURITY DEFINER RPC to anonymous callers.
+revoke all on function public.place_order(uuid,integer,text,text) from public, anon;
+grant execute on function public.place_order(uuid,integer,text,text) to authenticated;
+
 create or replace function public.release_order_reservation(p_order_id uuid)
 returns boolean
 language plpgsql
