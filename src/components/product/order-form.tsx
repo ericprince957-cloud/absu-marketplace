@@ -4,9 +4,50 @@ import Link from "next/link";
 import { useState } from "react";
 import { Loader2, Lock } from "lucide-react";
 
+type PaymentOutcome = "applied" | "duplicate" | "failed" | "abandoned" | "pending" | "rejected" | "error";
+const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
+
+async function confirmPayment(reference: string, tries = 8): Promise<PaymentOutcome> {
+  let outcome: PaymentOutcome = "pending";
+  for (let attempt = 0; attempt < tries; attempt++) {
+    try {
+      const response = await fetch("/api/paystack/verify?reference=" + encodeURIComponent(reference), { cache: "no-store" });
+      if (response.ok) {
+        const data = await response.json() as { outcome?: PaymentOutcome };
+        outcome = data.outcome ?? "pending";
+        if (outcome !== "pending" && outcome !== "error") return outcome;
+      }
+    } catch {
+      // Retry transient network errors; never trust the browser callback as proof of payment.
+    }
+    await wait(2000);
+  }
+  return outcome;
+}
+
 export function OrderForm({ productId, maxQuantity }: { productId: string; maxQuantity: number }) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
+  const [notice, setNotice] = useState("");
+
+  async function finish(reference: string) {
+    setNotice("Confirming your payment securely...");
+    const outcome = await confirmPayment(reference);
+    if (outcome === "applied" || outcome === "duplicate") {
+      window.location.assign("/dashboard/orders?payment=success");
+      return;
+    }
+    setBusy(false);
+    if (outcome === "failed" || outcome === "abandoned") {
+      setNotice("");
+      setError("Payment was not completed. If your bank account was debited, do not pay again; contact support with reference " + reference + ".");
+    } else if (outcome === "rejected") {
+      setNotice("");
+      setError("Your payment needs a manual review. Do not pay again. Contact ABSU Trade support with reference " + reference + ".");
+    } else {
+      setNotice("We are still confirming this payment. If your bank charged you, do not pay again. Your order will update automatically. Reference: " + reference);
+    }
+  }
 
   async function checkout(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -14,15 +55,32 @@ export function OrderForm({ productId, maxQuantity }: { productId: string; maxQu
     const values = Object.fromEntries(new FormData(form).entries());
     setBusy(true);
     setError("");
+    setNotice("");
     try {
       const response = await fetch("/api/checkout/initialize", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(values),
       });
-      const data = await response.json().catch(() => ({}));
-      if (!response.ok || !data.authorization_url) throw new Error(data.error ?? "We could not start checkout.");
-      window.location.assign(data.authorization_url);
+      const data = await response.json().catch(() => ({})) as { access_code?: string; reference?: string; error?: string };
+      if (!response.ok || !data.access_code || !data.reference) throw new Error(data.error ?? "We could not start checkout.");
+      const { default: PaystackPop } = await import("@paystack/inline-js");
+      new PaystackPop().resumeTransaction(data.access_code, {
+        onSuccess: () => void finish(data.reference!),
+        onCancel: () => {
+          void confirmPayment(data.reference!, 1).then((outcome) => {
+            if (outcome === "applied" || outcome === "duplicate") void finish(data.reference!);
+            else {
+              setBusy(false);
+              setNotice("Checkout was closed. If you completed a bank transfer, wait while we confirm it before trying again.");
+            }
+          });
+        },
+        onError: (paymentError) => {
+          setBusy(false);
+          setError(paymentError.message || "The secure payment window could not open. Please try again.");
+        },
+      });
     } catch (err) {
       setError(err instanceof Error ? err.message : "Checkout failed. Please try again.");
       setBusy(false);
@@ -42,11 +100,12 @@ export function OrderForm({ productId, maxQuantity }: { productId: string; maxQu
         <textarea name="note" maxLength={300} rows={3} placeholder="Product details or delivery instructions..." className="mt-1.5 w-full rounded-xl border border-stone-200 p-3 font-normal" />
       </label>
       {error ? <p role="alert" className="rounded-xl bg-red-50 p-3 text-sm text-red-800">{error}</p> : null}
+      {notice ? <p role="status" className="rounded-xl bg-amber-50 p-3 text-sm text-amber-900">{notice}</p> : null}
       <button type="submit" disabled={busy} className="inline-flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-brand-800 px-5 text-base font-bold text-white disabled:opacity-50">
         {busy ? <Loader2 className="size-4 animate-spin" /> : <Lock className="size-4" />}
-        {busy ? "Opening secure checkout..." : "Pay securely with Paystack"}
+        {busy ? "Processing secure checkout..." : "Pay securely with Paystack"}
       </button>
-      <p className="text-xs leading-5 text-stone-500">Payment is processed by Paystack. Seller contact details remain private; order updates stay inside ABSU Trade.</p>
+      <p className="text-xs leading-5 text-stone-500">Paystack opens securely over this page, so you stay on ABSU Trade. Seller contact details remain private; order updates stay inside ABSU Trade.</p>
       <p className="text-xs text-stone-500">Already placed an order? <Link href="/dashboard/orders" className="font-semibold text-brand-700 underline">Track your orders</Link></p>
     </form>
   );
