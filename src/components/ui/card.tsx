@@ -2,7 +2,7 @@ import type { ComponentProps, ReactNode } from "react";
 import { cn } from "@/lib/utils";
 
 export function Card({ className, ...props }: ComponentProps<"div">) {
-  return <div className={cn("rounded-2xl border border-stone-200 bg-white p-5 shadow-sm sm:p-6", className)} {...props} />;
+  return <div className={cn("glass-panel p-5 sm:p-6", className)} {...props} />;
 }
 
 export function PageHeader({ title, description, actions }: {
@@ -34,7 +34,7 @@ export function Stat({ label, value, hint }: { label: string; value: ReactNode; 
 /** Responsive table wrapper: scrolls horizontally on small screens. */
 export function TableWrap({ children }: { children: ReactNode }) {
   return (
-    <div className="overflow-x-auto rounded-2xl border border-stone-200 bg-white shadow-sm">
+    <div className="glass-panel overflow-x-auto">
       <table className="w-full min-w-[640px] text-left text-sm">{children}</table>
     </div>
   );
@@ -42,7 +42,7 @@ export function TableWrap({ children }: { children: ReactNode }) {
 
 export function Th({ children, className }: { children?: ReactNode; className?: string }) {
   return (
-    <th scope="col" className={cn("bg-stone-50 px-4 py-3 text-xs font-semibold uppercase tracking-wide text-stone-500", className)}>
+    <th scope="col" className={cn("bg-stone-100/70 px-4 py-3 text-xs font-semibold uppercase tracking-wide text-stone-500", className)}>
       {children}
     </th>
   );
