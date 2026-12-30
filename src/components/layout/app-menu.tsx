@@ -73,7 +73,7 @@ export function AppMenu({
           aria-modal="true"
           aria-label={`${area} menu`}
           className={cn(
-            "absolute inset-y-0 right-0 flex w-[86%] max-w-sm flex-col bg-cream shadow-2xl transition-transform duration-200 ease-out",
+            "absolute inset-y-0 right-0 flex w-[86%] max-w-sm flex-col border-l border-stone-200 bg-cream/95 shadow-2xl backdrop-blur-2xl transition-transform duration-200 ease-out",
             open ? "translate-x-0" : "translate-x-full",
           )}
         >
@@ -86,7 +86,7 @@ export function AppMenu({
 
           <div className="flex-1 overflow-y-auto overscroll-contain px-4 py-5">
             <h2 className="mb-2 px-1 text-xs font-semibold uppercase tracking-widest text-stone-500">{area}</h2>
-            <ul className="overflow-hidden rounded-2xl border border-stone-200 bg-white">
+            <ul className="glass-panel overflow-hidden">
               {items.map((item) => {
                 const Icon = navIcons[item.icon] ?? LayoutDashboard;
                 const active = item.href === activeHref;
@@ -97,7 +97,7 @@ export function AppMenu({
                       aria-current={active ? "page" : undefined}
                       className={cn(
                         "flex min-h-12 items-center gap-3 px-4 text-[15px] font-medium",
-                        active ? "bg-brand-50 text-brand-900" : "text-stone-800 active:bg-brand-50",
+                        active ? "bg-brand-500/15 text-brand-500" : "text-stone-800 active:bg-brand-500/10",
                       )}
                     >
                       <Icon className="size-[18px] text-brand-700" aria-hidden />
@@ -112,7 +112,7 @@ export function AppMenu({
             {switchLinks?.length ? (
               <>
                 <h2 className="mb-2 mt-7 px-1 text-xs font-semibold uppercase tracking-widest text-stone-500">Switch to</h2>
-                <ul className="overflow-hidden rounded-2xl border border-stone-200 bg-white">
+                <ul className="glass-panel overflow-hidden">
                   {switchLinks.map((l) => (
                     <li key={l.href} className="border-b border-stone-100 last:border-0">
                       <Link href={l.href} className="flex min-h-12 items-center px-4 text-[15px] font-medium text-stone-800 active:bg-brand-50">
