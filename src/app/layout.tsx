@@ -52,7 +52,7 @@ const themeScript = `(() => {
   try {
     const saved = localStorage.getItem("absu-theme");
     const prefersDark = window.matchMedia("(prefers-color-scheme: dark)").matches;
-    const dark = saved === "dark" || (saved !== "light" && prefersDark);
+    const dark = saved !== "light";
     document.documentElement.classList.toggle("dark", dark);
   } catch {}
 })();`;
