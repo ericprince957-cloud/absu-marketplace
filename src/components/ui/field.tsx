@@ -2,9 +2,9 @@ import type { ComponentProps, ReactNode } from "react";
 import { cn } from "@/lib/utils";
 
 const controlStyles =
-  "block w-full rounded-xl border border-stone-300 bg-white px-3.5 text-base text-stone-900 shadow-sm " +
-  "placeholder:text-stone-400 focus:border-brand-700 focus:outline-none focus:ring-2 focus:ring-brand-700/20 " +
-  "disabled:bg-stone-100 aria-[invalid=true]:border-red-500 aria-[invalid=true]:ring-red-500/20";
+  "block w-full rounded-xl border border-stone-200 bg-stone-100 px-3.5 text-base text-stone-900 shadow-sm " +
+  "placeholder:text-stone-400 focus:border-brand-500 focus:outline-none focus:ring-2 focus:ring-brand-500/25 " +
+  "disabled:opacity-60 aria-[invalid=true]:border-red-500 aria-[invalid=true]:ring-red-500/20";
 
 interface FieldShellProps {
   label: string;
