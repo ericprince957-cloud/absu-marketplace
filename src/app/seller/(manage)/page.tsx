@@ -37,16 +37,16 @@ export default async function SellerOverviewPage() {
       />
       <div className="space-y-6">
         {!payoutReady ? (
-          <Card className="flex flex-col gap-3 border border-amber-300 bg-amber-50 sm:flex-row sm:items-center sm:justify-between">
+          <Card className="glass-panel flex flex-col gap-3 border-amber-400/30 bg-amber-500/10 sm:flex-row sm:items-center sm:justify-between">
             <div className="space-y-1">
-              <p className="text-sm font-bold text-amber-950">Action needed: connect your payout bank account</p>
-              <p className="text-sm text-amber-900">Your seller approval and existing listings are unchanged. Add and verify your bank details so buyers can complete purchases from your store and Paystack can route your 90% seller share.</p>
+              <p className="text-sm font-bold text-amber-700 dark:text-amber-200">Action needed: connect your payout bank account</p>
+              <p className="text-sm text-amber-700 dark:text-amber-100">Your seller approval and existing listings are unchanged. Add and verify your bank details so buyers can complete purchases from your store and Paystack can route your 90% seller share.</p>
             </div>
             <LinkButton href="/seller/settings/payouts">Add bank details</LinkButton>
           </Card>
         ) : null}
         {showActivationNudge && live === 0 && pendingReview === 0 ? (
-          <Card className="flex flex-col gap-3 border border-gold-400/50 bg-gold-50 sm:flex-row sm:items-center sm:justify-between">
+          <Card className="glass-panel flex flex-col gap-3 border-gold-400/40 bg-gold-500/10 sm:flex-row sm:items-center sm:justify-between">
             <div className="space-y-1">
               <p className="text-sm font-bold text-stone-950">Your shop is ready for its first listing.</p>
               <p className="text-sm text-stone-700">Students are already browsing ABSU Trade. Add your first product or service so they can discover what you offer.</p>
