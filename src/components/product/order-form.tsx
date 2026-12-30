@@ -91,17 +91,17 @@ export function OrderForm({ productId, maxQuantity }: { productId: string; maxQu
     <form onSubmit={checkout} className="space-y-3">
       <input type="hidden" name="product_id" value={productId} />
       <label className="block text-sm font-semibold text-stone-800">Quantity
-        <input name="quantity" type="number" min={1} max={maxQuantity} defaultValue={1} required className="mt-1.5 min-h-11 w-full rounded-xl border border-stone-200 px-3 font-normal" />
+        <input name="quantity" type="number" min={1} max={maxQuantity} defaultValue={1} required className="mt-1.5 min-h-12 w-full rounded-xl border border-stone-200 bg-stone-100 px-3 font-normal text-stone-950 placeholder:text-stone-500 focus:border-brand-400 focus:outline-none focus:ring-2 focus:ring-brand-400/20" />
       </label>
       <label className="block text-sm font-semibold text-stone-800">Delivery / pickup address
         <input name="delivery_address" minLength={5} maxLength={250} required placeholder="Hostel, room, street, landmark or campus pickup point" className="mt-1.5 min-h-11 w-full rounded-xl border border-stone-200 px-3 font-normal" />
       </label>
       <label className="block text-sm font-semibold text-stone-800">Order note (optional)
-        <textarea name="note" maxLength={300} rows={3} placeholder="Product details or delivery instructions..." className="mt-1.5 w-full rounded-xl border border-stone-200 p-3 font-normal" />
+        <textarea name="note" maxLength={300} rows={3} placeholder="Product details or delivery instructions..." className="mt-1.5 w-full rounded-xl border border-stone-200 bg-stone-100 p-3 font-normal text-stone-950 placeholder:text-stone-500 focus:border-brand-400 focus:outline-none focus:ring-2 focus:ring-brand-400/20" />
       </label>
-      {error ? <p role="alert" className="rounded-xl bg-red-50 p-3 text-sm text-red-800">{error}</p> : null}
-      {notice ? <p role="status" className="rounded-xl bg-amber-50 p-3 text-sm text-amber-900">{notice}</p> : null}
-      <button type="submit" disabled={busy} className="inline-flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-brand-800 px-5 text-base font-bold text-white disabled:opacity-50">
+      {error ? <p role="alert" className="rounded-xl border border-red-400/30 bg-red-500/10 p-3 text-sm text-red-300">{error}</p> : null}
+      {notice ? <p role="status" className="rounded-xl border border-amber-400/30 bg-amber-500/10 p-3 text-sm text-amber-200">{notice}</p> : null}
+      <button type="submit" disabled={busy} className="cyber-button inline-flex h-12 w-full items-center justify-center gap-2 rounded-xl px-5 text-base font-bold disabled:cursor-not-allowed disabled:opacity-50">
         {busy ? <Loader2 className="size-4 animate-spin" /> : <Lock className="size-4" />}
         {busy ? "Processing secure checkout..." : "Pay securely with Paystack"}
       </button>
