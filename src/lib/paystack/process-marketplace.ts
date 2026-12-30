@@ -12,9 +12,24 @@ export async function processMarketplacePayment(reference: string, expectedUserI
     console.error("[marketplace] Paystack verification failed:", error instanceof Error ? error.message : "unknown");
     return "error";
   }
-  if (tx.reference !== reference) return "rejected";
+  if (tx.reference !== reference) {
+    if (tx.status === "success") await flagForManualReview("transaction reference mismatch");
+    return "rejected";
+  }
 
   const admin = createAdminClient();
+  async function flagForManualReview(reason: string) {
+    console.error("[marketplace] successful payment requires manual review:", reference, reason);
+    const { data: admins } = await admin.from("user_roles").select("user_id").eq("role", "admin");
+    if (admins?.length) {
+      await admin.from("notifications").insert(admins.map((row: { user_id: string }) => ({
+        user_id: row.user_id,
+        title: "Marketplace payment requires manual review",
+        body: "Paystack reports a successful payment, but its details need investigation (" + reason + "). Do not release the stock reservation or mark the commission paid. Reference: " + reference,
+        link: "/admin/payments",
+      })));
+    }
+  }
   const { data: payment, error: paymentError } = await admin.from("payments")
     .select("id,user_id,amount_kobo,currency,status,purpose,order_id,seller_id,product_subtotal_kobo,created_at")
     .eq("reference", reference).maybeSingle();
@@ -50,25 +65,28 @@ export async function processMarketplacePayment(reference: string, expectedUserI
   const { data: payout } = await admin.from("seller_payout_accounts")
     .select("paystack_subaccount_code")
     .eq("user_id", payment.seller_id).maybeSingle();
-  if (!payout?.paystack_subaccount_code) return "rejected";
+  if (!payout?.paystack_subaccount_code) {
+    await flagForManualReview("seller payout account is missing");
+    return "rejected";
+  }
 
   const expectedCommission = Math.round(Number(payment.product_subtotal_kobo) * 0.10);
   const expectedSellerShare = Number(payment.product_subtotal_kobo) - expectedCommission;
   if (tx.subaccount?.subaccount_code && tx.subaccount.subaccount_code !== payout.paystack_subaccount_code) {
-    console.error("[marketplace] Paystack subaccount mismatch:", reference);
+    await flagForManualReview("Paystack subaccount mismatch");
     return "rejected";
   }
   if (tx.subaccount?.percentage_charge !== undefined && Number(tx.subaccount.percentage_charge) !== 10) {
-    console.error("[marketplace] Paystack platform percentage mismatch:", reference);
+    await flagForManualReview("Paystack commission percentage mismatch");
     return "rejected";
   }
   if (tx.fees_split?.subaccount !== undefined && Number(tx.fees_split.subaccount) !== expectedSellerShare) {
-    console.error("[marketplace] Paystack seller split amount mismatch:", reference);
+    await flagForManualReview("Paystack seller split amount mismatch");
     return "rejected";
   }
   if (tx.fees_split?.integration !== undefined && tx.fees_split?.paystack !== undefined &&
       Number(tx.fees_split.integration) + Number(tx.fees_split.paystack) !== expectedCommission) {
-    console.error("[marketplace] Paystack platform split / fee mismatch:", reference);
+    await flagForManualReview("Paystack platform split or fee mismatch");
     return "rejected";
   }
 
@@ -77,7 +95,7 @@ export async function processMarketplacePayment(reference: string, expectedUserI
   if (tx.amount !== payment.amount_kobo || tx.currency !== "NGN" ||
       (metadataUserId && metadataUserId !== payment.user_id) ||
       (metadataOrderId && metadataOrderId !== payment.order_id)) {
-    console.error("[marketplace] successful transaction mismatch; requires manual review:", reference);
+    await flagForManualReview("successful transaction amount, currency, buyer, or order mismatch");
     return "rejected";
   }
 
