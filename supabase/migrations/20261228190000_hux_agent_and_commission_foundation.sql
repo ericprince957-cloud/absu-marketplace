@@ -443,12 +443,6 @@ begin
       select 1 from auth.users u
       where u.id=app.user_id and u.email_confirmed_at is not null
     )
-    or not exists (
-      select 1 from public.seller_payout_accounts pa
-      where pa.user_id=app.user_id
-        and pa.status='active'
-        and pa.paystack_subaccount_code is not null
-    )
   ) then raise exception 'seller_details_required'; end if;
 
   update public.seller_applications
@@ -1018,7 +1012,7 @@ insert into public.app_settings(key,value) values
   ('hux_availability_second_reminder_days','14'::jsonb),
   ('hux_availability_final_reminder_days','21'::jsonb),
   ('hux_availability_hide_after_days','30'::jsonb)
-on conflict (key) do update set value=excluded.value;
+on conflict (key) do nothing;
 
 -- Existing sellers receive an in-app request to add payout details.
 -- This inserts notifications only; it does not change seller accounts or products.
