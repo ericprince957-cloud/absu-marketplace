@@ -126,7 +126,7 @@ export async function POST(request: NextRequest) {
       orderId,
       subaccount: payout.paystack_subaccount_code,
     });
-    return NextResponse.json({ authorization_url: init.authorization_url, reference });
+    return NextResponse.json({ access_code: init.access_code, reference });
   } catch (error) {
     await admin.rpc("release_marketplace_order", { p_reference: reference, p_failure_status: "failed", p_raw: { error: error instanceof Error ? error.message : "Paystack initialization failed" } });
     console.error("[checkout] Paystack initialization failed:", error instanceof Error ? error.message : "unknown");
