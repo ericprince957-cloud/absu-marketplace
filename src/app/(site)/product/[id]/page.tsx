@@ -113,7 +113,7 @@ export default async function ProductPage({ params }: { params: Params }) {
           </nav>
           <ProductGallery images={images} title={publicTitle} />
 
-          <section className="mt-8 rounded-2xl bg-stone-50 p-5 sm:p-6">
+          <section className="glass-panel mt-8 p-5 sm:p-6">
             <p className="text-[10px] font-bold uppercase tracking-[0.16em] text-stone-500">About this listing</p>
             <h2 className="mt-2 text-xl font-bold text-stone-950">Product description</h2>
             <p className="mt-3 whitespace-pre-line text-sm leading-7 text-stone-700">{publicDescription}</p>
@@ -127,7 +127,7 @@ export default async function ProductPage({ params }: { params: Params }) {
             </Alert>
           ) : null}
 
-          <div className="rounded-[1.5rem] border border-stone-200 bg-white p-5 shadow-sm sm:p-6">
+          <div className="glass-panel p-5 sm:p-6">
             <div className="flex items-start justify-between gap-3">
               <div className="min-w-0">
                 <p className="text-[10px] font-bold uppercase tracking-[0.16em] text-stone-500">Campus listing</p>
@@ -175,7 +175,7 @@ export default async function ProductPage({ params }: { params: Params }) {
               <>
                 <h2 className="font-semibold text-stone-950">Interested in this item?</h2>
                 <p className="text-sm leading-6 text-stone-600">Complete secure Paystack checkout with your preferred pickup or delivery address. The seller receives the paid order in ABSU Trade, and updates stay in your account.</p>
-                {isOwner && !sellerPayoutReady ? <p className="rounded-xl bg-amber-50 p-3 text-sm text-amber-900">Complete your payout setup before buyers can order this product. <Link href="/seller/settings/payouts" className="font-bold underline">Add bank details</Link></p> : !sellerPayoutReady ? <p className="rounded-xl bg-amber-50 p-3 text-sm text-amber-900">This seller is completing payout setup. Checkout will become available when their Paystack account is ready.</p> : user ? (
+                {isOwner && !sellerPayoutReady ? <p className="rounded-xl border border-amber-400/30 bg-amber-500/10 p-3 text-sm text-amber-700 dark:text-amber-200">Complete your payout setup before buyers can order this product. <Link href="/seller/settings/payouts" className="font-bold underline">Add bank details</Link></p> : !sellerPayoutReady ? <p className="rounded-xl bg-amber-50 p-3 text-sm text-amber-900">This seller is completing payout setup. Checkout will become available when their Paystack account is ready.</p> : user ? (
                   <div className="border-t border-stone-100 pt-4">
                     <p className="mb-2 text-sm font-medium text-stone-700">Place an order</p>
                     <OrderForm productId={product.id} maxQuantity={product.quantity} />
@@ -187,20 +187,20 @@ export default async function ProductPage({ params }: { params: Params }) {
 
           {!isOwner && user ? <ReportSeller sellerId={product.seller_id} productId={product.id} /> : null}
 
-          <p className="rounded-xl bg-amber-50 px-4 py-3 text-xs leading-relaxed text-amber-900">
+          <p className="rounded-xl border border-amber-400/30 bg-amber-500/10 px-4 py-3 text-xs leading-relaxed text-amber-700 dark:text-amber-200">
             Safety tip: pay only through ABSU Trade checkout. Arrange handover details through the order workflow, inspect the item at handover and never pay outside the platform.
           </p>
         </div>
       </div>
 
       {isLive && !isOwner ? (
-        <div className="pb-safe fixed inset-x-0 bottom-0 z-40 border-t border-stone-200 bg-white/95 px-4 pt-3 backdrop-blur lg:hidden">
+        <div className="pb-safe fixed inset-x-0 bottom-0 z-40 border-t border-stone-200 bg-white/95 px-4 pt-3 shadow-[0_-12px_35px_rgba(0,0,0,.18)] backdrop-blur lg:hidden">
           <div className="mx-auto flex max-w-2xl items-center gap-3 pb-3">
             <div className="min-w-0">
               <p className="text-xs text-stone-500">Price</p>
               <p className="truncate font-sans text-xl font-bold leading-none text-brand-900">{formatNaira(product.price)}</p>
             </div>
-            <a href="#order" className="inline-flex h-12 flex-1 items-center justify-center rounded-full bg-brand-900 px-6 font-semibold text-white transition active:scale-[0.98] active:bg-brand-950">
+            <a href="#order" className="cyber-button inline-flex h-12 flex-1 items-center justify-center rounded-full px-6 font-semibold transition active:scale-[0.98]">
               Place order
             </a>
           </div>
